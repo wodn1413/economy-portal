@@ -1,7 +1,7 @@
 // 종목 데이터: 한국투자증권 키가 있으면 KIS → 없으면 네이버 증권 → 둘 다 실패하면 샘플
 import * as store from './store.mjs';
 import { kisConfigured, dailyCandles, investorFlows } from './kis.mjs';
-import { naverCandles, naverInvestors, naverQuotes, naverMarket } from './naver.mjs';
+import { naverCandles, naverInvestors, naverQuotes, naverMarket, naverPage, naverIndex } from './naver.mjs';
 
 export const WATCHLIST = [
   { code: '005930', name: '삼성전자' },
@@ -29,10 +29,11 @@ async function cached(key, ttlOpen, ttlClosed, fn) {
   try { const value = await fn(); await store.setJSON(key, { cachedAt: Date.now(), value }).catch(() => {}); return value; }
   catch (e) { console.error('[market]', key, e.message); if (hit) return { ...hit.value, stale: true }; throw e; }
 }
+export const validCode = c => /^[0-9A-Z]{6}$/.test(c || '');
 async function fetchNaver(code) {
-  const meta = WATCHLIST.find(w => w.code === code) || { code, name: code };
-  const [candles, investors, quotes] = await Promise.all([naverCandles(code), naverInvestors(code), naverQuotes([code]).catch(() => [])]);
+  const [candles, investors, quotes] = await Promise.all([naverCandles(code), naverInvestors(code).catch(() => []), naverQuotes([code]).catch(() => [])]);
   const q = quotes[0], last = candles.at(-1);
+  const meta = WATCHLIST.find(w => w.code === code) || { code, name: q?.name || code };
   // 장중이면 현재가로 마지막 봉을 맞춤
   if (q && q.at && q.at.slice(0, 10) === last.t && q.price) Object.assign(last, { c: q.price, h: Math.max(last.h, q.high || q.price), l: Math.min(last.l, q.low || q.price), v: q.volume || last.v });
   return { ...meta, source: 'naver', asOf: new Date().toISOString(), quote: q || null, candles, investors };
@@ -42,6 +43,10 @@ export async function getMarket() { return cached('nv:market', 60e3, 30 * 60e3, 
   const items = [...idx.slice(0, 2), ...q.map(x => ({ name: x.name, price: x.price, ratio: x.ratio, at: x.at, status: x.status })), ...idx.slice(2)];
   return { asOf: new Date().toISOString(), open: marketHours(), items };
 }); }
+
+export async function refreshIndex() { const value = await naverIndex(); await store.setJSON('nv:index', { cachedAt: Date.now(), value }); return value.length; }
+export const getIndex = () => cached('nv:index', 7 * 864e5, 7 * 864e5, naverIndex); // 평일 16:40 자동 갱신(stock-refresh)
+export const getPage = (market, page) => cached(`nv:page:${market}:${page}`, 60e3, 30 * 60e3, () => naverPage(market, page));
 
 export async function getStock(code) {
   if (!kisConfigured()) {

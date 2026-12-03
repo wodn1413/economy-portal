@@ -3,7 +3,7 @@
   'use strict';
   const C = window.SITE_CONFIG || {};
   const page = document.body.dataset.page || 'home';
-  const NAV = [['/', '홈', 'home', '오늘의 주요 소식'], ['/hot-topics', '🔥 핫토픽', 'hot', '주요 이슈'], ['/research', '시황·리서치', 'research', '날짜별 시장 분석'], ['/news', '주요 뉴스', 'news', '경제 · 글로벌 · 정치 · 사회'], ['/library', '자료실', 'library', '전자책 · 보조지표 · 체크리스트'], ['/calendar', '주요 일정', 'calendar', '경제 일정 달력']];
+  const NAV = [['/', '홈', 'home', '오늘의 종목 체크'], ['/stocks', '전체 종목', 'stocks', '코스피 · 코스닥 전체 종목 검색'], ['/hot-topics', '🔥 핫토픽', 'hot', '주요 이슈'], ['/research', '시황·리서치', 'research', '날짜별 시장 분석'], ['/news', '주요 뉴스', 'news', '경제 · 글로벌 · 정치 · 사회'], ['/library', '자료실', 'library', '전자책 · 보조지표 · 체크리스트'], ['/calendar', '주요 일정', 'calendar', '경제 일정 달력']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
   const brand = `<a class="brand" href="/" aria-label="${C.siteName} 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg></span><span>주식<b class="brand-accent">인사이트</b></span></a>`;
@@ -17,7 +17,7 @@
     <button id="site-menu-toggle" class="icon-button" aria-label="전체 메뉴 열기" aria-controls="site-menu" aria-expanded="false">☰</button>
     ${brand}
     <nav class="desktop-nav" aria-label="주요 메뉴">${links()}</nav>
-    <div class="header-actions"><button id="theme-toggle" class="icon-button" aria-label="다크모드 전환" title="화면 테마">◐</button><div id="auth-nav-box"></div></div>
+    <div class="header-actions"><button id="size-toggle" class="icon-button size-toggle" aria-pressed="false" title="글자 크게 보기">가<small>+</small></button><button id="theme-toggle" class="icon-button" aria-label="다크모드 전환" title="화면 테마">◐</button><div id="auth-nav-box"></div></div>
   </div><nav class="mobile-nav" aria-label="모바일 메뉴">${links()}</nav></header>
   <dialog id="site-menu" class="site-menu" aria-labelledby="site-menu-title"><div class="dialog-box">
     <div class="dialog-head"><div><span class="eyebrow">STOCK INSIGHT</span><h2 id="site-menu-title">전체 메뉴</h2></div><button class="icon-button" id="site-menu-close" aria-label="닫기">✕</button></div>
@@ -52,6 +52,10 @@
   // 테마
   const themeBtn = document.getElementById('theme-toggle');
   themeBtn.onclick = () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('economy-theme', next); } catch {} };
+  // 글자 크게
+  const sizeBtn = document.getElementById('size-toggle');
+  const syncSize = () => sizeBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.size === 'lg'));
+  syncSize(); sizeBtn.onclick = () => { const lg = document.documentElement.dataset.size !== 'lg'; if (lg) document.documentElement.dataset.size = 'lg'; else delete document.documentElement.dataset.size; try { localStorage.setItem('font-size', lg ? 'lg' : ''); } catch {} syncSize(); window.dispatchEvent(new Event('resize')); };
   // 움직임 멈춤
   const motion = document.getElementById('motion-toggle');
   motion.onclick = () => { const paused = document.documentElement.classList.toggle('motion-paused'); motion.setAttribute('aria-pressed', String(paused)); motion.textContent = paused ? '▶' : 'Ⅱ'; };

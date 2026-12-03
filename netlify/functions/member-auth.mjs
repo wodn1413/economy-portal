@@ -4,7 +4,7 @@
 //  GET  /nickname?value=  닉네임 중복 확인      GET /login-id?value=  아이디 중복 확인
 //  GET  /start/kakao      카카오 로그인 시작(303 → kauth.kakao.com)
 //  GET  /callback/kakao   카카오 콜백(code 교환 → 회원 조회/생성 → 세션 쿠키 → 사이트로 복귀)
-//  POST /register /login /logout /profile   일반 가입·로그인·로그아웃·회원정보 저장
+//  POST /register /login /logout /profile   가입(휴대폰 번호=로그인 아이디)·로그인·로그아웃·회원정보 저장
 //  GET  /materials        회원 전용 자료 목록(비회원 401)
 import * as store from './lib/store.mjs';
 import * as S from './lib/session.mjs';
@@ -23,11 +23,15 @@ const redirect = (location, cookies = []) => {
 const siteURL = () => (process.env.SITE_URL || process.env.URL || 'http://localhost:8888').replace(/\/$/, '');
 const normNick = v => String(v || '').normalize('NFKC').trim();
 const normId = v => String(v || '').normalize('NFKC').trim().toLowerCase();
-const NICK_RE = /^[\w가-힣]{2,20}$/u, ID_RE = /^[a-z0-9_]{2,20}$/, PHONE_RE = /^01[016789]-?\d{3,4}-?\d{4}$/;
+const NICK_RE = /^[\w가-힣]{2,20}$/u, ID_RE = /^[a-z0-9_]{2,20}$/, PHONE_RE = /^01[016789]\d{7,8}$/;
+export const INTERESTS = ['AI보조지표', '전자책', '반도체ETF 히든종목', '내종목 진단받기', '2027년 관심종목은 무엇일까?'];
+const digits = v => String(v || '').replace(/\D/g, '');
+const cleanInterests = v => (Array.isArray(v) ? v : []).filter(x => INTERESTS.includes(x));
+const cleanNote = v => String(v || '').trim().slice(0, 300);
 
 function publicMember(m) {
   if (!m) return null;
-  return { id: m.id, name: m.name || '', phone: m.phone || '', nickname: m.nickname || '', login_id: m.loginId || '', createdAt: m.createdAt };
+  return { id: m.id, name: m.name || '', phone: m.phone || '', nickname: m.nickname || '', login_id: m.loginId || '', interests: m.interests || [], note: m.note || '', createdAt: m.createdAt };
 }
 async function sessionPayload(req) {
   let guest = S.guestId(req); const cookies = [];
@@ -123,39 +127,41 @@ export default async function handler(req) {
       if (route === '/logout') return json({ ok: true }, 200, [S.clearSessionCookie()]);
 
       if (route === '/register') {
-        const loginId = normId(body.loginId), nickname = normNick(body.nickname), name = String(body.name || '').trim(), phone = String(body.phone || '').replace(/\s/g, '');
-        if (!ID_RE.test(loginId)) return json({ error: '아이디 형식을 확인해주세요.' }, 400);
-        if (!NICK_RE.test(nickname)) return json({ error: '닉네임 형식을 확인해주세요.' }, 400);
-        if (!name || !PHONE_RE.test(phone)) return json({ error: '이름과 휴대폰 번호를 확인해주세요.' }, 400);
-        if (String(body.password || '').length < 6 || !/[\p{P}\p{S}]/u.test(body.password)) return json({ error: '비밀번호는 6자 이상, 특수문자를 포함해야 합니다.' }, 400);
-        if (body.password !== body.passwordConfirm) return json({ error: '비밀번호가 서로 다릅니다.' }, 400);
-        if (body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해주세요.' }, 400);
-        if (await store.getJSON('index:login:' + loginId)) return json({ error: '이미 사용 중인 아이디입니다.' }, 409);
-        if (await store.getJSON('index:nick:' + nickname.toLowerCase())) return json({ error: '이미 사용 중인 닉네임입니다.' }, 409);
+        // 휴대폰 번호가 로그인 아이디 역할
+        const phone = digits(body.phone), nickname = normNick(body.nickname), name = String(body.name || '').trim().slice(0, 40);
+        if (!name) return json({ error: '이름을 입력해 주세요.' }, 400);
+        if (!NICK_RE.test(nickname)) return json({ error: '닉네임은 한글·영문·숫자 2~20자로 적어 주세요.' }, 400);
+        if (!PHONE_RE.test(phone)) return json({ error: '휴대폰 번호를 다시 확인해 주세요.' }, 400);
+        if (String(body.password || '').length < 6) return json({ error: '비밀번호는 6자 이상으로 정해 주세요.' }, 400);
+        if (body.password !== body.passwordConfirm) return json({ error: '비밀번호 두 칸이 서로 달라요.' }, 400);
+        if (body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해 주세요.' }, 400);
+        if (await store.getJSON('index:login:' + phone)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
+        if (await store.getJSON('index:nick:' + nickname.toLowerCase())) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
-        const member = await createMember({ provider: 'local', loginId, passwordHash: S.hashPassword(body.password), name, phone: phone.replace(/-/g, ''), nickname,
+        const member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(body.password), name, phone, nickname,
+          interests: cleanInterests(body.interests), note: cleanNote(body.note),
           referral: ref, consentAt: new Date().toISOString(), ip: req.headers.get('x-nf-client-connection-ip') || '' });
-        await store.setJSON('index:login:' + loginId, member.id);
+        await store.setJSON('index:login:' + phone, member.id);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
       if (route === '/login') {
-        const loginId = normId(body.loginId);
-        const id = await store.getJSON('index:login:' + loginId), member = id ? await store.getJSON('member:' + id) : null;
-        if (!member || !S.checkPassword(String(body.password || ''), member.passwordHash)) return json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.' }, 401);
+        const key = body.phone ? digits(body.phone) : normId(body.loginId);
+        const id = key ? await store.getJSON('index:login:' + key) : null, member = id ? await store.getJSON('member:' + id) : null;
+        if (!member || !S.checkPassword(String(body.password || ''), member.passwordHash)) { await new Promise(r => setTimeout(r, 600)); return json({ error: '휴대폰 번호 또는 비밀번호가 맞지 않아요.' }, 401); }
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
       if (route === '/profile') {
         const id = S.currentMemberId(req), member = id ? await store.getJSON('member:' + id) : null;
         if (!member) return json({ error: '로그인이 필요합니다.' }, 401);
-        const nickname = normNick(body.nickname), name = String(body.name || '').trim(), phone = String(body.phone || '').replace(/[\s-]/g, '');
-        if (!NICK_RE.test(nickname)) return json({ error: '닉네임 형식을 확인해주세요.' }, 400);
-        if (!name || !PHONE_RE.test(phone)) return json({ error: '이름과 휴대폰 번호를 확인해주세요.' }, 400);
+        const nickname = normNick(body.nickname), name = String(body.name || '').trim().slice(0, 40), phone = member.phone || digits(body.phone);
+        if (!NICK_RE.test(nickname)) return json({ error: '닉네임은 한글·영문·숫자 2~20자로 적어 주세요.' }, 400);
+        if (!name || !PHONE_RE.test(phone)) return json({ error: '이름과 휴대폰 번호를 확인해 주세요.' }, 400);
         if (!member.consentAt && body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해주세요.' }, 400);
         const owner = await store.getJSON('index:nick:' + nickname.toLowerCase());
         if (owner && owner !== member.id) return json({ error: '이미 사용 중인 닉네임입니다.' }, 409);
         if (member.nickname && member.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + member.nickname.toLowerCase());
-        Object.assign(member, { name, phone, nickname, consentAt: member.consentAt || new Date().toISOString() });
+        Object.assign(member, { name, phone, nickname, interests: cleanInterests(body.interests), note: cleanNote(body.note), consentAt: member.consentAt || new Date().toISOString() });
         await store.setJSON('member:' + member.id, member);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });

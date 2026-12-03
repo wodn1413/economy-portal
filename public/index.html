@@ -7,7 +7,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>
+<script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="home">
@@ -15,7 +15,11 @@
 <h1 class="sr-only">주식인사이트 종목 분석과 뉴스</h1>
 <section class="section" id="analysis" aria-labelledby="analysis-title">
 <div class="section-heading"><div><span class="eyebrow">TODAY'S STOCK</span><h2 id="analysis-title">오늘의 종목 체크</h2><p>지금 사도 되는 가격인지, 외국인·기관이 사고 있는지 한눈에 보여드려요.</p></div><span id="an-source"></span></div>
-<div class="ind-intro"><div id="an-tabs" class="ind-tabs" aria-label="종목 선택"></div><small id="an-status" class="status-line" style="margin:0" role="status"></small></div>
+<div class="glass-card an-search"><label for="an-q">🔍 종목 찾기</label>
+<div class="an-search-box"><input id="an-q" type="search" inputmode="search" placeholder="종목 이름 또는 번호" autocomplete="off"><button id="an-q-btn" class="btn" type="button">검색</button><ul id="an-results" class="an-results" role="listbox" aria-label="검색 결과" hidden></ul></div>
+<p class="an-search-tip">초성으로도 찾을 수 있어요 (예: ㅅㅅㅈㅈ) · <a href="/stocks">전체 종목 목록 보기 →</a></p>
+<div id="an-tabs" class="an-quick" aria-label="빠른 종목 선택"></div></div>
+<p id="an-status" class="an-status" role="status"></p>
 <div id="an-summary" class="glass-card an-hero"></div>
 <div class="glass-card an-chart-wrap"><div class="an-legend"><span><i style="background:#f59e0b"></i>20일 평균선</span><span><i style="background:#10b981"></i>60일 평균선</span><span><b class="up">▲BUY</b> <b class="down">▼SELL</b> 신호</span><span><i class="dot" style="background:#7c3aed"></i>외국인·기관이 같이 산 날</span><span><i class="dash"></i>매수 관심 가격</span></div><div id="an-chart" class="an-chart"></div></div>
 <details class="glass-card an-more"><summary>자세히 보기 <small>가격대 표 · 신호 기록 · 외국인·기관 매매 · 보조지표</small></summary>
@@ -58,5 +62,5 @@
 <section class="section" id="news-overview"><div class="section-heading"><div><span class="eyebrow">NEWSROOM</span><h2>분야별 뉴스 한눈에</h2></div><a class="link-more" href="/news">전체 뉴스 ↗</a></div><div id="home-news-grid" class="grid grid-2"></div></section>
 </main>
 <script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/layout.js"></script><script src="/js/app.js"></script>
-<script src="/js/ticker-live.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script><script src="/js/analysis.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script><script src="/js/stock-search.js"></script><script src="/js/analysis.js"></script>
 </body></html>

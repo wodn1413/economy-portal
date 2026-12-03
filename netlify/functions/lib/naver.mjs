@@ -46,3 +46,20 @@ export async function naverMarket() {
   const r = fx?.result; if (r) list.push({ name: 'USD/KRW', price: num(r.closePrice), ratio: num(r.fluctuationsRatio), at: r.localTradedAt, status: r.marketStatus });
   return list;
 }
+
+// 시가총액 순 종목 목록 (한 번에 최대 100개)
+export async function naverPage(market, page = 1, size = 100) {
+  const d = await get(`https://m.stock.naver.com/api/stocks/marketValue/${market}?page=${page}&pageSize=${size}`);
+  return { total: d.totalCount || 0, status: d.marketStatus, items: (d.stocks || []).map(x => ({ code: x.itemCode, name: x.stockName, market, type: x.stockEndType === 'etf' ? 'ETF' : x.stockEndType === 'etn' ? 'ETN' : '주식', price: num(x.closePrice), ratio: signed(x.fluctuationsRatio, x), cap: x.marketValueHangeul || '' })) };
+}
+// 전체 종목 색인 (코스피+코스닥): [[code, name, market, type], ...]
+export async function naverIndex() {
+  const out = [];
+  for (const market of ['KOSPI', 'KOSDAQ']) {
+    const first = await naverPage(market, 1); const pages = Math.ceil(first.total / 100);
+    const rest = []; for (let p = 2; p <= pages; p += 6) rest.push(...await Promise.all(Array.from({ length: Math.min(6, pages - p + 1) }, (_, i) => naverPage(market, p + i))));
+    for (const pg of [first, ...rest]) for (const x of pg.items) out.push([x.code, x.name, market, x.type]);
+  }
+  if (out.length < 1000) throw new Error('naver index: too few');
+  return out;
+}

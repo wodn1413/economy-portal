@@ -1,0 +1,61 @@
+// 관리자 API: /.netlify/functions/admin/<route>   (비밀번호: Netlify 환경변수 ADMIN_PASSWORD)
+//  POST /login {password}   GET /me   POST /logout
+//  GET  /members            회원 목록(JSON)      GET /members.csv  엑셀용 CSV
+//  POST /delete {id}        회원 삭제(탈퇴 처리)
+import { createHash, timingSafeEqual } from 'node:crypto';
+import * as store from './lib/store.mjs';
+import * as S from './lib/session.mjs';
+
+const COOKIE = '__Host-room-admin', HOURS = 12;
+const json = (data, status = 200, cookies = []) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); for (const c of cookies) h.append('set-cookie', c); return new Response(JSON.stringify(data), { status, headers: h }); };
+const sha = v => createHash('sha256').update(String(v)).digest();
+const pwVersion = () => sha('v:' + process.env.ADMIN_PASSWORD).toString('hex').slice(0, 12);
+const isAdmin = req => { if (!process.env.ADMIN_PASSWORD) return false; const t = S.verifyToken(S.readCookie(req, COOKIE)); return t?.adm === true && t.pv === pwVersion(); };
+const referralLabel = slug => { try { return JSON.parse(process.env.REFERRALS || '{}')[slug] || slug || ''; } catch { return slug || ''; } };
+const kst = iso => iso ? new Date(Date.parse(iso) + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ') : '';
+
+async function members() {
+  const keys = await store.listKeys('member:');
+  const all = (await Promise.all(keys.map(k => store.getJSON(k).catch(() => null)))).filter(Boolean);
+  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt) }))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
+const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+
+export default async function handler(req) {
+  const url = new URL(req.url), route = url.pathname.replace(/^.*\/admin/, '') || '/', method = req.method;
+  try {
+    if (!process.env.ADMIN_PASSWORD) return json({ error: '관리자 비밀번호(ADMIN_PASSWORD)가 아직 설정되지 않았어요.' }, 503);
+    if (method === 'POST' && req.headers.get('x-admin') !== '1') return json({ error: 'bad request' }, 400);
+    if (method === 'POST' && route === '/login') {
+      const ip = req.headers.get('x-nf-client-connection-ip') || 'local', key = 'admin-fail:' + sha(ip).toString('hex').slice(0, 16);
+      const fail = (await store.getJSON(key)) || { n: 0, at: 0 };
+      if (fail.n >= 8 && Date.now() - fail.at < 15 * 60e3) return json({ error: '여러 번 틀려서 15분 동안 잠겼어요. 잠시 후 다시 시도해 주세요.' }, 429);
+      const body = await req.json().catch(() => ({}));
+      const ok = timingSafeEqual(sha(body.password || ''), sha(process.env.ADMIN_PASSWORD));
+      if (!ok) { await store.setJSON(key, { n: (Date.now() - fail.at < 15 * 60e3 ? fail.n : 0) + 1, at: Date.now() }); await new Promise(r => setTimeout(r, 800)); return json({ error: '비밀번호가 맞지 않아요.' }, 401); }
+      await store.del(key).catch(() => {});
+      return json({ ok: true }, 200, [S.cookie(COOKIE, S.issueToken({ adm: true, pv: pwVersion() }, HOURS / 24), HOURS * 3600)]);
+    }
+    if (method === 'POST' && route === '/logout') return json({ ok: true }, 200, [S.cookie(COOKIE, '', 0)]);
+    if (!isAdmin(req)) return json({ error: '관리자 로그인이 필요해요.' }, 401);
+    if (method === 'GET' && route === '/me') return json({ ok: true });
+    if (method === 'GET' && route === '/members') return json({ members: await members(), asOf: new Date().toISOString() });
+    if (method === 'GET' && route === '/members.csv') {
+      const rows = [['가입일시', '이름', '닉네임', '연락처', '관심 항목', '남긴 말', '추천인'], ...(await members()).map(m => [m.createdKST, m.name, m.nickname, phoneFmt(m.phone), m.interests.join(' / '), m.note, m.referral])];
+      const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+      return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="members-${kst(new Date().toISOString()).slice(0, 10)}.csv"`, 'cache-control': 'no-store' } });
+    }
+    if (method === 'POST' && route === '/delete') {
+      const { id } = await req.json().catch(() => ({})); const m = id ? await store.getJSON('member:' + id) : null;
+      if (!m) return json({ error: '회원을 찾지 못했어요.' }, 404);
+      if (m.loginId) await store.del('index:login:' + m.loginId); if (m.nickname) await store.del('index:nick:' + m.nickname.toLowerCase());
+      if (m.provider === 'kakao' && m.providerId) await store.del('index:kakao:' + m.providerId);
+      await store.del('member:' + id);
+      return json({ ok: true });
+    }
+    return json({ error: 'not found' }, 404);
+  } catch (e) { console.error('[admin]', e); return json({ error: '서버 오류가 발생했어요.' }, 500); }
+}
+export const config = { path: '/.netlify/functions/admin/*' };

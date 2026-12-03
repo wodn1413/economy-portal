@@ -74,6 +74,11 @@ https://developers.naver.com → 애플리케이션 등록 → API: **검색** �
 4. `stock-refresh` 함수가 평일 16:40(KST)에 데이터 갱신. 접근토큰은 Blobs에 24시간 캐시
 5. 키움증권 REST API는 고정 IP 사전 등록이 필요해 Netlify 서버리스 환경에는 맞지 않음
 
+## 3-2. 회원 관리 (관리자 페이지)
+- 주소: `/admin` (메뉴에는 없음, 검색엔진 차단)
+- Netlify 환경변수 `ADMIN_PASSWORD` 에 관리자 비밀번호를 넣고 재배포
+- 회원 목록·검색·관심 항목 통계·CSV(엑셀) 다운로드·회원 삭제
+
 ## 4. Netlify 배포
 1. 이 폴더를 GitHub 저장소로 올리고 Netlify **Add new site → Import** (빌드 명령 없음, Publish directory `public` — `netlify.toml` 에 이미 있음).
 2. **Site configuration → Environment variables** 에 `.env.example` 의 값을 넣습니다:

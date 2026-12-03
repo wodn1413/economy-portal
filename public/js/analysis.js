@@ -3,14 +3,17 @@
 (() => {
   'use strict';
   const root = document.getElementById('analysis'); if (!root) return;
-  const STOCKS = [{ code: '005930', name: '삼성전자' }, { code: '000660', name: 'SK하이닉스' }];
+  const POPULAR = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['005380', '현대차'], ['373220', 'LG에너지솔루션'], ['207940', '삼성바이오로직스'], ['000270', '기아'], ['068270', '셀트리온'], ['035420', 'NAVER'], ['035720', '카카오'], ['196170', '알테오젠']].map(([code, name]) => ({ code, name }));
+  const RECENT = 'recent-stocks';
+  const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) || '[]'); } catch { return []; } };
+  const remember = s => { try { localStorage.setItem(RECENT, JSON.stringify([{ code: s.code, name: s.name }, ...recent().filter(x => x.code !== s.code)].slice(0, 6))); } catch {} };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const won = n => Math.round(n).toLocaleString('ko-KR');
   const pct = (a, b) => ((a / b - 1) * 100);
   const sgn = n => (n > 0 ? '+' : '') + (Math.round(n * 10) / 10).toFixed(1) + '%';
   const shares = n => { const a = Math.abs(n); const s = a >= 1e6 ? Math.round(a / 1e4).toLocaleString('ko-KR') + '만' : a >= 1e4 ? (Math.round(a / 1e3) / 10).toLocaleString('ko-KR') + '만' : a.toLocaleString('ko-KR'); return (n > 0 ? '+' : n < 0 ? '-' : '') + s + '주'; };
-  let current = 0, cache = {}, charts = [];
+  let current = '005930', cache = {}, charts = [];
 
   // ---------- 지표 계산 ----------
   const sma = (a, n) => a.map((_, i) => i < n - 1 ? null : a.slice(i - n + 1, i + 1).reduce((x, y) => x + y, 0) / n);
@@ -146,7 +149,7 @@
     else if (p > L.stop) out.push(`<b>관심 가격 아래로 내려왔어요.</b> 손절 가격 ${won(L.stop)}원을 꼭 확인하세요.`);
     else out.push(`<b>손절 가격(${won(L.stop)}원) 아래</b>에 있어요. 조심해야 할 구간이에요.`);
     const F = d.investors.slice(-5), sum = k => F.reduce((s, x) => s + x[k], 0), f = sum('foreign'), o = sum('institution');
-    out.push(f > 0 && o > 0 ? '최근 5일 동안 <b>외국인과 기관이 함께 사고</b> 있어요.' : f > 0 ? '최근 5일 동안 <b>외국인은 사고</b>, 기관은 팔고 있어요.' : o > 0 ? '최근 5일 동안 <b>기관은 사고</b>, 외국인은 팔고 있어요.' : '최근 5일 동안 <b>외국인과 기관이 모두 팔고</b> 있어요.');
+    if (F.length) out.push(f > 0 && o > 0 ? '최근 5일 동안 <b>외국인과 기관이 함께 사고</b> 있어요.' : f > 0 ? '최근 5일 동안 <b>외국인은 사고</b>, 기관은 팔고 있어요.' : o > 0 ? '최근 5일 동안 <b>기관은 사고</b>, 외국인은 팔고 있어요.' : '최근 5일 동안 <b>외국인과 기관이 모두 팔고</b> 있어요.');
     const s = sig.at(-1);
     if (s) out.push(`마지막 신호는 <b class="${s.type === 'buy' ? 'up' : 'down'}">${md(s.t)} ${s.type === 'buy' ? '매수(BUY)' : '매도(SELL)'}</b>예요 · ${esc(s.why)}`);
     return out;
@@ -171,7 +174,7 @@
         <div class="an-key k-zone"><small>매수 관심 가격</small><b>${won(L.zoneLow)} ~ ${won(L.zoneHigh)}</b><em>${L.price > L.zoneHigh ? '지금보다 ' + sgn(pct(L.zoneHigh, L.price)) : L.price >= L.zoneLow ? '지금 이 구간 안' : '지금은 이 아래'}</em></div>
         ${target ? `<div class="an-key k-target"><small>1차 목표 가격</small><b>${won(target)}</b><em>지금보다 ${sgn(pct(target, L.price))}</em></div>` : ''}
         <div class="an-key k-stop"><small>손절 가격</small><b>${won(L.stop)}</b><em>이 아래면 정리</em></div></div>
-      <div class="an-who"><p>${md(lastF.t)} 누가 샀나요?</p>${who('외국인', 'foreign')}${who('기관', 'institution')}${who('개인', 'individual')}</div>`;
+      ${lastF ? `<div class="an-who"><p>${md(lastF.t)} 누가 샀나요?</p>${who('외국인', 'foreign')}${who('기관', 'institution')}${who('개인', 'individual')}</div>` : ''}`;
     $('an-checks').innerHTML = V.checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}">${c.ok ? '●' : '○'} ${c.label}</li>`).join('');
     $('an-levels').innerHTML = `<table class="an-table"><thead><tr><th>구분</th><th>가격</th><th>현재가 대비</th><th>근거</th></tr></thead><tbody>${L.rows.map(r => `<tr class="${r.now ? 'is-now' : r.zone ? 'is-zone' : r.stop ? 'is-stop' : ''}"><td>${esc(r.label)}</td><td class="num">${r.zone ? `${won(r.low)} ~ ${won(r.price)}` : won(r.price)}</td><td class="num">${r.now ? '-' : sgn(pct(r.price, L.price))}</td><td>${esc(r.why)}</td></tr>`).join('')}</tbody></table>`;
     const recentSig = sig.slice(-8).reverse();
@@ -198,18 +201,31 @@
     $('indicator-board').innerHTML = cards.map(c => `<article class="glass-card ind-card"><div class="ind-head"><h3>${c.name}</h3><span class="ind-badge ind-${c.st[1]}">${c.st[0]}</span></div><strong class="ind-value">${esc(c.main)}</strong>${c.g !== null ? `<div class="ind-gauge" style="--lo:${c.z[0]}%;--hi:${c.z[1]}%"><i style="left:${c.g}%"></i></div>` : ''}<p class="ind-read">${esc(c.read)}</p></article>`).join('');
   }
   let timer;
-  async function load(i, quiet) {
-    current = i; const s = STOCKS[i];
-    $('an-tabs').innerHTML = STOCKS.map((x, j) => `<button aria-pressed="${j === i}" data-i="${j}">${x.name}</button>`).join('');
-    try {
-      if (!cache[s.code] || quiet) { if (!quiet) $('an-status').textContent = '불러오는 중…'; const res = await fetch('/.netlify/functions/stock-data?code=' + s.code, { cache: 'no-store' }); const d = await res.json(); if (!res.ok || !Array.isArray(d.candles)) throw new Error(d.error || 'load'); cache[s.code] = d; }
-      $('an-status').textContent = ''; render(cache[s.code]);
-      // 장중이면 1분마다 새로고침
-      clearTimeout(timer); if (cache[s.code].quote?.status === 'OPEN') timer = setTimeout(() => !document.hidden && current === i && load(i, true), 60e3);
-    } catch (e) { if (!quiet) $('an-status').textContent = '시세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'; }
+  function drawTabs() {
+    const r = recent().filter(x => !POPULAR.some(p => p.code === x.code));
+    const btn = x => `<button aria-pressed="${x.code === current}" data-code="${x.code}" data-name="${esc(x.name)}">${esc(x.name)}</button>`;
+    $('an-tabs').innerHTML = (r.length ? `<span class="an-qlabel">최근 본 종목</span>${r.map(btn).join('')}<span class="an-qlabel">인기 종목</span>` : '<span class="an-qlabel">인기 종목</span>') + POPULAR.map(btn).join('');
   }
-  root.addEventListener('click', e => { const b = e.target.closest('#an-tabs button'); if (b) load(Number(b.dataset.i)); });
-  document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(() => cache[STOCKS[current].code] && render(cache[STOCKS[current].code]), 50));
+  async function load(code, name, quiet) {
+    current = code; if (!quiet) drawTabs();
+    try {
+      if (!cache[code] || quiet) {
+        if (!quiet) { $('an-status').textContent = `${name || code} 불러오는 중…`; root.classList.add('is-loading'); }
+        const res = await fetch('/.netlify/functions/stock-data?code=' + encodeURIComponent(code), { cache: 'no-store' }); const d = await res.json();
+        if (!res.ok || !Array.isArray(d.candles) || d.candles.length < 30) throw new Error(d.error || 'load');
+        cache[code] = d;
+      }
+      if (current !== code) return;
+      $('an-status').textContent = ''; root.classList.remove('is-loading'); render(cache[code]);
+      if (!quiet) { remember(cache[code]); drawTabs(); const u = new URL(location.href); if (code === '005930') u.searchParams.delete('code'); else u.searchParams.set('code', code); history.replaceState(null, '', u); }
+      clearTimeout(timer); if (cache[code].quote?.status === 'OPEN') timer = setTimeout(() => !document.hidden && current === code && load(code, name, true), 60e3);
+    } catch (e) { root.classList.remove('is-loading'); if (!quiet) $('an-status').textContent = `${name || code} 시세를 불러오지 못했어요. 상장 폐지됐거나 거래가 적은 종목일 수 있어요.`; }
+  }
+  const pick = s => { load(s.code, s.name); document.getElementById('analysis').scrollIntoView({ block: 'start' }); };
+  root.addEventListener('click', e => { const b = e.target.closest('#an-tabs button'); if (b) load(b.dataset.code, b.dataset.name); });
+  if (window.StockSearch && $('an-q')) { const ss = StockSearch.attach($('an-q'), $('an-results'), pick); $('an-q-btn')?.addEventListener('click', async () => { await StockSearch.load().catch(() => {}); if (!ss.pickFirst()) $('an-q').focus(); }); }
+  document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(() => cache[current] && render(cache[current]), 50));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => { const el = c.chartElement().parentElement; c.applyOptions({ width: el.clientWidth }); }), 150); });
-  load(0);
+  const start = new URL(location.href).searchParams.get('code');
+  load(/^[0-9A-Z]{6}$/.test(start || '') ? start : '005930');
 })();

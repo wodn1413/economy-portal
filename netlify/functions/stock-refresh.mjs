@@ -1,9 +1,11 @@
-// 평일 16:40 KST(07:40 UTC)에 관심 종목 일봉·수급을 받아 저장. (Netlify Scheduled Function)
-import { refreshAll } from './lib/market.mjs';
+// 평일 16:40 KST(07:40 UTC): 검색용 전체 종목 목록 갱신 + (KIS 키가 있으면) 관심 종목 일봉·수급 저장
+import { refreshAll, refreshIndex } from './lib/market.mjs';
 import { kisConfigured } from './lib/kis.mjs';
 export default async function handler() {
-  if (!kisConfigured()) { console.log('[stock-refresh] KIS 키가 없어 건너뜀'); return new Response('skip'); }
-  const results = await refreshAll(); console.log('[stock-refresh]', JSON.stringify(results));
-  return new Response(JSON.stringify(results));
+  const out = {};
+  try { out.index = await refreshIndex(); } catch (e) { out.index = 'error: ' + e.message; }
+  if (kisConfigured()) out.kis = await refreshAll();
+  console.log('[stock-refresh]', JSON.stringify(out));
+  return new Response(JSON.stringify(out));
 }
 export const config = { schedule: '40 7 * * 1-5' };

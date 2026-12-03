@@ -23,6 +23,14 @@
   to = "/library.html"
   status = 200
 [[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+[[redirects]]
+  from = "/stocks"
+  to = "/stocks.html"
+  status = 200
+[[redirects]]
   from = "/calendar"
   to = "/calendar.html"
   status = 200
