@@ -701,3 +701,11 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .pig-down svg,.pig-at.pig-down svg{transform:scaleY(-1)}
 .an-avg-how{margin:14px 0 8px;padding:14px 16px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:15px}
 .an-avg-how ol{margin:6px 0 0;padding-left:20px}.an-avg-how li{margin:3px 0;line-height:1.65}
+/* 가입 창 동의 항목 */
+.consent-box{margin:10px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.consent-box .consent{margin:6px 0}.consent-box .consent small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.consent-all{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:8px!important}
+.adm-consent{margin:6px 0 0;font-size:13px;color:var(--muted)}.adm-consent b.yes{color:var(--accent)}.adm-consent b.no{color:var(--muted)}
+.consent-box .consent{display:flex;gap:10px;align-items:flex-start}.consent-box .consent>span{flex:1;min-width:0;line-height:1.5}
+.consent-box .consent input{flex:none;margin-top:2px}
+.member-form .privacy summary{font-size:14.5px;color:var(--ink)}.member-form .privacy p{font-size:14px;line-height:1.7}

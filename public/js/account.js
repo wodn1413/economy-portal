@@ -79,12 +79,18 @@
         <label for="m-pw2">비밀번호 확인</label><input type="password" id="m-pw2" name="passwordConfirm" autocomplete="new-password" required minlength="6" maxlength="128" placeholder="한 번 더 입력">` : `<p class="field-note">휴대폰 번호: ${escH(phoneFmt(m.phone))} (로그인 번호는 바꿀 수 없어요)</p>`}
         <fieldset class="interest-box"><legend>어떤 게 필요해서 오셨나요? <small>여러 개 골라도 돼요</small></legend>
         ${INTERESTS.map((x, i) => `<label class="interest"><input type="checkbox" name="interests" value="${escH(x)}" ${mine.has(x) ? 'checked' : ''}><span>${escH(x)}</span></label>`).join('')}</fieldset>
-        <label for="m-note">더 하고 싶은 말 <small>선택</small></label><textarea id="m-note" name="note" maxlength="300" rows="2" placeholder="예: 반도체 종목 추천이 궁금해요">${escH(m.note || '')}</textarea>
-        ${signup ? `<details class="privacy"><summary>개인정보 수집·이용 안내 (눌러서 보기)</summary><p>수집 항목: 이름, 닉네임, 휴대폰 번호, 관심 항목, 남기신 말, 가입 일시, 가입 시 IP 주소, 비밀번호(암호화 저장).<br>이용 목적: 회원 확인, 자료 제공과 이용 안내, 부정 가입 방지.<br>보유 기간: 회원 탈퇴 시까지.<br>동의하지 않을 수 있으며, 이 경우 회원가입이 제한됩니다.</p></details><label class="consent"><input type="checkbox" id="m-consent" required><span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>` : ''}`}
+        <label for="m-note">더 하고 싶은 말 <small>선택</small></label><textarea id="m-note" name="note" maxlength="300" rows="2" placeholder="예: 반도체 관련 공부 자료가 궁금해요">${escH(m.note || '')}</textarea>
+        ${signup ? `<details class="privacy"><summary>개인정보 수집·이용 안내 (눌러서 보기)</summary><p><b>수집 항목</b>: 이름, 닉네임, 휴대폰 번호, 관심 항목, 남기신 말, 가입 일시, 가입 시 IP 주소, 비밀번호(암호화 저장)<br><b>이용 목적</b>: 회원 확인, 자료 제공과 이용 안내, 부정 가입 방지<br><b>보유 기간</b>: 회원 탈퇴 시까지 (탈퇴하면 바로 지웁니다)<br><b>동의 거부</b>: 동의하지 않을 수 있으며, 이 경우 회원가입이 제한됩니다.<br><b>문자 알림(선택)</b>: 동의한 분께만 새 자료·사이트 소식을 문자로 보냅니다. 동의하지 않아도 가입·이용에 불이익이 없습니다.</p></details><div class="consent-box"><label class="consent consent-all"><input type="checkbox" id="m-all"><span><b>아래 내용에 모두 동의합니다</b></span></label>
+          <label class="consent"><input type="checkbox" id="m-consent" class="c-item" required><span>[필수] 개인정보 수집·이용에 동의합니다.</span></label>
+          <label class="consent"><input type="checkbox" id="m-age" class="c-item" required><span>[필수] 만 14세 이상입니다.</span></label>
+          <label class="consent"><input type="checkbox" id="m-mkt" class="c-item"><span>[선택] 새 자료·사이트 소식을 문자로 받겠습니다. <small>동의하지 않아도 가입할 수 있고, 내 정보에서 언제든 끌 수 있어요.</small></span></label></div>` : `<label class="consent"><input type="checkbox" id="m-mkt" ${m.marketing ? 'checked' : ''}><span>[선택] 새 자료·사이트 소식을 문자로 받겠습니다.</span></label>`}`}
       <button type="submit" class="btn btn-block">${login ? '로그인' : auth ? '저장하기' : '가입하기'}</button></form>
       <div class="member-options">${login ? '<span>아직 회원이 아니신가요?</span><button type="button" id="member-back">회원가입</button>' : auth ? '<button type="button" id="member-logout">로그아웃</button>' : '<span>이미 회원이신가요?</span><button type="button" id="member-login">로그인</button>'}</div>`;
     const form = content.querySelector('#member-form'), nick = form.querySelector('#m-nick'), nickStatus = form.querySelector('#nick-status'), phone = form.querySelector('#m-phone');
     if (!login) { form.querySelector('#m-name').value = m.name || ''; nick.value = m.nickname || ''; }
+    // 모두 동의: 한 번에 체크/해제, 하나라도 풀리면 '모두 동의'도 풀림
+    const all = form.querySelector('#m-all'), items = [...form.querySelectorAll('.c-item')];
+    if (all) { all.addEventListener('change', () => items.forEach(x => { x.checked = all.checked; })); items.forEach(x => x.addEventListener('change', () => { all.checked = items.every(y => y.checked); })); }
     if (phone) phone.addEventListener('input', () => { const c = phone.selectionStart === phone.value.length; phone.value = phoneFmt(phone.value); if (c) phone.selectionStart = phone.selectionEnd = phone.value.length; });
     if (nick) nick.addEventListener('blur', async () => { const v = nick.value.normalize('NFKC').trim(); if (!v || v === m.nickname) { nickStatus.textContent = ''; return; } try { const r = await request(`/nickname?value=${encodeURIComponent(v)}`); nickStatus.textContent = r.available ? '사용할 수 있는 닉네임이에요.' : '이미 다른 분이 쓰는 닉네임이에요.'; nickStatus.dataset.state = r.available ? 'success' : 'error'; } catch (e) { nickStatus.textContent = e.message; nickStatus.dataset.state = 'error'; } });
     form.onsubmit = async e => {
@@ -102,8 +108,10 @@
         if (body.password !== body.passwordConfirm) return fail('비밀번호 두 칸이 서로 달라요. 다시 확인해 주세요.', form.querySelector('#m-pw2'));
         if (!body.interests.length) return fail('필요하신 것을 하나 이상 골라 주세요.', form.querySelector('.interest input'));
         if (!form.querySelector('#m-consent').checked) return fail('개인정보 수집·이용 동의에 체크해 주세요.', form.querySelector('#m-consent'));
-        body.consent = true;
+        if (!form.querySelector('#m-age').checked) return fail('만 14세 이상인지 확인해 주세요. 만 14세 미만은 가입할 수 없어요.', form.querySelector('#m-age'));
+        body.consent = true; body.age14 = true;
       }
+      if (form.querySelector('#m-mkt')) body.marketing = form.querySelector('#m-mkt').checked;
       body.ref = source?.slug || undefined;
       busy = true; notice(login ? '로그인 중…' : auth ? '저장 중…' : '가입 처리 중…'); form.querySelector('[type=submit]').disabled = true;
       try { const err = await referralReady; if (err) throw err; success(await request(login ? '/login' : auth ? '/profile' : '/register', body)); notice(login ? '로그인했습니다.' : auth ? '저장했습니다.' : '가입을 환영합니다!', 'success'); }

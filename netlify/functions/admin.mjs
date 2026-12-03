@@ -17,7 +17,7 @@ const kst = iso => iso ? new Date(Date.parse(iso) + 9 * 36e5).toISOString().slic
 async function members() {
   const keys = await store.listKeys('member:');
   const all = (await Promise.all(keys.map(k => store.getJSON(k).catch(() => null)))).filter(Boolean);
-  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt) }))
+  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', age14: !!m.age14At, marketing: !!m.marketing, marketingKST: m.marketingAt ? kst(m.marketingAt) : '' }))
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
@@ -43,7 +43,7 @@ export default async function handler(req) {
     if (method === 'GET' && route === '/me') return json({ ok: true });
     if (method === 'GET' && route === '/members') return json({ members: await members(), asOf: new Date().toISOString() });
     if (method === 'GET' && route === '/members.csv') {
-      const rows = [['가입일시', '이름', '닉네임', '연락처', '관심 항목', '남긴 말', '추천인'], ...(await members()).map(m => [m.createdKST, m.name, m.nickname, phoneFmt(m.phone), m.interests.join(' / '), m.note, m.referral])];
+      const rows = [['가입일시', '이름', '닉네임', '연락처', '관심 항목', '남긴 말', '추천인', '개인정보 동의 일시', '만 14세 이상 확인', '문자 알림 수신 동의', '수신 동의 변경 일시'], ...(await members()).map(m => [m.createdKST, m.name, m.nickname, phoneFmt(m.phone), m.interests.join(' / '), m.note, m.referral, m.consentKST, m.age14 ? '예' : '기록 없음', m.marketing ? '동의' : '미동의', m.marketingKST])];
       const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
       return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="members-${kst(new Date().toISOString()).slice(0, 10)}.csv"`, 'cache-control': 'no-store' } });
     }

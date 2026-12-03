@@ -31,7 +31,7 @@ const cleanNote = v => String(v || '').trim().slice(0, 300);
 
 function publicMember(m) {
   if (!m) return null;
-  return { id: m.id, name: m.name || '', phone: m.phone || '', nickname: m.nickname || '', login_id: m.loginId || '', interests: m.interests || [], note: m.note || '', createdAt: m.createdAt };
+  return { id: m.id, name: m.name || '', phone: m.phone || '', nickname: m.nickname || '', login_id: m.loginId || '', interests: m.interests || [], note: m.note || '', marketing: !!m.marketing, createdAt: m.createdAt };
 }
 async function sessionPayload(req) {
   let guest = S.guestId(req); const cookies = [];
@@ -135,12 +135,13 @@ export default async function handler(req) {
         if (String(body.password || '').length < 6) return json({ error: '비밀번호는 6자 이상으로 정해 주세요.' }, 400);
         if (body.password !== body.passwordConfirm) return json({ error: '비밀번호 두 칸이 서로 달라요.' }, 400);
         if (body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해 주세요.' }, 400);
+        if (body.age14 !== true) return json({ error: '만 14세 이상만 가입할 수 있어요.' }, 400);
         if (await store.getJSON('index:login:' + phone)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
         if (await store.getJSON('index:nick:' + nickname.toLowerCase())) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
         const member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(body.password), name, phone, nickname,
           interests: cleanInterests(body.interests), note: cleanNote(body.note),
-          referral: ref, consentAt: new Date().toISOString(), ip: req.headers.get('x-nf-client-connection-ip') || '' });
+          referral: ref, consentAt: new Date().toISOString(), age14At: new Date().toISOString(), marketing: body.marketing === true, marketingAt: new Date().toISOString(), ip: req.headers.get('x-nf-client-connection-ip') || '' });
         await store.setJSON('index:login:' + phone, member.id);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
@@ -162,6 +163,7 @@ export default async function handler(req) {
         if (owner && owner !== member.id) return json({ error: '이미 사용 중인 닉네임입니다.' }, 409);
         if (member.nickname && member.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + member.nickname.toLowerCase());
         Object.assign(member, { name, phone, nickname, interests: cleanInterests(body.interests), note: cleanNote(body.note), consentAt: member.consentAt || new Date().toISOString() });
+        if (typeof body.marketing === 'boolean' && body.marketing !== !!member.marketing) Object.assign(member, { marketing: body.marketing, marketingAt: new Date().toISOString() });
         await store.setJSON('member:' + member.id, member);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });

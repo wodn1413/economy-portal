@@ -29,6 +29,7 @@
       <a class="adm-phone" href="tel:${esc(m.phone)}">${esc(phone(m.phone)) || '-'}</a>
       <div class="adm-tags">${m.interests.map(x => `<span>${esc(x)}</span>`).join('') || '<em>관심 항목 없음</em>'}</div>
       ${m.note ? `<p class="adm-note">“${esc(m.note)}”</p>` : ''}
+      <p class="adm-consent">개인정보 동의 ${esc(m.consentKST || '기록 없음')} · 문자 알림 <b class="${m.marketing ? 'yes' : 'no'}">${m.marketing ? '수신 동의' : '수신 안 함'}</b></p>
       <div class="adm-card-foot"><small>${m.referral ? '추천인: ' + esc(m.referral) : ''}</small><button data-del="${esc(m.id)}" data-name="${esc(m.name)}">삭제</button></div></article>`).join('') : '<p class="empty">아직 가입한 회원이 없어요.</p>';
   }
   $('adm-form').onsubmit = async e => {

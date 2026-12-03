@@ -19,9 +19,10 @@ try {
   r = await call('/referral?ref=db-3tc93'); assert((await r.json()).label === '정석', '추천 코드 db-3tc93 → 정석');
   r = await call('/referral?ref=nope'); assert((await r.json()).slug === null, '없는 추천 코드 → null');
   r = await call('/nickname?value=테스터'); assert((await r.json()).available === true, '닉네임 사용 가능');
-  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }); assert(r.status === 403, 'CSRF 없는 POST 는 403');
-  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '테스터' && s.member.interests.join() === '주식 공부 전자책,내 종목 차트 직접 보기', '가입 성공 (관심 항목 저장, 없는 항목은 제외)');
-  r = await call('/register', { ...({ password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }), nickname: '다른사람' }, { csrf }); assert(r.status === 409, '같은 휴대폰 번호 재가입 → 409');
+  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, age14: true, marketing: true, ref: 'db-3tc93' }); assert(r.status === 403, 'CSRF 없는 POST 는 403');
+  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책'], consent: true }, { csrf }); assert(r.status === 400, '만 14세 확인 없이 가입 → 400');
+  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, age14: true, marketing: true, ref: 'db-3tc93' }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '테스터' && s.member.interests.join() === '주식 공부 전자책,내 종목 차트 직접 보기', '가입 성공 (관심 항목 저장, 없는 항목은 제외)');
+  r = await call('/register', { ...({ password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, age14: true, marketing: true, ref: 'db-3tc93' }), nickname: '다른사람' }, { csrf }); assert(r.status === 409, '같은 휴대폰 번호 재가입 → 409');
   r = await call('/nickname?value=테스터'); assert((await r.json()).available === false, '가입 후 닉네임 중복 → 불가');
   r = await call('/session'); s = await r.json(); assert(s.authenticated && s.provider === 'local', '가입 후 세션 유지');
   r = await call('/materials'); s = await r.json(); assert(r.ok && s.full === true && s.days.length, '회원 전용 자료 목록 수신');
@@ -44,7 +45,7 @@ try {
   r = await fetch(A + '/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': '1' }, body: JSON.stringify({ password: 'admin-test-pw' }) });
   const adm = (r.headers.getSetCookie?.() || [])[0]?.split(';')[0]; assert(r.ok && adm, '관리자 로그인');
   r = await fetch(A + '/members', { headers: { cookie: adm } }); s = await r.json(); assert(r.ok && s.members.length === 1 && s.members[0].phone === '01012345678' && s.members[0].referral === '정석' && !('passwordHash' in s.members[0]), '관리자: 회원 목록 (비밀번호 제외)');
-  r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-1234-5678') && csv.includes('보조지표 보는 법'), '관리자: CSV 다운로드');
+  r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-1234-5678') && csv.includes('보조지표 보는 법') && csv.includes('문자 알림 수신 동의') && csv.includes(',동의,'), '관리자: CSV 다운로드(동의 기록 포함)');
   r = await fetch(A + '/members', { headers: { cookie: 'si-session=' + jar['si-session'] } }); assert(r.status === 401, '관리자: 일반 회원 쿠키로는 접근 불가');
   r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=2020-01-01'); assert(r.status === 400, '날짜별 정리: 한 달보다 오래된 날짜 → 400');
   r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=x'); assert(r.status === 400, '날짜별 정리: 잘못된 날짜 → 400');
