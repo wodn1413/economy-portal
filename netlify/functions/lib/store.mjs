@@ -2,7 +2,8 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-const onNetlify = Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT);
+// 로컬 개발 서버(scripts/dev.mjs)는 LOCAL_DEV=1 을 설정합니다. 그 외(Netlify 배포)는 항상 Netlify Blobs 사용.
+const onNetlify = !process.env.LOCAL_DEV;
 let blobs = null;
 async function blobStore() {
   if (!blobs) {
