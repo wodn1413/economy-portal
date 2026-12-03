@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0
 .site-header{position:sticky;top:0;z-index:40;backdrop-filter:blur(16px);background:var(--surface);border-bottom:1px solid var(--line)}
 .header-inner{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}@media(max-width:480px){.brand{font-size:14px;gap:6px}.brand-mark{width:30px;height:30px;font-size:17px;border-radius:10px}}.brand-mark{width:38px;height:38px;border-radius:14px;background:linear-gradient(45deg,#2563eb,#4f46e5,#8b5cf6);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 8px 20px -8px #2563eb}
-.brand .plus{color:var(--accent)}.brand b .in{color:var(--accent)}
+.brand-accent{color:var(--accent)}
 .desktop-nav{display:none;gap:4px;margin-left:12px}.desktop-nav a{padding:8px 12px;border-radius:12px;font-weight:700;font-size:14px;color:var(--muted)}.desktop-nav a:hover,.desktop-nav a[aria-current=page]{background:var(--soft);color:var(--accent)}
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
 .icon-button{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--solid);display:grid;place-items:center;font-size:16px}
@@ -109,3 +109,18 @@ dialog{border:0;padding:0;background:transparent;color:inherit;max-width:min(560
 .site-footer{margin-top:40px;padding:36px 16px 20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px}.site-footer .brand{justify-content:center;color:var(--ink);margin-bottom:8px}.footer-links{display:flex;justify-content:center;gap:16px;margin:14px 0;font-weight:700}.footer-links button{font-weight:700}.site-footer small{display:block;margin-top:6px}
 .material-pages img{width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:10px}
 .empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+/* 보조지표 */
+.ind-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ind-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.ind-tabs button{flex:none;padding:8px 14px;border-radius:12px;background:var(--solid);border:1px solid var(--line);font-size:13px;font-weight:800}.ind-tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ind-grid{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:560px){.ind-grid{grid-template-columns:1fr 1fr}}@media(min-width:960px){.ind-grid{grid-template-columns:repeat(3,1fr)}}
+.ind-card{padding:18px;display:flex;flex-direction:column}.ind-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.ind-head h3{margin:0;font-size:14px}
+.ind-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ind-hot{background:#fde8e7;color:#c2362f}.ind-cold{background:#e3edfd;color:#1f5bc4}.ind-up{background:#fdeeee;color:var(--up)}.ind-down{background:#e8f0fd;color:var(--down)}.ind-flat{background:var(--soft);color:var(--muted)}
+:root[data-theme=dark] .ind-hot,:root[data-theme=dark] .ind-up{background:#3a1d1d;color:#ff9b94}:root[data-theme=dark] .ind-cold,:root[data-theme=dark] .ind-down{background:#18264a;color:#8fb8ff}
+.ind-value{font-size:28px;font-weight:900;letter-spacing:-.03em;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.ind-gauge{position:relative;height:8px;border-radius:999px;background:linear-gradient(90deg,#8fb8ff 0 var(--lo,30%),var(--line) var(--lo,30%) var(--hi,70%),#ff9b94 var(--hi,70%) 100%);margin:4px 0 6px}.ind-gauge i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--solid);transform:translate(-50%,-50%);box-shadow:var(--shadow)}
+.ind-sub{font-size:11px;color:var(--muted)}.ind-what{font-size:12px;margin:12px 0 2px;color:var(--ink)}.ind-read{font-size:12px;margin:0;color:var(--muted)}
+.ind-note{font-size:11px;color:var(--muted);margin:10px 0 0}
+/* 좁은 화면 헤더: 버튼 한 줄 유지 (로그인은 회원가입 창 안에서도 가능) */
+.header-actions{flex-wrap:nowrap}.header-actions .btn{white-space:nowrap}#auth-nav-box{display:flex;gap:6px;align-items:center}
+@media(max-width:430px){.header-inner{gap:8px}#member-nav-login{display:none}.header-actions .btn-sm{padding:7px 11px}}

@@ -6,7 +6,7 @@
   const NAV = [['/', '홈', 'home', '오늘의 주요 소식'], ['/hot-topics', '🔥 핫토픽', 'hot', '주요 이슈'], ['/research', '시황·리서치', 'research', '날짜별 시장 분석'], ['/news', '주요 뉴스', 'news', '경제 · 글로벌 · 정치 · 사회'], ['/library', '자료실', 'library', '전자책 · 보조지표 · 체크리스트'], ['/calendar', '주요 일정', 'calendar', '경제 일정 달력']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
-  const brand = `<a class="brand" href="/" aria-label="${C.siteName} 홈"><span class="brand-mark" aria-hidden="true">+</span><span>경제플러스<span class="plus">+</span> <b>지식<span class="in">IN</span></b></span></a>`;
+  const brand = `<a class="brand" href="/" aria-label="${C.siteName} 홈"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg></span><span>주식<b class="brand-accent">인사이트</b></span></a>`;
   const links = cls => NAV.map(([href, label, key]) => `<a href="${href}" ${key === page ? 'aria-current="page"' : ''}>${label}</a>`).join('');
   const top = `
   <a class="skip-link" href="#main">본문 바로가기</a>
@@ -20,7 +20,7 @@
     <div class="header-actions"><button id="theme-toggle" class="icon-button" aria-label="다크모드 전환" title="화면 테마">◐</button><div id="auth-nav-box"></div></div>
   </div><nav class="mobile-nav" aria-label="모바일 메뉴">${links()}</nav></header>
   <dialog id="site-menu" class="site-menu" aria-labelledby="site-menu-title"><div class="dialog-box">
-    <div class="dialog-head"><div><span class="eyebrow">ECONOMY PLUS</span><h2 id="site-menu-title">전체 메뉴</h2></div><button class="icon-button" id="site-menu-close" aria-label="닫기">✕</button></div>
+    <div class="dialog-head"><div><span class="eyebrow">STOCK INSIGHT</span><h2 id="site-menu-title">전체 메뉴</h2></div><button class="icon-button" id="site-menu-close" aria-label="닫기">✕</button></div>
     <nav aria-label="전체 메뉴">${NAV.map(([href, label, , desc]) => `<a href="${href}"><span>${label}</span><small>${desc}</small></a>`).join('')}</nav>
   </div></dialog>`;
   const bottom = `
