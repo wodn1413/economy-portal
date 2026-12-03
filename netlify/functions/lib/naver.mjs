@@ -20,11 +20,14 @@ export async function naverCandles(code, count = 260) {
   return out;
 }
 
-// 투자자별 순매수(주) — 최근 60거래일, 오래된 날 → 최근 순
+// 투자자별 순매수(주) — 최근 약 120거래일(60일씩 2번), 오래된 날 → 최근 순
 export async function naverInvestors(code) {
-  const rows = await get(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=60`);
-  if (!Array.isArray(rows)) throw new Error('naver trend: bad format');
-  return rows.map(r => ({ t: day(r.bizdate), foreign: num(r.foreignerPureBuyQuant), institution: num(r.organPureBuyQuant), individual: num(r.individualPureBuyQuant) }))
+  const page = async bizdate => { const rows = await get(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=60${bizdate ? '&bizdate=' + bizdate : ''}`); if (!Array.isArray(rows)) throw new Error('naver trend: bad format'); return rows; };
+  const first = await page(), oldest = first.at(-1)?.bizdate;
+  const more = oldest && first.length >= 60 ? await page(oldest).catch(() => []) : [];
+  const seen = new Set();
+  return [...first, ...more].filter(r => r.bizdate && !seen.has(r.bizdate) && seen.add(r.bizdate))
+    .map(r => ({ t: day(r.bizdate), foreign: num(r.foreignerPureBuyQuant), institution: num(r.organPureBuyQuant), individual: num(r.individualPureBuyQuant) }))
     .sort((a, b) => a.t.localeCompare(b.t));
 }
 

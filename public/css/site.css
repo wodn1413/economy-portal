@@ -358,3 +358,15 @@ a.research-highlight{color:inherit;text-decoration:none}.research-copy strong .u
 @media(max-width:600px){.an-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px}.an-legend>span{padding:2px 4px;font-size:14px}.lg-btn{font-size:13.5px;padding:6px 10px;min-height:38px;justify-content:center}.an-notes{padding:14px}.an-notes ul{font-size:15px}}
 .dm-table{width:100%;table-layout:fixed}.dm-table th,.dm-table td{border-bottom:1px solid var(--line)}.dm-table thead th{font-size:14px}.dm-table tbody th{text-align:left;font-weight:800}
 .lg-btn{white-space:nowrap}@media(max-width:600px){.lg-btn{font-size:13px;padding:6px 8px;gap:4px}}
+.an-chart{position:relative}
+.an-chart-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:2px 0 6px}
+.an-chart-name{margin:0;font-size:22px;letter-spacing:-.02em}.an-chart-name small{font-size:14px;color:var(--muted);font-weight:600;margin-left:4px}
+.an-chart-info{margin:0;font-size:15px;color:var(--muted);min-height:22px}.an-chart-info b{color:var(--ink)}.an-chart-info .up{color:var(--up)}.an-chart-info .down{color:var(--down)}
+.strip-lbl{position:absolute;left:6px;z-index:3;font-size:11px;font-weight:800;line-height:1;padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--solid) 85%,transparent);pointer-events:none}
+@media(max-width:600px){.an-chart-name{font-size:19px}.an-chart-info{font-size:14px}}
+.an-chart{position:relative}
+.an-chart-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:2px 0 6px}
+.an-chart-name{margin:0;font-size:22px;letter-spacing:-.02em}.an-chart-name small{font-size:14px;color:var(--muted);font-weight:600;margin-left:4px}
+.an-chart-info{margin:0;font-size:15px;color:var(--muted);min-height:22px}.an-chart-info b{color:var(--ink)}.an-chart-info .up{color:var(--up)}.an-chart-info .down{color:var(--down)}
+.strip-lbl{position:absolute;left:6px;z-index:3;font-size:11px;font-weight:800;line-height:1;padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--solid) 85%,transparent);pointer-events:none}
+@media(max-width:600px){.an-chart-name{font-size:19px}.an-chart-info{font-size:14px}}

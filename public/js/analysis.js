@@ -75,38 +75,41 @@
       else if (a[i - 1] >= b[i - 1] && a[i] < b[i]) out.push({ t: d.candles[i].t, type: 'dead' }); }
     return out;
   }
-  // 외국인이 3거래일 이상 연속 순매수한 기간
-  function foreignRuns(d) {
+  // 3거래일 이상 연속 순매수한 기간 (k = 'foreign' | 'institution')
+  function runs(d, k) {
     const out = []; let cur = null;
-    for (const x of d.investors) { if (x.foreign > 0) { if (!cur) cur = { from: x.t, to: x.t, days: 0, sum: 0 }; cur.to = x.t; cur.days++; cur.sum += x.foreign; } else { if (cur && cur.days >= 3) out.push(cur); cur = null; } }
+    for (const x of d.investors) { if (x[k] > 0) { if (!cur) cur = { from: x.t, to: x.t, days: 0, sum: 0 }; cur.to = x.t; cur.days++; cur.sum += x[k]; } else { if (cur && cur.days >= 3) out.push(cur); cur = null; } }
     if (cur && cur.days >= 3) out.push(cur);
     return out;
   }
-  // 기관 순매수 수량이 가장 많았던 날 (최근 자료 중 상위 5일)
-  const instTop = d => d.investors.filter(x => x.institution > 0).sort((a, b) => b.institution - a.institution).slice(0, 5).sort((a, b) => a.t.localeCompare(b.t));
-  const LAYERS = [['lv', '지지·저항선'], ['cross', '골든·데드크로스'], ['frun', '외국인 연속 순매수 기간'], ['inst', '기관이 많이 산 날'], ['both', '외국인·기관 함께 산 날']];
-  let layers = (() => { try { return JSON.parse(localStorage.getItem('chart-layers')) || null; } catch { return null; } })() || { lv: true, cross: true, frun: true, inst: true, both: false };
-  window.toggleChartLayer = k => { layers[k] = !layers[k]; try { localStorage.setItem('chart-layers', JSON.stringify(layers)); } catch {} if (cache[current]) { const d = cache[current], I = compute(d); drawCharts(d, I); } };
-  const COL = { ma20: '#F59E0B', ma60: '#10B981', res: '#E5323B', sup: '#2E6FE0', golden: '#D99A00', dead: '#6B7280', frun: 'rgba(14,165,233,0.16)', inst: '#8B5CF6', both: '#EC4899' };
+  // 순매수 수량이 가장 많았던 날 (상위 n일)
+  const topDays = (d, k, n = 3) => d.investors.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, n);
+  let layers = { lv: true, cross: true, frun: true, irun: true, big: true };
+  try { const saved = JSON.parse(localStorage.getItem('chart-layers2')); if (saved) layers = { ...layers, ...saved }; } catch {}
+  window.toggleChartLayer = k => { layers[k] = !layers[k]; try { localStorage.setItem('chart-layers2', JSON.stringify(layers)); } catch {} if (cache[current]) { const d = cache[current], I = compute(d); drawCharts(d, I); } };
+  const COL = { ma20: '#F59E0B', ma60: '#10B981', res: '#E5323B', sup: '#2E6FE0', golden: '#E0A100', dead: '#4B5563', frn: '#0EA5E9', frun: 'rgba(14,165,233,0.55)', inst: '#8B5CF6', irun: 'rgba(139,92,246,0.55)', gband: 'rgba(224,161,0,0.28)', dband: 'rgba(75,85,99,0.22)' };
   function legend() {
     const sw = (k, html) => `<button type="button" class="lg-btn" aria-pressed="${!!layers[k]}" onclick="toggleChartLayer('${k}')">${html}</button>`;
     $('an-legend').innerHTML = `<span><i style="background:${COL.ma20}"></i>20일 평균선</span><span><i style="background:${COL.ma60}"></i>60일 평균선</span>`
       + sw('lv', `<i class="dash" style="border-color:${COL.res}"></i>저항선 <i class="dash" style="border-color:${COL.sup}"></i>지지선`)
       + sw('cross', `<b style="color:${COL.golden}">▲</b>골든·<b style="color:${COL.dead}">▼</b>데드크로스`)
-      + sw('frun', `<i class="band"></i>외국인 연속 순매수`)
-      + sw('inst', `<i class="dot" style="background:${COL.inst}"></i>기관이 많이 산 날`)
-      + sw('both', `<i class="dot" style="background:${COL.both}"></i>외국인·기관 함께 산 날`);
+      + sw('frun', `<i class="band" style="background:${COL.frun}"></i>외국인 매수 기간`)
+      + sw('irun', `<i class="band" style="background:${COL.irun}"></i>기관 매수 기간`)
+      + sw('big', `<i class="dot" style="background:${COL.frn}"></i><i class="dot" style="background:${COL.inst}"></i>많이 산 날`);
   }
   function chartNotes(d, I) {
-    const L = levels(d), X = crosses(d, I), R = foreignRuns(d), T = instTop(d), price = d.candles.at(-1).c, out = [];
+    const L = levels(d), X = crosses(d, I), price = d.candles.at(-1).c, out = [];
     const lv = (c, kind) => `<b>${won(c.p)}원</b> 근처 (최근 120거래일 동안 ${c.n}번 ${kind === 'res' ? '고점' : '저점'} · 현재가 대비 ${sgn(pct(c.p, price))})`;
     out.push(L.res.length ? `<span class="nt" style="color:${COL.res}">저항선</span> ${L.res.map(c => lv(c, 'res')).join(', ')}` : `<span class="nt" style="color:${COL.res}">저항선</span> 현재가가 최근 120거래일 고점들보다 위에 있어 표시할 선이 없어요.`);
     out.push(L.sup.length ? `<span class="nt" style="color:${COL.sup}">지지선</span> ${L.sup.map(c => lv(c, 'sup')).join(', ')}` : `<span class="nt" style="color:${COL.sup}">지지선</span> 현재가가 최근 120거래일 저점들보다 아래에 있어 표시할 선이 없어요.`);
     const lastX = X.slice(-3).reverse();
     out.push(`<span class="nt" style="color:${COL.golden}">교차</span> ` + (lastX.length ? lastX.map(x => `${md(x.t)} ${x.type === 'golden' ? '<b>골든크로스</b>' : '<b>데드크로스</b>'}`).join(' · ') : '최근 1년 동안 20일선과 60일선이 교차한 날이 없어요.'));
-    out.push(`<span class="nt" style="color:#0EA5E9">외국인</span> ` + (R.length ? R.slice(-3).reverse().map(r => `${md(r.from)}~${md(r.to)} <b>${r.days}거래일 연속 순매수</b> (합계 ${shares(r.sum)})`).join(' · ') : '최근 3거래일 이상 연속으로 순매수한 기간이 없어요.'));
-    out.push(`<span class="nt" style="color:${COL.inst}">기관</span> ` + (T.length ? '많이 산 날: ' + [...T].sort((a, b) => b.institution - a.institution).slice(0, 3).map(x => `${md(x.t)} <b>${shares(x.institution)}</b>`).join(' · ') : '최근 기관 순매수 기록이 없어요.'));
-    $('an-notes').innerHTML = `<h3>차트에 표시된 내용</h3><ul>${out.map(x => `<li>${x}</li>`).join('')}</ul><p class="an-edu">지지선·저항선은 과거에 가격이 여러 번 멈췄던 가격대를, 골든·데드크로스는 두 평균선이 교차한 날을 표시한 것이에요. 지난 기록일 뿐 앞으로의 가격을 알려주지 않으며 매수·매도 신호가 아니에요.</p>`;
+    const who = (k, label, color) => { const RR = runs(d, k), B = topDays(d, k);
+      return `<span class="nt" style="color:${color}">${label}</span> ` + (RR.length ? '매수 시작 시점: ' + RR.slice(-3).reverse().map(r => `<b>${md(r.from)}</b>부터 ${r.days}거래일 연속 (합계 ${shares(r.sum)})`).join(' · ') : '최근 3거래일 이상 이어서 순매수한 기간이 없어요.')
+        + (B.length ? `<br><small>가장 많이 산 날: ${B.map(x => `${md(x.t)} ${shares(x[k])}`).join(' · ')}</small>` : ''); };
+    out.push(who('foreign', '외국인', COL.frn));
+    out.push(who('institution', '기관', COL.inst));
+    $('an-notes').innerHTML = `<h3>차트에 표시된 내용</h3><ul>${out.map(x => `<li>${x}</li>`).join('')}</ul><p class="an-edu">외국인·기관 자료는 최근 약 120거래일치예요. 지지선·저항선은 과거에 가격이 여러 번 멈췄던 가격대를, 골든·데드크로스는 두 평균선이 교차한 날을 표시한 것이에요. 지난 기록일 뿐 앞으로의 가격을 알려주지 않으며 매수·매도 신호가 아니에요.</p>`;
   }
   // ---------- 그리기 ----------
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -117,15 +120,22 @@
     const LC = window.LightweightCharts, muted = css('--muted'), line = css('--line'), up = css('--up'), down = css('--down');
     el.innerHTML = '';
     const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight, layout: { background: { color: 'transparent' }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif', fontSize: 13 },
-      grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false },
+      grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.13, bottom: 0.2 } }, timeScale: { borderVisible: false },
+      watermark: { visible: true, text: d.name, fontSize: el.clientWidth < 560 ? 34 : 60, fontStyle: '800', color: 'rgba(120,130,140,0.13)', horzAlign: 'center', vertAlign: 'center' },
       localization: { priceFormatter: p => won(p), dateFormat: 'yyyy-MM-dd' }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
     charts.push(ch);
-    const days = new Set(d.candles.map(c => c.t));
-    // 외국인 연속 순매수 기간: 차트 뒤에 하늘색 띠
-    if (layers.frun) { const runDays = new Set(); for (const r of foreignRuns(d)) for (const x of d.candles) if (x.t >= r.from && x.t <= r.to) runDays.add(x.t);
-      const band = ch.addHistogramSeries({ priceScaleId: 'band', lastValueVisible: false, priceLineVisible: false, color: COL.frun });
-      ch.priceScale('band').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
-      band.setData(d.candles.map(x => runDays.has(x.t) ? { time: x.t, value: 1 } : { time: x.t })); }
+    const days = new Set(d.candles.map(c => c.t)), X = crosses(d, I);
+    // 골든·데드크로스 날: 세로 강조 막대
+    if (layers.cross) { const xs = new Map(X.map(x => [x.t, x.type]));
+      const xb = ch.addHistogramSeries({ priceScaleId: 'xband', lastValueVisible: false, priceLineVisible: false });
+      ch.priceScale('xband').applyOptions({ scaleMargins: { top: 0.09, bottom: 0 }, visible: false });
+      xb.setData(d.candles.map(x => xs.has(x.t) ? { time: x.t, value: 1, color: xs.get(x.t) === 'golden' ? COL.gband : COL.dband } : { time: x.t })); }
+    // 외국인·기관 연속 순매수 기간: 차트 맨 위 두 줄 띠
+    const strip = (k, on, color, top) => { if (!on) return; const set = new Set(); for (const r of runs(d, k)) for (const x of d.candles) if (x.t >= r.from && x.t <= r.to) set.add(x.t);
+      const sr = ch.addHistogramSeries({ priceScaleId: 'strip-' + k, lastValueVisible: false, priceLineVisible: false, color });
+      ch.priceScale('strip-' + k).applyOptions({ scaleMargins: { top, bottom: 1 - top - 0.035 }, visible: false });
+      sr.setData(d.candles.map(x => set.has(x.t) ? { time: x.t, value: 1 } : { time: x.t })); };
+    strip('foreign', layers.frun, COL.frun, 0.005); strip('institution', layers.irun, COL.irun, 0.048);
     const candle = ch.addCandlestickSeries({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down });
     candle.setData(d.candles.map(x => ({ time: x.t, open: x.o, high: x.h, low: x.l, close: x.c })));
     const lineData = arr => d.candles.map((x, i) => arr[i] === null ? null : { time: x.t, value: arr[i] }).filter(Boolean);
@@ -139,10 +149,23 @@
       L.res.forEach((c, i) => candle.createPriceLine({ price: c.p, color: COL.res, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `저항${L.res.length > 1 ? i + 1 : ''}` }));
       L.sup.forEach((c, i) => candle.createPriceLine({ price: c.p, color: COL.sup, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `지지${L.sup.length > 1 ? i + 1 : ''}` })); }
     const mk = [];
-    if (layers.cross) crosses(d, I).forEach(x => mk.push(x.type === 'golden' ? { time: x.t, position: 'belowBar', color: COL.golden, shape: 'arrowUp', text: '골든크로스', size: 2 } : { time: x.t, position: 'aboveBar', color: COL.dead, shape: 'arrowDown', text: '데드크로스', size: 2 }));
-    if (layers.inst) instTop(d).forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.inst, shape: 'circle', text: '', size: 1.4 }));
-    if (layers.both) bothDays(d).forEach(t => mk.push({ time: t, position: 'belowBar', color: COL.both, shape: 'circle', text: '' }));
+    if (layers.cross) X.forEach(x => mk.push(x.type === 'golden' ? { time: x.t, position: 'belowBar', color: COL.golden, shape: 'arrowUp', text: '골든크로스', size: 3 } : { time: x.t, position: 'aboveBar', color: COL.dead, shape: 'arrowDown', text: '데드크로스', size: 3 }));
+    // 매수 시작 화살표: 글자는 가장 최근 2번만 (겹침 방지)
+    const startMk = (k, on, color, label) => { if (!on) return; const RR = runs(d, k); RR.forEach((r, i) => mk.push({ time: r.from, position: 'belowBar', color, shape: 'arrowUp', text: i >= RR.length - 2 ? label : '', size: 1.6 })); };
+    startMk('foreign', layers.frun, COL.frn, '외국인 매수 시작'); startMk('institution', layers.irun, COL.inst, '기관 매수 시작');
+    if (layers.big) { topDays(d, 'foreign').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.frn, shape: 'circle', text: '', size: 1.4 })); topDays(d, 'institution').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.inst, shape: 'circle', text: '', size: 1.4 })); }
     candle.setMarkers(mk.filter(m => days.has(m.time)).sort((a, b) => a.time.localeCompare(b.time)));
+    // 띠 이름표 + 종목 이름·마우스 올린 날의 정보
+    el.insertAdjacentHTML('beforeend', `${layers.frun ? `<span class="strip-lbl" style="top:${Math.round((el.clientHeight - 28) * 0.005)}px;color:${COL.frn}">외국인 매수 기간</span>` : ''}${layers.irun ? `<span class="strip-lbl" style="top:${Math.round((el.clientHeight - 28) * 0.048)}px;color:${COL.inst}">기관 매수 기간</span>` : ''}`);
+    const inv = new Map(d.investors.map(x => [x.t, x])), cIdx = new Map(d.candles.map((x, i) => [x.t, i])), xt = new Map(X.map(x => [x.t, x.type]));
+    const info = t => { const i = cIdx.get(t); if (i === undefined) return; const c = d.candles[i], p = d.candles[i - 1], f = inv.get(t);
+      const ch2 = p ? pct(c.c, p.c) : 0;
+      $('an-chart-info').innerHTML = `<b>${t.replace(/-/g, '.')}</b> 종가 <b>${won(c.c)}원</b> <span class="${ch2 > 0 ? 'up' : ch2 < 0 ? 'down' : ''}">${p ? sgn(ch2) : ''}</span>`
+        + (f ? ` · 외국인 <b class="${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</b> · 기관 <b class="${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</b>` : '')
+        + (xt.has(t) ? ` · <b style="color:${xt.get(t) === 'golden' ? COL.golden : COL.dead}">${xt.get(t) === 'golden' ? '골든크로스' : '데드크로스'}</b>` : ''); };
+    $('an-chart-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)} · 일봉(하루 단위)</small>`;
+    info(d.candles.at(-1).t);
+    ch.subscribeCrosshairMove(prm => { const t = typeof prm.time === 'string' ? prm.time : prm.time ? `${prm.time.year}-${String(prm.time.month).padStart(2, '0')}-${String(prm.time.day).padStart(2, '0')}` : null; info(t || d.candles.at(-1).t); });
     const n = d.candles.length, show = el.clientWidth < 560 ? 60 : 120;
     ch.timeScale().setVisibleLogicalRange({ from: n - show, to: n + 3 });
     chartNotes(d, I);
