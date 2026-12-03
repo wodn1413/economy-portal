@@ -17,19 +17,32 @@
   const day = date => getJSON(API + '?date=' + date);
   const link = p => window.pageURL ? pageURL(p) : p;
 
-  function chips(host, days, selected, onPick) {
-    host.innerHTML = days.map(d => `<button type="button" class="day-chip ${d.trading ? '' : 'off'}" aria-pressed="${d.date === selected}" data-date="${d.date}"><b>${short(d.date)}</b><small class="${tone(d.kospi)}">${d.trading ? '코스피 ' + pct(d.kospi) : '휴장일'}</small></button>`).join('');
-    host.onclick = e => { const b = e.target.closest('[data-date]'); if (b) onPick(b.dataset.date); };
+  const addDays = (date, n) => new Date(Date.parse(date + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const longLabel = date => { const d = new Date(date + 'T00:00:00Z'); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${'일월화수목금토'[d.getUTCDay()]}요일`; };
+  // 날짜 이동: 가운데 선택한 날, 왼쪽 ◀ 전날, 오른쪽 다음날 ▶, 아래 '다른 날짜 찾기' 달력
+  function dayNav(host, sel, today, min, info, onPick) {
+    const prev = addDays(sel, -1), next = addDays(sel, 1);
+    host.innerHTML = `<div class="day-nav">
+        <button type="button" class="day-step" data-go="${prev}" ${prev < min ? 'disabled' : ''} aria-label="전날 보기"><span class="arw">◀</span><span><b>전날</b><small>${short(prev)}</small></span></button>
+        <div class="day-now"><b>${longLabel(sel)}</b><small>${sel === today ? '<em>오늘</em>' : ''}${info ? info.trading ? ` 코스피 <span class="${tone(info.kospi)}">${pct(info.kospi)}</span>` : ' 휴장일' : ''}</small></div>
+        <button type="button" class="day-step next" data-go="${next}" ${next > today ? 'disabled' : ''} aria-label="다음날 보기"><span><b>다음날</b><small>${next > today ? '아직 없어요' : short(next)}</small></span><span class="arw">▶</span></button>
+      </div>
+      <div class="day-tools"><label class="day-find"><span>📅 다른 날짜 찾기</span><input type="date" min="${min}" max="${today}" value="${sel}"></label>${sel !== today ? `<button type="button" class="btn btn-ghost btn-sm" data-go="${today}">오늘로 돌아가기</button>` : ''}</div>`;
+    host.onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) onPick(b.dataset.go); };
+    host.querySelector('input[type=date]').onchange = e => { const v = e.target.value; if (v && v >= min && v <= today) onPick(v); else e.target.value = sel; };
   }
   const statCard = (name, x, digits = 2) => x ? `<div class="dm-stat"><small>${name}</small><b>${digits ? n2(x.close) : won(x.close)}</b><span class="${tone(x.change)}">${arrow(x.change)} ${n2(Math.abs(x.change))} (${pct(x.ratio)})</span></div>` : '';
   const newsLi = it => `<li><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(it.time)}</span><span class="dn-title">${esc(it.title)}</span><small>${esc(it.press)}</small></a></li>`;
 
+  // 소리로 읽을 요약 문장
+  const spoken = d => { const p = (n, x) => x ? `${n}는 ${n2(x.close)}, ${x.change > 0 ? '올라서' : x.change < 0 ? '내려서' : '변동 없이'} ${Math.abs(x.ratio).toFixed(2)}퍼센트.` : '';
+    const f = d.flows?.kospi; return `${d.label} 시장 정리입니다. ${p('코스피', d.kospi)} ${p('코스닥', d.kosdaq)} ${d.fx ? `원 달러 환율은 ${n2(d.fx.close)}원.` : ''} ${f ? `코스피에서 외국인은 ${won(Math.abs(f.foreign))}억 원 ${f.foreign >= 0 ? '순매수' : '순매도'}, 기관은 ${won(Math.abs(f.institution))}억 원 ${f.institution >= 0 ? '순매수' : '순매도'}했습니다.` : ''} ${d.keywords?.length ? '이날 많이 나온 이슈는 ' + d.keywords.slice(0, 4).map(k => k.word).join(', ') + '입니다.' : ''}`; };
   // ---------- 시장 정리 (숫자 중심) ----------
   function marketHTML(d) {
-    if (!d.trading) return `<div class="glass-card dm-card"><h3>${esc(d.label)} · 휴장일</h3><p class="dm-muted">이날은 한국 주식시장이 열리지 않았어요. 이날 나온 뉴스는 <a href="${link('/hot-topics?date=' + d.date)}#by-date">날짜별 이슈</a>에서 볼 수 있어요.</p>${kwHTML(d, 4)}</div>`;
+    if (!d.trading) return `<div class="panel-card dm-card"><h3>${esc(d.label)} · 휴장일</h3><p class="dm-muted">이날은 한국 주식시장이 열리지 않았어요. 이날 나온 뉴스는 <a href="${link('/hot-topics?date=' + d.date)}#by-date">날짜별 이슈</a>에서 볼 수 있어요.</p>${kwHTML(d, 4)}</div>`;
     const F = d.flows || {}, fr = (name, x) => x ? `<tr><th>${name}</th><td class="num ${tone(x.personal)}">${eok(x.personal)}</td><td class="num ${tone(x.foreign)}">${eok(x.foreign)}</td><td class="num ${tone(x.institution)}">${eok(x.institution)}</td></tr>` : '';
-    return `<div class="glass-card dm-card">
-      <h3>${esc(d.label)} 시장 정리</h3>
+    return `<div class="panel-card dm-card">
+      <h3>${esc(d.label)} 시장 정리 <button type="button" class="tts-btn" data-read="#dm-read" aria-pressed="false">🔊 소리로 듣기</button></h3><div id="dm-read" class="sr-only">${esc(spoken(d))}</div>
       <div class="dm-stats">${statCard('코스피', d.kospi)}${statCard('코스닥', d.kosdaq)}${statCard('원/달러 환율', d.fx)}</div>
       ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
       ${d.caps?.length ? `<h4>시가총액 상위 10종목 <small>(코스피, 이날 종가)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>종목</th><th>종가</th><th>등락률</th></tr></thead><tbody>${d.caps.map(c => `<tr><th><a href="${link('/?code=' + c.code)}#analysis">${esc(c.name)}</a></th><td class="num">${won(c.close)}원</td><td class="num ${tone(c.ratio)}">${pct(c.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -42,28 +55,29 @@
 
   // ---------- 날짜별 이슈 (뉴스 중심) ----------
   function issuesHTML(d) {
-    const head = `<div class="di-head"><h3>${esc(d.label)}의 이슈</h3>${d.trading && d.kospi ? `<span class="di-idx">코스피 <b class="${tone(d.kospi.change)}">${pct(d.kospi.ratio)}</b> · 코스닥 <b class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</b></span>` : '<span class="di-idx">휴장일</span>'}</div>`;
-    const groups = (d.keywords || []).slice(0, 6).map(k => `<div class="glass-card di-group"><h4>#${esc(k.word)} <small>관련 기사 ${k.n}건</small></h4><ul class="dn-list">${k.items.slice(0, 3).map(newsLi).join('')}</ul></div>`).join('');
-    return `${head}${groups ? `<div class="di-groups">${groups}</div>` : ''}<div class="glass-card di-all"><h4>이날의 주요 뉴스 ${d.news.length}건 <small>(최신순)</small></h4><ul class="dn-list">${d.news.map(newsLi).join('') || '<li class="empty">뉴스가 없어요.</li>'}</ul></div><p class="dm-src">뉴스 출처: 네이버 증권 주요 뉴스. 제목을 누르면 언론사 원문으로 이동해요. 키워드는 기사 제목에 많이 나온 낱말을 자동으로 센 것이에요.</p>`;
+    const head = `<div class="di-head"><h3>${esc(d.label)}의 이슈</h3><button type="button" class="tts-btn" data-read="#di-read" aria-pressed="false">🔊 주요 뉴스 제목 듣기</button><div id="di-read" class="sr-only">${esc(d.label + ' 주요 뉴스입니다. ' + (d.news || []).slice(0, 8).map(n => n.title).join('. '))}</div>${d.trading && d.kospi ? `<span class="di-idx">코스피 <b class="${tone(d.kospi.change)}">${pct(d.kospi.ratio)}</b> · 코스닥 <b class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</b></span>` : '<span class="di-idx">휴장일</span>'}</div>`;
+    const groups = (d.keywords || []).slice(0, 6).map(k => `<div class="panel-card di-group"><h4>#${esc(k.word)} <small>관련 기사 ${k.n}건</small></h4><ul class="dn-list">${k.items.slice(0, 3).map(newsLi).join('')}</ul></div>`).join('');
+    return `${head}${groups ? `<div class="di-groups">${groups}</div>` : ''}<div class="panel-card di-all"><h4>이날의 주요 뉴스 ${d.news.length}건 <small>(최신순)</small></h4><ul class="dn-list">${d.news.map(newsLi).join('') || '<li class="empty">뉴스가 없어요.</li>'}</ul></div><p class="dm-src">뉴스 출처: 네이버 증권 주요 뉴스. 제목을 누르면 언론사 원문으로 이동해요. 키워드는 기사 제목에 많이 나온 낱말을 자동으로 센 것이에요.</p>`;
   }
 
-  async function mountArchive(chipsId, bodyId, render, param = 'date') {
-    const ch = $(chipsId), body = $(bodyId); if (!ch || !body) return;
+  async function mountArchive(navId, bodyId, render, param = 'date') {
+    const nav = $(navId), body = $(bodyId); if (!nav || !body) return;
     body.innerHTML = '<p class="empty">불러오는 중…</p>';
     let L; try { L = await list(); } catch (e) { body.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+    const today = L.today, min = addDays(today, -30), info = date => L.days.find(d => d.date === date);
     const wanted = new URL(location.href).searchParams.get(param);
-    let sel = L.days.some(d => d.date === wanted) ? wanted : (L.days.find(d => d.trading) || L.days[0]).date;
-    const pick = async date => { sel = date; chips(ch, L.days, sel, pick); const on = ch.querySelector('[aria-pressed=true]'); if (on) ch.scrollLeft = on.offsetLeft - ch.offsetLeft - 8; body.innerHTML = '<p class="empty">불러오는 중… (처음 여는 날짜는 몇 초 걸릴 수 있어요)</p>';
+    let sel = wanted && wanted >= min && wanted <= today ? wanted : today;
+    const pick = async date => { sel = date; dayNav(nav, sel, today, min, info(sel), pick); body.innerHTML = '<p class="empty">불러오는 중… (처음 여는 날짜는 몇 초 걸릴 수 있어요)</p>';
       try { const d = await day(date); if (sel === date) body.innerHTML = render(d); } catch (e) { body.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
-      const u = new URL(location.href); u.searchParams.set(param, date); history.replaceState(null, '', u); };
+      const u = new URL(location.href); if (date === today) u.searchParams.delete(param); else u.searchParams.set(param, date); history.replaceState(null, '', u); };
     pick(sel);
   }
   // 홈: 최근 거래일 두 날의 요약 카드
   async function homeCards() {
-    const host = $('latest-research-list'); if (!host) return;
+    const host = $('home-market-list'); if (!host) return;
     try { const L = await list(), dates = L.days.filter(d => d.trading).slice(0, 2);
       const ds = await Promise.all(dates.map(d => day(d.date)));
-      host.innerHTML = ds.map((d, i) => `<a class="glass-card research-highlight" href="${link('/research?date=' + d.date)}"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" loading="lazy"><b>${short(d.date)}</b></span><span class="research-copy"><small>${esc(d.label)}${i ? '' : ' · 가장 최근'}</small><strong>코스피 <span class="${tone(d.kospi?.change)}">${pct(d.kospi?.ratio)}</span> · 코스닥 <span class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</span></strong><span>${d.keywords?.slice(0, 4).map(k => '#' + esc(k.word)).join(' ') || ''}</span><em>시장 정리 보기 ›</em></span></a>`).join('');
+      host.innerHTML = ds.map((d, i) => `<a class="panel-card research-highlight" href="${link('/research?date=' + d.date)}"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" loading="lazy"><b>${short(d.date)}</b></span><span class="research-copy"><small>${esc(d.label)}${i ? '' : ' · 가장 최근'}</small><strong>코스피 <span class="${tone(d.kospi?.change)}">${pct(d.kospi?.ratio)}</span> · 코스닥 <span class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</span></strong><span>${d.keywords?.slice(0, 4).map(k => '#' + esc(k.word)).join(' ') || ''}</span><em>시장 정리 보기 ›</em></span></a>`).join('');
     } catch { host.innerHTML = '<p class="empty">시장 정리를 불러오지 못했어요.</p>'; }
   }
   document.addEventListener('DOMContentLoaded', () => {

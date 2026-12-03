@@ -12,17 +12,17 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="stocks">
 <main id="main" class="wrap">
-<section class="section" id="stock-list"><div class="section-heading"><div><h2>전체 종목</h2><p>종목을 누르면 차트와 외국인·기관 매매 기록을 쉽게 보여드려요.</p></div></div>
-<div class="glass-card an-search"><label for="sl-q">🔍 종목 찾기</label>
+<section class="section" id="stock-list"><div class="sec-head"><div><h2>전체 종목</h2><p>종목을 누르면 차트와 외국인·기관 매매 기록을 쉽게 보여드려요.</p></div></div>
+<div class="panel-card an-search"><label for="sl-q">🔍 종목 찾기</label>
 <div class="an-search-box"><input id="sl-q" type="search" inputmode="search" placeholder="종목 이름 또는 번호" autocomplete="off"><button id="sl-q-btn" class="btn" type="button">검색</button><ul id="sl-results" class="an-results" role="listbox" aria-label="검색 결과" hidden></ul></div>
 <p class="an-search-tip">초성으로도 찾을 수 있어요 (예: ㅎㄷㅊ)</p></div>
 <div class="sl-tabs" role="tablist"><button role="tab" data-m="KOSPI" aria-selected="true">코스피</button><button role="tab" data-m="KOSDAQ" aria-selected="false">코스닥</button></div>
 <p id="sl-status" class="an-status" role="status"></p>
-<div class="glass-card sl-list"><div class="sl-head"><span>순위 · 종목</span><span>현재가</span><span>오늘</span></div><ol id="sl-rows"></ol></div>
+<div class="panel-card sl-list"><div class="sl-head"><span>순위 · 종목</span><span>현재가</span><span>오늘</span></div><ol id="sl-rows"></ol></div>
 <button id="sl-more" class="btn btn-ghost btn-block sl-more" type="button">100개 더 보기</button>
 <p class="ind-note">시가총액이 큰 순서입니다. 시세 출처: 네이버 증권 (장중 1분 단위 갱신)</p>
 </section>
 </main>
-<script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/app.js"></script>
-<script src="/js/ticker-live.js"></script><script src="/js/stock-list.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script>
+<script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script src="/js/app.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/stock-list.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script>
 </body></html>

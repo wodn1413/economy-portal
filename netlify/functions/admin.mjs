@@ -6,7 +6,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import * as store from './lib/store.mjs';
 import * as S from './lib/session.mjs';
 
-const COOKIE = '__Host-room-admin', HOURS = 12;
+const COOKIE = '__Host-si-admin', HOURS = 12;
 const json = (data, status = 200, cookies = []) => { const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); for (const c of cookies) h.append('set-cookie', c); return new Response(JSON.stringify(data), { status, headers: h }); };
 const sha = v => createHash('sha256').update(String(v)).digest();
 const pwVersion = () => sha('v:' + process.env.ADMIN_PASSWORD).toString('hex').slice(0, 12);

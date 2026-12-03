@@ -2,22 +2,22 @@
 // (카카오 로그인은 화면에서 숨김. 서버 코드는 남아 있어 나중에 다시 켤 수 있음)
 (() => {
   'use strict';
-  const endpoint = '/.netlify/functions/member-auth';
+  const endpoint = '/.netlify/functions/account';
   const K = window.KAKAO_ICON;
   let state = null, busy = false, mode = 'signup', source = null, providerStarting = false, waitTimer = null;
   const incomingRef = new URL(location.href).searchParams.get('ref');
   // 추천 코드 확인(가입·카카오 시작 전에 완료를 기다림)
-  const referralReady = request('/referral' + (incomingRef ? '?ref=' + encodeURIComponent(incomingRef) : '')).then(d => { source = d; window.ROOM_REFERRAL = d.slug; window.decorateSiteLinks?.(); if (d.label && !sessionStorage.getItem('room-ref-toast')) { triggerToast(`${d.label}님의 추천으로 방문하셨습니다.`); try { sessionStorage.setItem('room-ref-toast', '1'); } catch {} } return null; }).catch(e => e);
+  const referralReady = request('/referral' + (incomingRef ? '?ref=' + encodeURIComponent(incomingRef) : '')).then(d => { source = d; window.SI_REFERRAL = d.slug; window.keepRefLinks?.(); if (d.label && !sessionStorage.getItem('si-ref-toast')) { showToast(`${d.label}님의 추천으로 방문하셨습니다.`); try { sessionStorage.setItem('si-ref-toast', '1'); } catch {} } return null; }).catch(e => e);
 
   const dialog = document.createElement('dialog'); dialog.id = 'member-dialog'; dialog.setAttribute('aria-labelledby', 'member-title');
-  dialog.innerHTML = `<div class="dialog-box"><div class="dialog-head"><h2 id="member-title">자료실 회원가입</h2><button class="icon-button" id="member-close" aria-label="닫기">✕</button></div><p id="member-message" class="member-message" role="status" aria-live="polite"></p><div id="member-content"></div></div>`;
+  dialog.innerHTML = `<div class="dialog-box"><div class="dialog-head"><h2 id="member-title">자료실 회원가입</h2><button class="hd-btn" id="member-close" aria-label="닫기">✕</button></div><p id="member-message" class="member-message" role="status" aria-live="polite"></p><div id="member-content"></div></div>`;
   document.body.append(dialog);
   const content = dialog.querySelector('#member-content'), message = dialog.querySelector('#member-message'), title = dialog.querySelector('#member-title');
   dialog.querySelector('#member-close').onclick = () => dialog.close();
   const notice = (t, s = 'pending') => { message.textContent = t; message.dataset.state = s; };
 
   async function request(path, body) {
-    const res = await fetch(endpoint + path, { credentials: 'same-origin', cache: 'no-store', ...(body === undefined ? { signal: AbortSignal.timeout(10000) } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Room-CSRF': state?.csrf || '' }, body: JSON.stringify(body) }) });
+    const res = await fetch(endpoint + path, { credentials: 'same-origin', cache: 'no-store', ...(body === undefined ? { signal: AbortSignal.timeout(10000) } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SI-CSRF': state?.csrf || '' }, body: JSON.stringify(body) }) });
     let data; try { data = await res.json(); } catch { throw new Error('로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.'); }
     if (!res.ok) throw new Error(data.error || '저장하지 못했습니다. 다시 시도해주세요.'); return data;
   }
@@ -28,13 +28,13 @@
   }
   // 헤더 우측 로그인/회원 메뉴
   function nav() {
-    window.setMaterialAccess?.(state);
-    document.querySelectorAll('[data-member-scrap]').forEach(el => { el.hidden = !state?.authenticated; }); document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = Boolean(state?.authenticated); });
-    const box = document.getElementById('auth-nav-box'); if (!box) return;
+    window.onMemberChange?.(state);
+    document.querySelectorAll('[data-member-save]').forEach(el => { el.hidden = !state?.authenticated; }); document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = Boolean(state?.authenticated); });
+    const box = document.getElementById('hd-auth'); if (!box) return;
     if (state?.authenticated) {
       box.innerHTML = `<details id="member-menu" class="member-menu"><summary>${escH(state.member?.nickname || state.member?.name || '내 계정')}님</summary><div class="member-menu-panel"><span class="member-menu-label">내 계정</span><button id="menu-mypage">마이페이지 <span>→</span></button><button id="menu-materials">전체 자료실 <span>→</span></button><button id="menu-logout">로그아웃</button></div></details>`;
       box.querySelector('#menu-mypage').onclick = () => open('account');
-      box.querySelector('#menu-materials').onclick = () => { if (state.member?.nickname) openMaterialsPage(); else open('profile'); };
+      box.querySelector('#menu-materials').onclick = () => { if (state.member?.nickname) goStudy(); else open('profile'); };
       box.querySelector('#menu-logout').onclick = logout;
     } else {
       box.innerHTML = `<button class="btn btn-ghost btn-sm" id="member-nav-login">로그인</button><button class="btn btn-sm" id="member-nav-signup">회원가입</button>`;
@@ -51,13 +51,13 @@
       <div class="account-bottom"><span>${window.SITE_CONFIG.siteName}</span><button id="account-logout">로그아웃</button></div>`;
     content.querySelector('#account-profile').onclick = () => { mode = 'profile'; render(); };
     content.querySelector('#account-scraps').onclick = () => { location.href = pageURL('/news', { category: '스크랩' }); };
-    content.querySelector('#account-materials').onclick = () => { dialog.close(); openMaterialsPage(); };
+    content.querySelector('#account-materials').onclick = () => { dialog.close(); goStudy(); };
     content.querySelector('#account-logout').onclick = logout;
   }
   function success(result) {
     state = { ...state, ...result }; nav(); notice('회원 정보가 저장됐습니다.', 'success');
     content.innerHTML = `<p style="font-size:14px">뉴스와 자료를 자유롭게 볼 수 있습니다.</p><button class="btn btn-block" id="member-view">전체 자료 보기 →</button>`;
-    content.querySelector('#member-view').onclick = () => { dialog.close(); openMaterialsPage(); };
+    content.querySelector('#member-view').onclick = () => { dialog.close(); goStudy(); };
   }
   const INTERESTS = window.SITE_CONFIG?.interests || ['보조지표 보는 법', '주식 공부 전자책', '반도체·ETF 산업 공부', '내 종목 차트 직접 보기', '2027년 시장·산업 전망 자료'];
   const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -117,8 +117,8 @@
     if (provider?.href) {
       e.preventDefault(); if (providerStarting) return; providerStarting = true;
       try {
-        const back = new URL(location.href); back.searchParams.delete('auth'); if (activeArticleId()) back.hash = 'article-' + activeArticleId();
-        try { sessionStorage.setItem('room-auth-return', back.pathname + back.search + back.hash); } catch {}
+        const back = new URL(location.href); back.searchParams.delete('auth'); if (openNewsHash()) back.hash = 'news-' + openNewsHash();
+        try { sessionStorage.setItem('si-auth-return', back.pathname + back.search + back.hash); } catch {}
         waiting('카카오로 연결하고 있어요', '잠시 후 카카오 로그인 화면으로 이동합니다.');
         const err = await referralReady; if (err) throw err;
         const dest = new URL(provider.href); if (source?.slug) dest.searchParams.set('ref', source.slug);
@@ -130,15 +130,15 @@
     if (id === 'member-retry') { providerStarting = false; sessionReady = loadSession(); state = null; open('login'); return; }
     if (['member-register', 'member-login', 'member-back'].includes(id)) { mode = id === 'member-login' ? 'login' : 'signup'; render(); }
   });
-  const activeArticleId = () => (location.hash.match(/^#article-(\d+)$/) || [])[1];
+  const openNewsHash = () => (location.hash.match(/^#news-(\d+)$/) || [])[1];
   async function open(view = 'signup') {
-    document.getElementById('material-dialog')?.close();
+    document.getElementById('doc-dialog')?.close();
     mode = ['login', 'profile', 'account'].includes(view) ? view : 'signup'; if (!dialog.open) dialog.showModal(); notice('');
     if (state) { render(); return; }
     waiting('로그인을 준비하고 있어요', '곧 이어집니다. 잠시만 기다려주세요.');
     const r = await sessionReady; if (r instanceof Error) { clearTimeout(waitTimer); notice('연결이 지연되고 있어요. 다시 시도해주세요.', 'error'); content.innerHTML = '<button id="member-retry" class="provider provider-general">다시 시도</button>'; } else render();
   }
-  window.openAuthModal = open;
+  window.showSignIn = open;
   const loadSession = () => request('/session').then(d => { state = d; nav(); return d; }).catch(e => e);
   let sessionReady = loadSession();
   nav();
@@ -150,7 +150,7 @@
     sessionReady.then(data => {
       clearTimeout(waitTimer);
       if (data instanceof Error) { notice('연결이 지연되고 있어요. 다시 시도해주세요.', 'error'); return; }
-      let target = null; try { target = sessionStorage.getItem('room-auth-return'); sessionStorage.removeItem('room-auth-return'); } catch {}
+      let target = null; try { target = sessionStorage.getItem('si-auth-return'); sessionStorage.removeItem('si-auth-return'); } catch {}
       if (result === 'ready' && data.authenticated && data.member?.nickname && target) { const back = new URL(target, location.href); if (source?.slug) back.searchParams.set('ref', source.slug); if (back.pathname !== url.pathname) { location.replace(back.href); return; } }
       mode = result === 'ready' ? (data.member?.nickname ? 'account' : 'profile') : 'login'; render();
       if (result !== 'ready') notice('카카오 로그인이 완료되지 않았습니다. 다시 시작해주세요.', 'error');

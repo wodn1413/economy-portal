@@ -38,9 +38,11 @@ async function fetchNaver(code) {
   if (q && q.at && q.at.slice(0, 10) === last.t && q.price) Object.assign(last, { c: q.price, h: Math.max(last.h, q.high || q.price), l: Math.min(last.l, q.low || q.price), v: q.volume || last.v });
   return { ...meta, source: 'naver', asOf: new Date().toISOString(), quote: q || null, candles, investors };
 }
+// 내 관심 종목 시세 (최대 12개, 1분 캐시)
+export const getQuotes = codes => cached('nv:q:' + codes.join(','), 60e3, 30 * 60e3, async () => ({ asOf: new Date().toISOString(), quotes: (await naverQuotes(codes)).map(x => ({ code: x.code, name: x.name, price: x.price, ratio: x.ratio })) }));
 export async function getMarket() { return cached('nv:market', 60e3, 30 * 60e3, async () => {
   const [idx, q] = await Promise.all([naverMarket(), naverQuotes(WATCHLIST.map(w => w.code))]);
-  const items = [...idx.slice(0, 2), ...q.map(x => ({ name: x.name, price: x.price, ratio: x.ratio, at: x.at, status: x.status })), ...idx.slice(2)];
+  const items = [...idx.slice(0, 2), ...q.map(x => ({ code: x.code, name: x.name, price: x.price, ratio: x.ratio, at: x.at, status: x.status })), ...idx.slice(2)];
   return { asOf: new Date().toISOString(), open: marketHours(), items };
 }); }
 

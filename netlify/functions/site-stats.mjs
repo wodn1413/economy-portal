@@ -1,11 +1,11 @@
-// 회원 현황 집계: GET → 숫자만 조회, POST(X-Room-Presence) → 익명 접속 기록 후 조회
+// 회원 현황 집계: GET → 숫자만 조회, POST(X-SI-Presence) → 익명 접속 기록 후 조회
 import * as store from './lib/store.mjs';
 import * as S from './lib/session.mjs';
 
 export default async function handler(req) {
   const cookies = [];
   let guest = S.presenceId(req);
-  if (req.method === 'POST' && req.headers.get('x-room-presence') === '1') {
+  if (req.method === 'POST' && req.headers.get('x-si-presence') === '1') {
     if (!guest) { guest = S.newGuestId(); cookies.push(S.presenceCookie(guest)); }
   }
   const now = Date.now(), windowMs = 5 * 60e3;
@@ -23,4 +23,4 @@ export default async function handler(req) {
   for (const c of cookies) h.append('set-cookie', c);
   return new Response(JSON.stringify({ members, today: todayCount, activeBrowsers: active, asOf: new Date(now).toISOString(), windowMinutes: 5 }), { headers: h });
 }
-export const config = { path: '/.netlify/functions/room-community' };
+export const config = { path: '/.netlify/functions/site-stats' };

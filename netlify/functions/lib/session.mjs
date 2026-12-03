@@ -2,9 +2,9 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const SECRET = process.env.SESSION_SECRET || 'dev-only-secret-change-me';
-const SESSION_COOKIE = '__Host-room-session';
-const GUEST_COOKIE = '__Host-room-guest';
-const STATE_COOKIE = '__Host-room-state';
+const SESSION_COOKIE = '__Host-si-session';
+const GUEST_COOKIE = '__Host-si-guest';
+const STATE_COOKIE = '__Host-si-state';
 const SESSION_DAYS = 30;
 
 const b64 = buf => Buffer.from(buf).toString('base64url');
@@ -49,8 +49,8 @@ export function currentMemberId(req) { return verifyToken(readCookie(req, SESSIO
 export function guestId(req) { return readCookie(req, GUEST_COOKIE) || null; }
 export function guestCookie(id) { return cookie(GUEST_COOKIE, id, 1800); }
 // 접속자 집계 전용 익명 쿠키(세션/CSRF용 게스트 쿠키와 분리해 경쟁 상태를 피함)
-export function presenceId(req) { return readCookie(req, '__Host-room-presence') || null; }
-export function presenceCookie(id) { return cookie('__Host-room-presence', id, 3600); }
+export function presenceId(req) { return readCookie(req, '__Host-si-presence') || null; }
+export function presenceCookie(id) { return cookie('__Host-si-presence', id, 3600); }
 export function newGuestId() { return b64(randomBytes(24)); }
 export function csrfFor(id) { return sign('csrf:' + id); }
 

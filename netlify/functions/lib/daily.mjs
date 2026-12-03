@@ -80,11 +80,11 @@ async function buildDay(date) {
   const m = await marketDays(), trading = Boolean(m.kospi[date]);
   const [fk, fq, news, caps] = await Promise.all([trading ? flows('KOSPI', date) : null, trading ? flows('KOSDAQ', date) : null, newsOfDay(date), trading ? bigCaps(date).catch(() => []) : []]);
   return { date, label: labelOf(date), trading, kospi: m.kospi[date] || null, kosdaq: m.kosdaq[date] || null, fx: m.fx[date] || null,
-    flows: fk || fq ? { kospi: fk, kosdaq: fq } : null, caps, keywords: keywords(news), news: news.slice(0, 40), newsCount: news.length, builtAt: new Date().toISOString() };
+    flows: fk || fq ? { kospi: fk, kosdaq: fq } : null, caps, keywords: keywords(news), news, newsCount: news.length, builtAt: new Date().toISOString() };
 }
 // 지난 날짜는 한 번 만든 뒤 고정(final), 오늘은 장중 10분·장후 30분마다 새로 만듦
 export async function getDay(date, force = false) {
-  const key = 'daily:day:' + date, hit = force ? null : await store.getJSON(key).catch(() => null), today = kstToday();
+  const key = 'daily:v2:day:' + date, hit = force ? null : await store.getJSON(key).catch(() => null), today = kstToday();
   if (hit && (hit.final || Date.now() - Date.parse(hit.builtAt) < (marketHours() ? 10 : 30) * 60e3)) return hit;
   try { const v = await buildDay(date); v.final = date < today && (Date.parse(v.builtAt) > Date.parse(date + 'T18:00:00+09:00')); await store.setJSON(key, v).catch(() => {}); return v; }
   catch (e) { if (hit) return { ...hit, stale: true }; throw e; }
@@ -96,3 +96,32 @@ export async function listDays(n = 14) {
     out.push({ date, label: labelOf(date), trading: Boolean(m.kospi[date]), kospi: m.kospi[date]?.ratio ?? null, kosdaq: m.kosdaq[date]?.ratio ?? null }); }
   return out;
 }
+
+// ---------- 요즘 뉴스에 많이 나오는 테마 (최근 7일 vs 그전 7일, 뉴스 제목 수) ----------
+export const THEMES = [
+  ['반도체', 'HBM·메모리·파운드리 등 반도체를 만드는 산업', /반도체|HBM|메모리|D램|낸드|파운드리|삼전|하이닉스|삼성전자/],
+  ['AI', '인공지능 서비스와 이를 위한 데이터센터·전력 설비', /AI|인공지능|엔비디아|데이터센터|GPU|오픈AI|챗GPT/],
+  ['2차전지', '전기차·ESS에 들어가는 배터리와 소재', /2차전지|이차전지|배터리|리튬|양극재|에코프로|ESS/],
+  ['자동차', '완성차·부품·전기차·자율주행', /자동차|현대차|기아|전기차|자율주행|완성차/],
+  ['바이오', '신약 개발·임상시험·바이오의약품 위탁생산', /바이오|제약|신약|임상|셀트리온|비만약/],
+  ['방산', '무기·방위 장비와 수출', /방산|방위산업|K-방산|한화에어로|무기|국방/],
+  ['원전·전력', '원자력 발전·소형원전(SMR)·전력망 설비', /원전|원자력|SMR|전력망|전력기기|변압기/],
+  ['조선', '선박 건조(LNG운반선 등)와 해양 설비', /조선|LNG선|선박|한화오션|HD현대중공업|조선업/],
+  ['로봇', '산업용·휴머노이드 로봇과 자동화', /로봇|휴머노이드/],
+  ['금융·밸류업', '은행·증권·보험, 기업가치 높이기(밸류업)와 배당', /밸류업|금융지주|은행주|증권주|보험주|배당|자사주/],
+  ['가상자산', '비트코인 등 디지털 자산과 관련 제도', /비트코인|가상자산|코인|스테이블코인|이더리움/],
+  ['건설·부동산', '건설 경기·부동산 시장과 정책', /건설|부동산|아파트|주택|분양/],
+  ['우주항공', '위성·발사체·항공 산업', /우주|위성|발사체|누리호|항공/],
+  ['엔터·게임', 'K-콘텐츠·음악·게임', /엔터|K팝|케이팝|콘텐츠|게임|하이브/]
+];
+export const themeTrend = () => cached('daily:v2:themes', 30 * 60e3, 60 * 60e3, async () => {
+  const today = kstToday(), dates = Array.from({ length: 14 }, (_, i) => new Date(Date.parse(today) - i * 864e5).toISOString().slice(0, 10));
+  const days = [];
+  for (let i = 0; i < dates.length; i += 7) days.push(...await Promise.all(dates.slice(i, i + 7).map(d => getDay(d).catch(() => null))));
+  const out = THEMES.map(([name, desc, re]) => {
+    let now = 0, prev = 0; const items = [];
+    days.forEach((d, i) => { if (!d) return; for (const n of d.news || []) if (re.test(n.title)) { if (i < 7) { now++; if (items.length < 3) items.push({ ...n, date: d.date }); } else prev++; } });
+    return { name, desc, now, prev, items };
+  }).filter(t => t.now > 0).sort((a, b) => b.now - a.now);
+  return { from: dates[6], to: today, themes: out };
+});

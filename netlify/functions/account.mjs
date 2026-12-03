@@ -1,4 +1,4 @@
-// 회원 인증 API (Netlify Functions v2). 경로: /.netlify/functions/member-auth/<route>
+// 회원 인증 API (Netlify Functions v2). 경로: /.netlify/functions/account/<route>
 //  GET  /session          현재 세션 + CSRF 토큰
 //  GET  /referral?ref=    추천 코드 → 표시 이름
 //  GET  /nickname?value=  닉네임 중복 확인      GET /login-id?value=  아이디 중복 확인
@@ -44,7 +44,7 @@ async function sessionPayload(req) {
 }
 function checkCSRF(req) {
   const guest = S.guestId(req);
-  return guest && req.headers.get('x-room-csrf') === S.csrfFor(guest);
+  return guest && req.headers.get('x-si-csrf') === S.csrfFor(guest);
 }
 function referralLabel(slug) {
   try { const map = JSON.parse(process.env.REFERRALS || '{}'); return typeof map[slug] === 'string' ? map[slug] : null; } catch { return null; }
@@ -58,7 +58,7 @@ async function createMember(fields) {
 
 export default async function handler(req) {
   const url = new URL(req.url);
-  const route = url.pathname.replace(/^.*\/member-auth/, '') || '/';
+  const route = url.pathname.replace(/^.*\/functions\/account/, '') || '/';
   const method = req.method;
   try {
     if (method === 'GET' && route === '/session') { const s = await sessionPayload(req); return json(s.data, 200, s.cookies); }
@@ -88,7 +88,7 @@ export default async function handler(req) {
       const auth = new URL('https://kauth.kakao.com/oauth/authorize');
       auth.searchParams.set('response_type', 'code');
       auth.searchParams.set('client_id', key);
-      auth.searchParams.set('redirect_uri', siteURL() + '/.netlify/functions/member-auth/callback/kakao');
+      auth.searchParams.set('redirect_uri', siteURL() + '/.netlify/functions/account/callback/kakao');
       auth.searchParams.set('state', state + (ref && referralLabel(ref) ? '.' + ref : ''));
       return redirect(auth.href, [S.stateCookie(state)]);
     }
@@ -98,7 +98,7 @@ export default async function handler(req) {
       const fail = reason => redirect(siteURL() + '/?auth=' + encodeURIComponent(reason), [S.stateCookie('')]);
       if (!code || !state || !expected || state !== expected) return fail('state');
       const body = new URLSearchParams({ grant_type: 'authorization_code', client_id: process.env.KAKAO_REST_API_KEY,
-        redirect_uri: siteURL() + '/.netlify/functions/member-auth/callback/kakao', code });
+        redirect_uri: siteURL() + '/.netlify/functions/account/callback/kakao', code });
       if (process.env.KAKAO_CLIENT_SECRET) body.set('client_secret', process.env.KAKAO_CLIENT_SECRET);
       const tokenRes = await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded;charset=utf-8' }, body });
@@ -175,8 +175,8 @@ export default async function handler(req) {
     }
     return json({ error: 'not found' }, 404);
   } catch (error) {
-    console.error('[member-auth]', error);
+    console.error('[account]', error);
     return json({ error: '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' }, 500);
   }
 }
-export const config = { path: '/.netlify/functions/member-auth/*' };
+export const config = { path: '/.netlify/functions/account/*' };

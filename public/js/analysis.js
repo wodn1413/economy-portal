@@ -109,7 +109,7 @@
         + (B.length ? `<br><small>가장 많이 산 날: ${B.map(x => `${md(x.t)} ${shares(x[k])}`).join(' · ')}</small>` : ''); };
     out.push(who('foreign', '외국인', COL.frn));
     out.push(who('institution', '기관', COL.inst));
-    $('an-notes').innerHTML = `<h3>차트에 표시된 내용</h3><ul>${out.map(x => `<li>${x}</li>`).join('')}</ul><p class="an-edu">외국인·기관 자료는 최근 약 120거래일치예요. 지지선·저항선은 과거에 가격이 여러 번 멈췄던 가격대를, 골든·데드크로스는 두 평균선이 교차한 날을 표시한 것이에요. 지난 기록일 뿐 앞으로의 가격을 알려주지 않으며 매수·매도 신호가 아니에요.</p>`;
+    $('an-notes').innerHTML = `<h3>차트에 표시된 내용 <button type="button" class="tts-btn" data-read="#an-notes ul" aria-pressed="false">🔊 소리로 듣기</button></h3><ul>${out.map(x => `<li>${x}</li>`).join('')}</ul><p class="an-edu">외국인·기관 자료는 최근 약 120거래일치예요. 지지선·저항선은 과거에 가격이 여러 번 멈췄던 가격대를, 골든·데드크로스는 두 평균선이 교차한 날을 표시한 것이에요. 지난 기록일 뿐 앞으로의 가격을 알려주지 않으며 매수·매도 신호가 아니에요.</p>`;
   }
   // ---------- 그리기 ----------
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -163,7 +163,7 @@
       $('an-chart-info').innerHTML = `<b>${t.replace(/-/g, '.')}</b> 종가 <b>${won(c.c)}원</b> <span class="${ch2 > 0 ? 'up' : ch2 < 0 ? 'down' : ''}">${p ? sgn(ch2) : ''}</span>`
         + (f ? ` · 외국인 <b class="${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</b> · 기관 <b class="${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</b>` : '')
         + (xt.has(t) ? ` · <b style="color:${xt.get(t) === 'golden' ? COL.golden : COL.dead}">${xt.get(t) === 'golden' ? '골든크로스' : '데드크로스'}</b>` : ''); };
-    $('an-chart-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)} · 일봉(하루 단위)</small>`;
+    $('an-chart-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)} · 일봉(하루 단위)</small> <button type="button" class="my-star" data-my-stock="${esc(d.code || current)}" data-name="${esc(d.name)}" aria-pressed="false">☆ 관심 종목 담기</button>`; window.MyStocks?.sync();
     info(d.candles.at(-1).t);
     ch.subscribeCrosshairMove(prm => { const t = typeof prm.time === 'string' ? prm.time : prm.time ? `${prm.time.year}-${String(prm.time.month).padStart(2, '0')}-${String(prm.time.day).padStart(2, '0')}` : null; info(t || d.candles.at(-1).t); });
     const n = d.candles.length, show = el.clientWidth < 560 ? 60 : 120;
@@ -192,8 +192,8 @@
     const who = (label, k) => `<div class="an-who-item"><small>${label}</small><b class="${lastF[k] >= 0 ? 'up' : 'down'}">${shares(lastF[k])}</b><em>${lastF[k] >= 0 ? '순매수' : '순매도'}<br><span style="white-space:nowrap">5일 ${shares(five(k))}</span></em></div>`;
     const box = (cls, label, v, sub) => `<div class="an-key ${cls}"><small>${label}</small><b>${v}</b><em>${sub}</em></div>`;
     $('an-summary').innerHTML = `<div class="an-hero-top">
-        <div class="an-price"><small>${esc(d.name)} · ${esc(when)}${open ? ' 실시간' : ''}</small><strong>${won(last.c)}<span class="won">원</span></strong><span class="an-chg ${tone}">${chgWon > 0 ? '▲' : chgWon < 0 ? '▼' : ''}${won(Math.abs(chgWon))} (${sgn(chg)})</span></div></div>
-      <ul class="an-say">${facts(d, I).map(x => `<li>${x}</li>`).join('')}</ul>
+        <div class="an-price" id="an-price-line"><small>${esc(d.name)} · ${esc(when)}${open ? ' 실시간' : ''}</small><strong>${won(last.c)}<span class="won">원</span></strong><span class="an-chg ${tone}">${chgWon > 0 ? '▲' : chgWon < 0 ? '▼' : ''}${won(Math.abs(chgWon))} (${sgn(chg)})</span></div></div>
+      <ul class="an-say" id="an-say">${facts(d, I).map(x => `<li>${x}</li>`).join('')}</ul><div class="an-tools"><button type="button" class="tts-btn" data-read="#an-price-line,#an-say" aria-pressed="false">🔊 소리로 듣기</button><button type="button" class="my-star" data-my-stock="${esc(d.code || current)}" data-name="${esc(d.name)}" aria-pressed="false">☆ 관심 종목 담기</button></div>
       <div class="an-keys">
         ${box('', `최근 ${Math.min(250, d.candles.length)}거래일 최고가`, won(R.yH.h), `${md(R.yH.t)} · 현재가 대비 ${sgn(pct(R.yH.h, R.price))}`)}
         ${box('', `최근 ${Math.min(250, d.candles.length)}거래일 최저가`, won(R.yL.l), `${md(R.yL.t)} · 현재가 대비 ${sgn(pct(R.yL.l, R.price))}`)}
@@ -218,7 +218,7 @@
       { name: '이동평균 이격도', main: sgn(v.g20), g: null, st: v.g20 >= 0 ? '20일 평균 위' : '20일 평균 아래', read: `현재가가 20일 평균가와 얼마나 떨어져 있는지. 60일 평균 대비 ${sgn(v.g60)}.` },
       { name: '거래량 비율', main: f2(v.vr) + '배', g: piece(v.vr, 0, 0.7, 1.5, 3), z: [30, 70], st: v.vr >= 1 ? '평균보다 많음' : '평균보다 적음', read: '오늘 거래량이 최근 20일 평균의 몇 배인지 보여줘요.' }
     ];
-    $('indicator-board').innerHTML = cards.map(c => `<article class="glass-card ind-card"><div class="ind-head"><h3>${c.name}</h3><span class="ind-badge ind-flat">${esc(c.st)}</span></div><strong class="ind-value">${esc(c.main)}</strong>${c.g !== null ? `<div class="ind-gauge" style="--lo:${c.z[0]}%;--hi:${c.z[1]}%"><i style="left:${c.g}%"></i></div>` : ''}<p class="ind-read">${esc(c.read)}</p></article>`).join('');
+    $('indicator-board').innerHTML = cards.map(c => `<article class="panel-card ind-card"><div class="ind-head"><h3>${c.name}</h3><span class="ind-badge ind-flat">${esc(c.st)}</span></div><strong class="ind-value">${esc(c.main)}</strong>${c.g !== null ? `<div class="ind-gauge" style="--lo:${c.z[0]}%;--hi:${c.z[1]}%"><i style="left:${c.g}%"></i></div>` : ''}<p class="ind-read">${esc(c.read)}</p></article>`).join('');
   }
   let timer;
   function drawTabs() {
@@ -245,7 +245,7 @@
   window.loadStock = (code, name) => pick({ code, name });
   root.addEventListener('click', e => { const b = e.target.closest('#an-tabs button'); if (b) load(b.dataset.code, b.dataset.name); });
   if (window.StockSearch && $('an-q')) { const ss = StockSearch.attach($('an-q'), $('an-results'), pick); $('an-q-btn')?.addEventListener('click', async () => { await StockSearch.load().catch(() => {}); if (!ss.pickFirst()) $('an-q').focus(); }); }
-  document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(() => cache[current] && render(cache[current]), 50));
+  document.getElementById('dark-toggle')?.addEventListener('click', () => setTimeout(() => cache[current] && render(cache[current]), 50));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => { const el = c.chartElement().parentElement; c.applyOptions({ width: el.clientWidth }); }), 150); });
   const start = new URL(location.href).searchParams.get('code');
   load(/^[0-9A-Z]{6}$/.test(start || '') ? start : '005930');

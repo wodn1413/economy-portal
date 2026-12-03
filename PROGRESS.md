@@ -21,7 +21,7 @@
 - [x] 어르신용: 기본 글씨·버튼 크게, 헤더 '가+' 버튼(글자 15% 확대, 기기마다 기억)
 - [x] 카카오 로그인 화면에서 숨김(서버 코드는 남겨 둠 → 나중에 member-auth.js 에서 다시 켤 수 있음)
 - [x] 회원가입: 이름 · 닉네임 · 휴대폰 번호(=로그인 아이디) · 비밀번호 · 관심 항목 5개 체크 · 하고 싶은 말 · 개인정보 동의
-  - 관심 항목 목록은 netlify/functions/member-auth.mjs 의 INTERESTS, public/js/member-auth.js, public/js/admin.js 세 곳을 같이 수정
+  - 관심 항목 목록은 netlify/functions/account.mjs 의 INTERESTS, public/js/member-auth.js, public/js/admin.js 세 곳을 같이 수정
 - [x] 관리자 페이지 https://econ-plus.netlify.app/admin : 회원 목록·검색·관심 항목 통계·엑셀(CSV) 다운로드·삭제
   - 비밀번호는 Netlify 환경변수 ADMIN_PASSWORD (저장소에 없음). 바꾸면 기존 관리자 로그인은 자동으로 풀림. 8번 틀리면 15분 잠금
 - [x] 법적 위험 문구 정리 (자본시장법 투자자문·유사투자자문 관련): BUY/SELL 신호, 매수 관심 가격·목표가·손절가, '좋음/조심' 판단, 권유 문장 삭제 → 공개 시세·수급 사실 + 지표 설명(교육용)만 표시
@@ -40,7 +40,7 @@
    - 앱 만들기 → REST API 키, JavaScript 키 확인
    - 플랫폼 Web 도메인에 사이트 주소 등록
    - 카카오 로그인 활성화 + Redirect URI:
-     `https://econ-plus.netlify.app/.netlify/functions/member-auth/callback/kakao`
+     `https://econ-plus.netlify.app/.netlify/functions/account/callback/kakao`
    - 동의항목: 닉네임 필수
    - Netlify 환경변수에 `KAKAO_REST_API_KEY` 추가 후 재배포
 2. **카카오 채널/공유 (선택)**: `public/js/config.js` 의 `kakaoJsKey`, `kakaoChannelPublicId` 또는 `kakaoOpenChatUrl`
@@ -71,3 +71,17 @@
 - 차트 개선(같은 날 추가): 차트 위에 종목 이름·코드 + 마우스/손가락을 올린 날의 종가·외국인·기관 매매 표시, 배경에 종목 이름 워터마크.
   골든·데드크로스 날은 세로 강조 막대 + 큰 화살표. 외국인·기관 3일 이상 연속 순매수 기간을 차트 맨 위 두 줄 띠로,
   시작한 날에 ↑ 화살표(글자는 최근 2번만), 가장 많이 산 날 동그라미. 투자자 자료 120거래일로 확대(bizdate 페이지 2번).
+
+## 2026-12-03 · 날짜 이동 방식 변경 + 공부방 개편 + 어르신 편의 기능 + 이름 정리
+- 시장 정리·오늘의 이슈: 날짜 칩 나열 대신 "오늘" 한 칸만 크게, 왼쪽 ◀ 전날 / 오른쪽 다음날 ▶, 아래 "다른 날짜 찾기" 달력 칸(최근 31일).
+  주소 `?date=YYYY-MM-DD` 로 그날 바로 열기. Blobs 키는 `daily:v2:day:<날짜>` (뉴스 전체 보관).
+  ※ 네이버 뉴스 목록은 약 2주까지만 거슬러 갈 수 있어 그 이전 날짜는 뉴스 0건(지수·매매 금액은 나옴).
+- 공부방(/library): 탭 3개 — 보조지표 보는 방법(10개 설명, 5~10번은 회원 전용), 앞으로 있을 테마(다가오는 일정 D-day + 최근 7일 뉴스 테마 증감),
+  미국은 현재(`us-market` 함수: 미국 지수·금리·달러·유가·빅테크 8종목·미국 관련 뉴스, 5분 캐시). `?tab=indicator|theme|us`.
+- 어르신 편의: 내 관심 종목(이 기기에 저장, 홈 위쪽에 현재가 크게, `market-quotes?codes=`), 🔊 소리로 듣기(브라우저 음성),
+  홈 "처음 오셨나요?" 3단계 안내, 휴대폰 아래 고정 메뉴, "가 글자 크게" 버튼에 글자 표시, 회색 글자 더 진하게,
+  한글 낱말 중간 줄바꿈 방지(word-break: keep-all), 지수 칩 누르면 해당 화면으로 이동.
+- 클릭 점검: 빈 검색·결과 없는 검색 시 안내 문구, 작은 버튼·링크 높이 44px 이상, 관리자 로그인 입력칸 넘침 수정.
+- Netlify 무료 요금제 배지("Powered by Netlify")가 휴대폰 아래 메뉴를 가려서, 배지가 떠 있는 동안만 메뉴를 배지 위로 올림(배지는 숨기지 않음).
+- 참고 사이트와 겹치던 함수·클래스·파일·쿠키 이름을 모두 새 이름으로 정리(`scratchpad/rename.py` 기준).
+  쿠키 이름이 `__Host-si-*` 로 바뀌어 기존 로그인 회원은 한 번 다시 로그인해야 함. Blobs 저장소 `members` 와 키는 그대로.

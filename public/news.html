@@ -12,11 +12,11 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="news">
 <main id="main" class="wrap">
-<section class="section" id="news-stream"><div class="section-heading"><div><h2>뉴스</h2><p>네이버 증권의 주요 뉴스·실시간 속보·많이 본 뉴스를 모았어요. 제목을 누르면 원문 기사로 갈 수 있어요.</p></div></div>
+<section class="section" id="news-stream"><div class="sec-head"><div><h2>뉴스</h2><p>네이버 증권의 주요 뉴스·실시간 속보·많이 본 뉴스를 모았어요. 제목을 누르면 원문 기사로 갈 수 있어요.</p></div></div>
 <div class="search-row"><input id="feed-search-input" type="search" placeholder="뉴스·종목 검색" aria-label="뉴스 검색"></div>
-<div class="glass-card filter-bar"><button data-nc="전체" onclick="switchCategory(&#39;전체&#39;)">전체</button><button data-nc="주요 뉴스" onclick="switchCategory(&#39;주요 뉴스&#39;)">주요 뉴스</button><button data-nc="실시간 속보" onclick="switchCategory(&#39;실시간 속보&#39;)">실시간 속보</button><button data-nc="많이 본 뉴스" onclick="switchCategory(&#39;많이 본 뉴스&#39;)">많이 본 뉴스</button><button data-nc="반도체" onclick="switchCategory(&#39;반도체&#39;)">반도체</button><button data-nc="스크랩" onclick="switchCategory(&#39;스크랩&#39;)">★ 스크랩</button></div>
-<p id="news-status" class="status-line"></p><div class="glass-card feed" id="news-container"></div></section>
+<div class="panel-card filter-bar"><button data-nc="전체" onclick="setNewsTab(&#39;전체&#39;)">전체</button><button data-nc="주요 뉴스" onclick="setNewsTab(&#39;주요 뉴스&#39;)">주요 뉴스</button><button data-nc="실시간 속보" onclick="setNewsTab(&#39;실시간 속보&#39;)">실시간 속보</button><button data-nc="많이 본 뉴스" onclick="setNewsTab(&#39;많이 본 뉴스&#39;)">많이 본 뉴스</button><button data-nc="반도체" onclick="setNewsTab(&#39;반도체&#39;)">반도체</button><button data-nc="스크랩" onclick="setNewsTab(&#39;스크랩&#39;)">★ 스크랩</button></div>
+<p id="news-status" class="status-line"></p><div class="panel-card feed" id="news-container"></div></section>
 </main>
-<script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/app.js"></script>
-<script src="/js/ticker-live.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script>
+<script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script src="/js/app.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/news-feed.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script>
 </body></html>

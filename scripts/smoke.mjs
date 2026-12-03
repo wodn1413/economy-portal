@@ -5,10 +5,10 @@ process.env.REFERRALS = '{"db-3tc93":"정석"}'; process.env.KAKAO_REST_API_KEY 
 import('node:fs').then(fs => fs.rmSync('.data/smoke-store.json', { force: true }));
 const server = spawn(process.execPath, ['scripts/dev.mjs'], { stdio: 'inherit', env: process.env });
 await new Promise(r => setTimeout(r, 800));
-const B = 'http://localhost:8899/.netlify/functions/member-auth';
+const B = 'http://localhost:8899/.netlify/functions/account';
 let jar = {}; const cookieHeader = () => Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ');
 async function call(path, body, extra = {}) {
-  const res = await fetch(B + path, { method: body ? 'POST' : 'GET', redirect: 'manual', headers: { cookie: cookieHeader(), ...(body ? { 'content-type': 'application/json', 'x-room-csrf': extra.csrf || '' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(B + path, { method: body ? 'POST' : 'GET', redirect: 'manual', headers: { cookie: cookieHeader(), ...(body ? { 'content-type': 'application/json', 'x-si-csrf': extra.csrf || '' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   for (const c of res.headers.getSetCookie?.() || []) { const [kv] = c.split(';'); const [k, v] = kv.split('='); if (v) jar[k] = v; else delete jar[k]; }
   return res;
 }
@@ -31,10 +31,10 @@ try {
   r = await call('/login', { phone: '01012345678', password: 'pass234' }, { csrf }); assert(r.ok, '휴대폰 번호로 로그인 성공');
   r = await call('/profile', { name: '홍길동', nickname: '새닉네임', interests: ['보조지표 보는 법'] }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '새닉네임' && s.member.interests[0] === '보조지표 보는 법', '회원정보 수정');
   r = await call('/start/kakao?ref=db-3tc93'); const loc = r.headers.get('location') || '';
-  assert(r.status === 303 && loc.startsWith('https://kauth.kakao.com/oauth/authorize?') && loc.includes('client_id=dummy-rest-key') && loc.includes(encodeURIComponent('http://localhost:8899/.netlify/functions/member-auth/callback/kakao')) && /state=[^&]+\.db-3tc93/.test(loc), '카카오 시작 → kauth 리다이렉트 + state 쿠키 + ref 전달');
-  assert(jar['room-state'], 'state 쿠키 저장');
+  assert(r.status === 303 && loc.startsWith('https://kauth.kakao.com/oauth/authorize?') && loc.includes('client_id=dummy-rest-key') && loc.includes(encodeURIComponent('http://localhost:8899/.netlify/functions/account/callback/kakao')) && /state=[^&]+\.db-3tc93/.test(loc), '카카오 시작 → kauth 리다이렉트 + state 쿠키 + ref 전달');
+  assert(jar['si-state'], 'state 쿠키 저장');
   r = await call('/callback/kakao?code=x&state=bad'); assert(r.status === 303 && r.headers.get('location').includes('auth=state'), '잘못된 state → auth=state 로 복귀');
-  r = await fetch('http://localhost:8899/.netlify/functions/room-community', { method: 'POST', headers: { 'x-room-presence': '1' } }); s = await r.json(); assert(s.members === 1 && s.activeBrowsers === 1, '회원 현황 집계 (회원 1, 접속 1)');
+  r = await fetch('http://localhost:8899/.netlify/functions/site-stats', { method: 'POST', headers: { 'x-si-presence': '1' } }); s = await r.json(); assert(s.members === 1 && s.activeBrowsers === 1, '회원 현황 집계 (회원 1, 접속 1)');
   r = await fetch('http://localhost:8899/.netlify/functions/naver-news?category=economy'); s = await r.json(); assert(r.ok && s.unavailable && !s.items.length && !JSON.stringify(s).includes('샘플'), '검색 API 키 없으면 빈 목록(샘플 노출 안 함)');
   r = await fetch('http://localhost:8899/.netlify/functions/naver-news?category=nope'); assert(r.status === 400, '없는 뉴스 분류 → 400');
   const A = 'http://localhost:8899/.netlify/functions/admin';
@@ -45,7 +45,7 @@ try {
   const adm = (r.headers.getSetCookie?.() || [])[0]?.split(';')[0]; assert(r.ok && adm, '관리자 로그인');
   r = await fetch(A + '/members', { headers: { cookie: adm } }); s = await r.json(); assert(r.ok && s.members.length === 1 && s.members[0].phone === '01012345678' && s.members[0].referral === '정석' && !('passwordHash' in s.members[0]), '관리자: 회원 목록 (비밀번호 제외)');
   r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-1234-5678') && csv.includes('보조지표 보는 법'), '관리자: CSV 다운로드');
-  r = await fetch(A + '/members', { headers: { cookie: 'room-session=' + jar['room-session'] } }); assert(r.status === 401, '관리자: 일반 회원 쿠키로는 접근 불가');
+  r = await fetch(A + '/members', { headers: { cookie: 'si-session=' + jar['si-session'] } }); assert(r.status === 401, '관리자: 일반 회원 쿠키로는 접근 불가');
   r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=2020-01-01'); assert(r.status === 400, '날짜별 정리: 한 달보다 오래된 날짜 → 400');
   r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=x'); assert(r.status === 400, '날짜별 정리: 잘못된 날짜 → 400');
   r = await fetch('http://localhost:8899/.netlify/functions/stock-data?code=abc'); assert(r.status === 400, '잘못된 종목 번호 → 400');

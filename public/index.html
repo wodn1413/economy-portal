@@ -17,7 +17,7 @@
     <p class="hero-kicker">누구나 쉽게 보는 주식 정보</p>
     <h1 id="hero-title">주식, 이제 <em>큰 글씨로</em><br>쉽게 보세요</h1>
     <p class="hero-desc">공개된 시세와 외국인·기관 매매 기록을 알기 쉬운 말로 정리해 드려요. 회원가입하면 공부 자료도 무료로 볼 수 있어요.</p>
-    <div class="hero-actions"><button class="btn btn-lg" type="button" data-focus-search>종목 찾아보기</button><button class="btn btn-lg btn-ghost" type="button" onclick="openAuthModal('signup')" data-guest-only>무료 회원가입</button></div>
+    <div class="hero-actions"><button class="btn btn-lg" type="button" data-focus-search>종목 찾아보기</button><button class="btn btn-lg btn-ghost" type="button" onclick="showSignIn('signup')" data-guest-only>무료 회원가입</button></div>
   </div>
   <img class="hero-art" src="/assets/img/hero.svg" alt="" width="520" height="400">
 </section>
@@ -29,13 +29,20 @@
   <a href="/library"><img src="/assets/img/q-study.svg" alt="" width="56" height="56"><span>공부방</span></a>
   <a href="/calendar"><img src="/assets/img/q-calendar.svg" alt="" width="56" height="56"><span>경제 달력</span></a>
 </nav>
+<section class="section my-sec" id="my-section" aria-label="내 관심 종목"><div id="my-stocks" class="panel-card my-box"></div></section>
+<section class="section" id="how-to" aria-labelledby="how-title"><div class="sec-head"><div><h2 id="how-title">처음 오셨나요? 이렇게 써 보세요</h2><p>세 단계면 충분해요. 회원가입 없이도 대부분 볼 수 있어요.</p></div></div>
+<ol class="how-steps">
+<li class="panel-card"><span class="how-no">1</span><b>종목 이름을 검색해요</b><p>맨 위 초록 검색창에 <em>삼성전자</em>처럼 이름을 쓰고 <em>검색</em>을 눌러요. 초성(ㅅㅅㅈㅈ)도 돼요.</p><button type="button" class="btn" data-focus-search>검색창으로 가기</button></li>
+<li class="panel-card"><span class="how-no">2</span><b>차트와 설명을 봐요</b><p>가격, 외국인·기관 매매, 지지선·저항선이 나와요. <em>🔊 소리로 듣기</em>를 누르면 읽어 줘요.</p><a class="btn btn-ghost" href="/library?tab=indicator">차트 보는 법 배우기</a></li>
+<li class="panel-card"><span class="how-no">3</span><b>관심 종목으로 담아요</b><p>자주 보는 종목은 <em>☆ 관심 종목 담기</em>를 눌러 두면 다음에 홈 위쪽에서 바로 보여요.</p><button type="button" class="btn btn-ghost" id="how-size">글자 크게 보기</button></li>
+</ol><p class="how-tip">💡 글씨가 작으면 오른쪽 위 <b>글자 크게</b> 버튼을 누르세요. 휴대폰에서는 화면 아래 메뉴로 어디서든 이동할 수 있어요.</p></section>
 <section class="section" id="analysis" aria-labelledby="analysis-title">
-<div class="section-heading"><div><h2 id="analysis-title">종목 차트 · 수급 보기</h2><p>공개된 시세와 외국인·기관 매매 기록을 쉽게 정리해 보여드려요.</p></div><span id="an-source"></span></div>
+<div class="sec-head"><div><h2 id="analysis-title">종목 차트 · 수급 보기</h2><p>공개된 시세와 외국인·기관 매매 기록을 쉽게 정리해 보여드려요.</p></div><span id="an-source"></span></div>
 <div class="an-chips"><div id="an-tabs" class="an-quick" aria-label="빠른 종목 선택"></div><a class="link-more" href="/stocks">전체 종목 보기 ›</a></div>
 <p id="an-status" class="an-status" role="status"></p>
-<div id="an-summary" class="glass-card an-hero"></div>
-<div class="glass-card an-chart-wrap"><div class="an-chart-head"><h3 id="an-chart-name" class="an-chart-name"></h3><p id="an-chart-info" class="an-chart-info"></p></div><p class="an-legend-help">버튼을 눌러 차트에 보일 표시를 켜고 끌 수 있어요. 차트 위에 손가락(마우스)을 올리면 그날의 종가와 외국인·기관 매매가 위에 나와요.</p><div class="an-legend" id="an-legend"></div><div id="an-chart" class="an-chart"></div><div id="an-notes" class="an-notes"></div></div>
-<details class="glass-card an-more"><summary>자세히 보기 <small>가격 기록 · 투자자별 매매 · 보조지표 · 용어 설명</small></summary>
+<div id="an-summary" class="panel-card an-hero"></div>
+<div class="panel-card an-chart-wrap"><div class="an-chart-head"><h3 id="an-chart-name" class="an-chart-name"></h3><p id="an-chart-info" class="an-chart-info"></p></div><p class="an-legend-help">버튼을 눌러 차트에 보일 표시를 켜고 끌 수 있어요. 차트 위에 손가락(마우스)을 올리면 그날의 종가와 외국인·기관 매매가 위에 나와요.</p><div class="an-legend" id="an-legend"></div><div id="an-chart" class="an-chart"></div><div id="an-notes" class="an-notes"></div></div>
+<details class="panel-card an-more"><summary>자세히 보기 <small>가격 기록 · 투자자별 매매 · 보조지표 · 용어 설명</small></summary>
 <div class="an-grid"><div class="an-box"><h3>가격 기록</h3><div id="an-levels" class="an-scroll"></div></div><div class="an-box"><h3>최근 10일 투자자별 순매수 (주)</h3><div id="an-flows" class="an-scroll"></div></div></div>
 <h3 class="an-sub">보조지표 (계산값)</h3><div id="indicator-board" class="ind-grid"></div>
 <h3 class="an-sub">용어 설명</h3><ul class="an-rules">
@@ -50,18 +57,18 @@
 </details>
 <p class="ind-note legal-note">이 화면은 공개된 시세와 거래 자료를 정리한 <b>정보·교육용 자료</b>입니다. 특정 종목의 매수·매도를 권유하거나 투자 판단을 대신하지 않으며, 개별 투자 상담을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다. 시세 출처: 네이버 증권</p>
 </section>
-<section class="section" id="hot-topic-lead"><div class="section-heading"><div><h2>오늘의 이슈</h2><p>시장에서 많이 이야기되는 소식을 정리했어요.</p></div><a class="link-more" href="/hot-topics">이슈 더 보기 ›</a></div>
-  <div class="issue-grid"><div id="lead-story" class="glass-card lead"></div><div class="glass-card widget"><h3 class="sub-title">많이 본 이슈</h3><div class="ranking" id="studio-ranking"></div></div></div>
-  <p id="update-status" class="status-line"></p></section>
-<section class="section" id="home-news"><div class="section-heading"><div><h2>뉴스</h2><p>경제·증시·글로벌 소식을 분야별로 보세요.</p></div><a class="link-more" href="/news">뉴스 전체 보기 ›</a></div>
-  <div class="glass-card filter-bar" id="timeline-filter-bar"><button data-f="전체" onclick="studioFilterNews('전체')">전체</button><button data-f="주요 뉴스" onclick="studioFilterNews('주요 뉴스')">주요 뉴스</button><button data-f="실시간 속보" onclick="studioFilterNews('실시간 속보')">실시간 속보</button><button data-f="많이 본 뉴스" onclick="studioFilterNews('많이 본 뉴스')">많이 본 뉴스</button><button data-f="반도체" onclick="studioFilterNews('반도체')">반도체</button></div>
+<section class="section" id="hot-topic-lead"><div class="sec-head"><div><h2>오늘의 이슈</h2><p>시장에서 많이 이야기되는 소식을 정리했어요.</p></div><a class="link-more" href="/hot-topics">이슈 더 보기 ›</a></div>
+  <div class="issue-grid"><div id="issue-lead" class="panel-card lead"></div><div class="panel-card widget"><h3 class="sub-title">많이 본 이슈</h3><div class="ranking" id="issue-rank"></div></div></div>
+  <p id="issue-src" class="status-line"></p></section>
+<section class="section" id="home-news"><div class="sec-head"><div><h2>뉴스</h2><p>경제·증시·글로벌 소식을 분야별로 보세요.</p></div><a class="link-more" href="/news">뉴스 전체 보기 ›</a></div>
+  <div class="panel-card filter-bar" id="home-news-tabs"><button data-f="전체" onclick="filterHomeNews('전체')">전체</button><button data-f="주요 뉴스" onclick="filterHomeNews('주요 뉴스')">주요 뉴스</button><button data-f="실시간 속보" onclick="filterHomeNews('실시간 속보')">실시간 속보</button><button data-f="많이 본 뉴스" onclick="filterHomeNews('많이 본 뉴스')">많이 본 뉴스</button><button data-f="반도체" onclick="filterHomeNews('반도체')">반도체</button></div>
   <p id="news-status" class="status-line"></p>
-  <div class="glass-card feed" id="live-feed"><div id="studio-feed"></div><button id="studio-more" class="btn btn-ghost btn-block" style="margin-top:14px" onclick="studioMoreNews()">뉴스 더 보기</button></div></section>
-<section class="section" id="home-library"><div class="section-heading"><div><h2>공부방</h2><p>회원이면 무료로 볼 수 있는 주식 공부 자료예요.</p></div><a class="link-more" href="/library">공부방 가기 ›</a></div><div id="home-materials-container" class="grid grid-3"></div></section>
-<section class="section" id="latest-research"><div class="section-heading"><div><h2>시장 정리</h2><p>매일 장이 끝나면 지수·투자자별 매매·이슈를 자동으로 정리해요.</p></div><a class="link-more" href="/research">날짜별 전체 보기 ›</a></div><div id="latest-research-list" class="grid grid-2"></div></section>
-<section class="section" id="major-schedule"><div class="section-heading"><div><h2>경제 달력</h2><p>이번 달 주요 경제 일정이에요.</p></div><a class="link-more" href="/calendar">달력 전체 보기 ›</a></div><div class="glass-card" style="padding:22px"><div class="agenda"><div id="home-calendar" class="mini-cal" aria-label="주요 일정 달력"></div><div><h3 class="sub-title">다가오는 일정</h3><div id="upcoming-events"></div></div></div></div></section>
+  <div class="panel-card feed" id="news-box"><div id="home-feed"></div><button id="home-feed-more" class="btn btn-ghost btn-block" style="margin-top:14px" onclick="moreHomeNews()">뉴스 더 보기</button></div></section>
+<section class="section" id="home-library"><div class="sec-head"><div><h2>공부방</h2><p>차트 읽는 법부터 요즘 테마, 미국 증시까지 쉬운 말로 정리했어요.</p></div><a class="link-more" href="/library">공부방 가기 ›</a></div><div class="grid grid-3"><a class="panel-card material study-card" href="/library?tab=indicator"><img src="/assets/img/study-indicator.svg" alt="" loading="lazy" width="400" height="240"><div class="study-body"><span class="kind">차트 공부</span><h3>보조지표 보는 방법</h3><p>캔들·이동평균선·골든크로스·지지선부터 RSI·MACD까지.</p><span class="study-lock">보러 가기 ›</span></div></a><a class="panel-card material study-card" href="/library?tab=theme"><img src="/assets/img/study-theme.svg" alt="" loading="lazy" width="400" height="240"><div class="study-body"><span class="kind">테마 · 일정</span><h3>앞으로 있을 테마</h3><p>다가오는 경제 일정과 요즘 뉴스에 많이 나오는 테마.</p><span class="study-lock">보러 가기 ›</span></div></a><a class="panel-card material study-card" href="/library?tab=us"><img src="/assets/img/study-us.svg" alt="" loading="lazy" width="400" height="240"><div class="study-body"><span class="kind">해외 증시</span><h3>미국은 현재</h3><p>미국 지수·금리·달러·유가와 대형 기술주, 미국 뉴스.</p><span class="study-lock">보러 가기 ›</span></div></a></div></section>
+<section class="section" id="home-market"><div class="sec-head"><div><h2>시장 정리</h2><p>매일 장이 끝나면 지수·투자자별 매매·이슈를 자동으로 정리해요.</p></div><a class="link-more" href="/research">날짜별 전체 보기 ›</a></div><div id="home-market-list" class="grid grid-2"></div></section>
+<section class="section" id="major-schedule"><div class="sec-head"><div><h2>경제 달력</h2><p>이번 달 주요 경제 일정이에요.</p></div><a class="link-more" href="/calendar">달력 전체 보기 ›</a></div><div class="panel-card" style="padding:22px"><div class="agenda"><div id="home-calendar" class="mini-cal" aria-label="주요 일정 달력"></div><div><h3 class="sub-title">다가오는 일정</h3><div id="next-events"></div></div></div></div></section>
 <section class="section" id="community" aria-label="회원 현황"></section>
 </main>
-<script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/app.js"></script>
-<script src="/js/ticker-live.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script><script>window.DAILY_HOME=1</script><script src="/js/daily.js"></script><script src="/js/analysis.js"></script>
+<script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script>document.addEventListener("click",e=>{if(e.target.id==="how-size")document.getElementById("size-toggle").click()})</script><script src="/js/app.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/news-feed.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script><script>window.DAILY_HOME=1</script><script src="/js/daily.js"></script><script src="/js/analysis.js"></script>
 </body></html>

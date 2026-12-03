@@ -1,4 +1,4 @@
-// 회원 전용 자료 목록(전체). 공개용 목록은 public/js/data.js 의 ROOM_DATA (미리보기만).
+// 회원 전용 자료 목록(전체). 공개용 목록은 public/js/data.js 의 STUDY_DATA (미리보기만).
 // 실제 PDF/이미지는 public/assets/library/ 아래에 두고, 비회원에게 주소가 노출되지 않도록
 // 파일명은 추측하기 어려운 값(해시)을 쓰는 것을 권장합니다.
 export const FULL_MATERIALS = {

@@ -14,7 +14,7 @@
     all = d.members; show(true);
     $('adm-asof').textContent = '불러온 시각 ' + new Date(d.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
     const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), week = new Date(Date.now() + 9 * 36e5 - 6 * 864e5).toISOString().slice(0, 10);
-    $('adm-stats').innerHTML = [['전체 회원', all.length], ['오늘 가입', all.filter(m => m.createdKST.startsWith(today)).length], ['최근 7일', all.filter(m => m.createdKST.slice(0, 10) >= week).length]].map(([k, v]) => `<div class="glass-card"><small>${k}</small><b>${v.toLocaleString('ko-KR')}명</b></div>`).join('');
+    $('adm-stats').innerHTML = [['전체 회원', all.length], ['오늘 가입', all.filter(m => m.createdKST.startsWith(today)).length], ['최근 7일', all.filter(m => m.createdKST.slice(0, 10) >= week).length]].map(([k, v]) => `<div class="panel-card"><small>${k}</small><b>${v.toLocaleString('ko-KR')}명</b></div>`).join('');
     const max = Math.max(1, ...INTERESTS.map(x => all.filter(m => m.interests.includes(x)).length));
     $('adm-bars').innerHTML = INTERESTS.map(x => { const n = all.filter(m => m.interests.includes(x)).length; return `<div class="adm-bar"><span>${esc(x)}</span><i style="--w:${n / max * 100}%"></i><b>${n}명</b></div>`; }).join('');
     $('adm-filter').innerHTML = '<option value="">관심 항목 전체</option>' + INTERESTS.map(x => `<option>${esc(x)}</option>`).join('');
@@ -24,7 +24,7 @@
     const q = $('adm-q').value.trim().toLowerCase().replace(/-/g, ''), f = $('adm-filter').value;
     const list = all.filter(m => (!f || m.interests.includes(f)) && (!q || [m.name, m.nickname, m.phone].some(v => String(v).toLowerCase().includes(q))));
     $('adm-count').textContent = `${list.length}명 표시 중`;
-    $('adm-list').innerHTML = list.length ? list.map(m => `<article class="glass-card adm-card">
+    $('adm-list').innerHTML = list.length ? list.map(m => `<article class="panel-card adm-card">
       <div class="adm-card-head"><div><b>${esc(m.name)}</b> <span>(${esc(m.nickname)})</span></div><time>${esc(m.createdKST)}</time></div>
       <a class="adm-phone" href="tel:${esc(m.phone)}">${esc(phone(m.phone)) || '-'}</a>
       <div class="adm-tags">${m.interests.map(x => `<span>${esc(x)}</span>`).join('') || '<em>관심 항목 없음</em>'}</div>

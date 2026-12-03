@@ -1,5 +1,5 @@
 // ===== 공개 데이터 (편집해서 쓰세요). 회원 전용 자료는 서버(netlify/functions/lib/materials.mjs)에만 둡니다. =====
-window.PORTAL_DATA = {
+window.SITE_DATA = {
   checkedAt: '2026-11-17T12:10:00+09:00',
   basis: '11/17 12:10 편집 | KRX 장중 | 미국 16일 마감',
   quotes: [
@@ -35,7 +35,7 @@ window.PORTAL_DATA = {
   ]
 };
 // 자료실 공개 목록(미리보기·잠금 표시용). full:false
-window.ROOM_DATA = {
+window.STUDY_DATA = {
   full: false,
   days: [
     { date: '2026-11-13', label: '11월 13일 목요일', status: '일별 자료', basis: '국내 관측일 2026-11-13',

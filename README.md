@@ -12,14 +12,14 @@ public/                 배포되는 정적 파일
   js/data.js            ★ 시세·기사·자료 목록·일정 데이터 (여기만 고치면 내용이 바뀜)
   js/layout.js          헤더·메뉴·푸터·다이얼로그 공통 주입
   js/app.js             페이지 렌더링(피드, 자료실 잠금, 달력, 리모컨)
-  js/member-auth.js     회원가입/로그인 모달, 카카오 로그인 시작·복귀 처리, 추천코드
+  js/account.js         회원가입/로그인 모달, 카카오 로그인 시작·복귀 처리, 추천코드
   js/kakao.js           카카오 JS SDK: 카톡 공유, 채널 상담 플로팅 버튼
-  js/naver-feed.js      서버 함수에서 네이버 뉴스 받아 합치기
-  js/community.js       회원 현황 + 200명 이벤트 배너
+  js/news-feed.js       서버 함수에서 네이버 뉴스 받아 합치기
+  js/members-live.js    회원 현황 띠
   assets/               로고, OG 이미지, 자료 미리보기(샘플), PDF 자리표시자
 netlify/functions/
-  member-auth.mjs       세션·CSRF·추천코드·카카오 OAuth·일반가입·회원정보·회원전용자료
-  room-community.mjs    회원 수/오늘 가입/5분 접속 집계
+  account.mjs           세션·CSRF·추천코드·카카오 OAuth·일반가입·회원정보·회원전용자료
+  site-stats.mjs    회원 수/오늘 가입/5분 접속 집계
   naver-news.mjs        네이버 뉴스 검색 API 프록시(10분 캐시)
   lib/store.mjs         Netlify Blobs(배포) / JSON 파일(로컬) 저장소
   lib/session.mjs       서명 쿠키, CSRF, scrypt 비밀번호 해시
@@ -47,8 +47,8 @@ npm run check
 3. **앱 설정 → 플랫폼 → Web** 사이트 도메인 등록: `https://내사이트.netlify.app` (로컬 테스트용 `http://localhost:8888` 도 추가).
 4. **제품 설정 → 카카오 로그인 → 활성화 ON**, **Redirect URI** 등록:
    ```
-   https://내사이트.netlify.app/.netlify/functions/member-auth/callback/kakao
-   http://localhost:8888/.netlify/functions/member-auth/callback/kakao
+   https://내사이트.netlify.app/.netlify/functions/account/callback/kakao
+   http://localhost:8888/.netlify/functions/account/callback/kakao
    ```
    (이 값은 `SITE_URL` 환경변수 + 고정 경로와 **글자 하나까지** 같아야 합니다.)
 5. **카카오 로그인 → 동의항목**: `닉네임` 필수, `카카오계정(이메일)` 은 선택(심사 없이 쓰려면 "선택 동의").
@@ -89,12 +89,12 @@ https://developers.naver.com → 애플리케이션 등록 → API: **검색** �
 ## 5. 내용 바꾸기
 | 바꿀 것 | 위치 |
 |---|---|
-| 시세 티커·리모컨 숫자, 핫토픽 기사, HOT 5 | `public/js/data.js` → `PORTAL_DATA` |
-| 자료실 공개 미리보기 목록 | `public/js/data.js` → `ROOM_DATA` (미리보기 이미지만) |
+| 시세 티커·리모컨 숫자, 핫토픽 기사, HOT 5 | `public/js/data.js` → `SITE_DATA` |
+| 자료실 공개 미리보기 목록 | `public/js/data.js` → `STUDY_DATA` (미리보기 이미지만) |
 | 회원 전용 자료 실제 파일 경로 | `netlify/functions/lib/materials.mjs` + `public/assets/library/` |
 | 경제 일정 | `public/js/data.js` → `ECONOMIC_CALENDAR` |
 | 추천(ref) 코드 → 추천인 이름 | 환경변수 `REFERRALS` + `config.js` 의 `referralCodes` |
-| 이벤트 문구·경품 | `public/js/community.js` |
+| 이벤트 문구·경품 | `public/js/members-live.js` |
 | 색상·브랜드 | `public/css/site.css` 의 `:root` 변수, `layout.js` 의 `brand` |
 
 추천 링크는 `https://내사이트/?ref=db-3tc93` 처럼 배포하면 되고, 가입한 회원 레코드에 `referral` 로 남습니다.
