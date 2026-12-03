@@ -553,3 +553,93 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .rank-list small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:2px}
 .hot-rank>.more-box{margin-top:12px}
 @media(max-width:900px){.key-issues{grid-template-columns:1fr}}
+/* 공부방 · 기술적 지표 해설 (전문형) */
+.gx-top{padding:20px 22px;margin-bottom:14px}
+.gx-top-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.gx-top h3{margin:0 0 4px;font-size:21px}.gx-top h3 small{font-size:15px;color:var(--accent);font-weight:800;margin-left:6px}
+.gx-top-head p{margin:0;color:var(--muted);font-size:15px}
+.gx-pick{position:relative;min-width:240px}.gx-pick input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--solid);color:var(--ink);min-height:44px}
+.gx-pick .an-results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30}
+.gx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.gx-chips button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--solid);font:inherit;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer}
+.gx-chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.gx-dash{width:100%;border-collapse:collapse;font-size:16px}
+.gx-dash th,.gx-dash td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gx-dash thead th{font-size:13px;color:var(--muted);font-weight:800;background:var(--paper)}
+.gx-dash tbody th a{color:var(--ink);font-weight:800;text-decoration:none}.gx-dash tbody th a:hover{color:var(--accent);text-decoration:underline}
+.gx-dash td:nth-child(2){font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gx-dash td:nth-child(3){color:var(--muted)}
+.gx-asof{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.gx h3{flex-wrap:wrap}.gx-en{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.gx .guide-body h4{margin:22px 0 8px;font-size:17px;color:var(--ink);padding-left:10px;border-left:3px solid var(--brand)}
+.gx-one{font-size:18px!important}
+.gx-live{margin:14px 0 10px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+.gx-live-tag{display:inline-block;font-size:13px;font-weight:900;color:#fff;background:var(--accent);padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.gx-live p{margin:0!important;font-size:16.5px!important;line-height:1.75}
+.gx-fig{margin:0 0 6px}.gx-fig svg{display:block;width:100%;height:auto;background:var(--solid);border:1px solid var(--line);border-radius:12px}
+.gx-fig figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--muted)}
+.gx-fig figcaption i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.gx-range{margin-left:auto}
+.gx-formula{margin:0;padding:14px 16px;border-radius:12px;background:#0E1622;color:#D7F5E4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;font-size:14.5px;line-height:1.8;white-space:pre-wrap;word-break:keep-all;overflow-x:auto}
+.gx-table-wrap{overflow-x:auto}
+.gx-table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:520px}
+.gx-table th{background:var(--paper);font-size:13.5px;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.gx-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+.gx-table td:first-child{font-weight:800;white-space:nowrap}
+.gx-miss{margin:0;padding-left:20px}.gx-miss li{margin:0 0 6px;font-size:16.5px;line-height:1.7}
+.gx-pair{margin:16px 0 0!important;padding:10px 14px;border-radius:12px;background:var(--paper);font-size:16px!important}.gx-pair b{margin-right:8px}
+@media(max-width:760px){.gx-top{padding:16px}.gx-pick{min-width:0;width:100%}.gx-dash{font-size:15px}.gx-dash td:nth-child(3){font-size:14px}.gx-formula{font-size:13px}.gx-table td:first-child{white-space:normal}}
+.guides>*,.gx .guide-body{min-width:0}.gx-table-wrap{max-width:100%}
+@media(max-width:640px){
+  .gx-table{min-width:0}.gx-table thead{display:none}
+  .gx-table tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  .gx-table td{display:block;border:0;padding:3px 0}
+  .gx-table td:first-child{font-size:16.5px;color:var(--accent);padding-bottom:4px}
+  .gx-table td:not(:first-child)::before{content:attr(data-h);display:inline-block;min-width:4.5em;margin-right:6px;font-size:13px;font-weight:800;color:var(--muted)}
+}
+/* 공부방 · 일정 캘린더 + 테마 모니터 */
+.th-ev{display:flex;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line)}.th-ev:last-of-type{border-bottom:0}
+.th-ev-d{flex:none;width:92px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.th-ev-d time{font-weight:800;font-size:15px}
+.th-ev-b{min-width:0}.th-ev-b b{display:block;font-size:17.5px}.th-ev-b small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.th-watch{list-style:none;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--paper);font-size:15px}
+.th-watch li{padding-left:14px;position:relative;line-height:1.6}.th-watch li::before{content:"";position:absolute;left:2px;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--brand)}
+.th-watch li.h{padding-left:0;font-size:13px;font-weight:900;color:var(--accent);margin-bottom:2px}.th-watch li.h::before{display:none}
+.th-list{display:block}
+.tm-head,.tm-row>summary{display:grid;grid-template-columns:34px minmax(110px,1.3fr) minmax(96px,1fr) minmax(120px,1.1fr) 150px minmax(96px,.9fr) 24px;gap:10px;align-items:center}
+.tm-head{padding:8px 16px;font-size:13px;font-weight:800;color:var(--muted)}
+.tm-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.tm-row>summary{list-style:none;cursor:pointer;padding:12px 16px;min-height:56px}.tm-row>summary::-webkit-details-marker{display:none}
+.tm-row[open]{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 15%,transparent)}
+.tm-rank{font-weight:900;color:var(--accent);font-size:17px;text-align:center}
+.tm-name{font-weight:900;font-size:17.5px}
+.tm-n b,.tm-chg b,.tm-ret b{display:block;font-size:16.5px;font-variant-numeric:tabular-nums}.tm-n small,.tm-chg small,.tm-ret small{font-size:12.5px;color:var(--muted)}
+.tm-spark{display:flex;align-items:flex-end;gap:2px;height:34px}.tm-spark i{flex:1;background:var(--brand);border-radius:2px 2px 0 0;opacity:.75}.tm-spark i.na{height:3px;background:var(--line);opacity:1}
+.tm-open::after{content:"▾";color:var(--muted);font-size:16px}.tm-row[open] .tm-open::after{content:"▴"}
+.tm-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.tm-desc{margin:12px 0;color:var(--muted);font-size:16px}
+.tm-body h5{margin:14px 0 6px;font-size:16px}.tm-body h5 small{font-weight:500;color:var(--muted);font-size:13px}
+.tm-table td a{color:var(--ink);font-weight:800}.tm-table td{font-variant-numeric:tabular-nums}
+@media(max-width:820px){
+  .tm-head{display:none}
+  .tm-row>summary{grid-template-columns:30px 1fr auto 20px;grid-template-areas:"r n c o" "r k s s";row-gap:6px}
+  .tm-rank{grid-area:r;align-self:start}.tm-name{grid-area:n}.tm-chg{grid-area:c;text-align:right}.tm-open{grid-area:o}
+  .tm-n{grid-area:k}.tm-spark{grid-area:s;height:28px}.tm-ret{display:none}
+  .tm-n b{display:inline;margin-right:6px}
+}
+@media(max-width:640px){.tm-table th:nth-child(3),.tm-table td:nth-child(3){display:none}.tm-table{font-size:15px}.tm-table th,.tm-table td{padding:8px 6px}.tm-body{padding:0 12px 14px}}
+/* 공부방 · 미국은 현재 (금리 구조·연결고리) */
+.us-rates th[scope=row],.us-link th[scope=row]{text-align:left;font-weight:800;white-space:nowrap}
+.us-rates td:nth-child(2){font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.us-rates td:last-child,.us-link td:last-child{color:var(--muted);font-size:14.5px;line-height:1.6;min-width:220px}
+.us-spread{background:var(--paper)}
+.us-link th small{display:block;font-size:14px;font-weight:800}
+.us-link td a{color:var(--ink);font-weight:800}.us-link td{line-height:1.9}
+.us-note{margin:8px 4px 0;font-size:13.5px;color:var(--muted)}
+.us-stat em{line-height:1.5}
+/* 시장 정리 · 시장 체력 표 */
+.dm-health th[scope=row]{text-align:left;font-weight:800;min-width:150px}
+.dm-health th[scope=row] small{display:block;font-weight:500;font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px}
+.dm-health td{vertical-align:top;font-variant-numeric:tabular-nums}
+.dm-health td small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.dm-f5{display:block;white-space:nowrap}
+.dm-note{font-size:14px;margin-top:6px}

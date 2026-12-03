@@ -38,6 +38,30 @@
   const spoken = d => { const p = (n, x) => x ? `${n}는 ${n2(x.close)}, ${x.change > 0 ? '올라서' : x.change < 0 ? '내려서' : '변동 없이'} ${Math.abs(x.ratio).toFixed(2)}퍼센트.` : '';
     const f = d.flows?.kospi; return `${d.label} 시장 정리입니다. ${p('코스피', d.kospi)} ${p('코스닥', d.kosdaq)} ${d.fx ? `원 달러 환율은 ${n2(d.fx.close)}원.` : ''} ${f ? `코스피에서 외국인은 ${won(Math.abs(f.foreign))}억 원 ${f.foreign >= 0 ? '순매수' : '순매도'}, 기관은 ${won(Math.abs(f.institution))}억 원 ${f.institution >= 0 ? '순매수' : '순매도'}했습니다.` : ''} ${d.keywords?.length ? '이날 많이 나온 이슈는 ' + d.keywords.slice(0, 4).map(k => k.word).join(', ') + '입니다.' : ''}`; };
   // ---------- 시장 정리 (숫자 중심) ----------
+  // 금액(억 원)을 조·억으로
+  const jo = v => { if (v == null) return '-'; const a = Math.abs(Math.round(v)), sg = v < 0 ? '−' : v > 0 ? '+' : ''; return sg + (a >= 10000 ? `${Math.floor(a / 10000)}조 ${(a % 10000).toLocaleString('ko-KR')}억` : `${a.toLocaleString('ko-KR')}억`); };
+  // 시장 체력 표: 코스피·코스닥 나란히 (사실 수치만)
+  function healthHTML(d) {
+    const H = d.health; if (!H) return '';
+    const K = H.kospi || {}, Q = H.kosdaq || {}, both = (f, kx = K, qx = Q) => `<td class="num">${f(kx, 'kospi')}</td><td class="num">${f(qx, 'kosdaq')}</td>`;
+    const row = (name, help, f) => `<tr><th scope="row">${name}<small>${help}</small></th>${both(f)}</tr>`;
+    const b = (x, k) => { const z = x.breadth; if (!z) return '—'; const tot = z.up + z.down + z.flat; return `<b class="up">${z.up.toLocaleString('ko-KR')}</b> / <b class="down">${z.down.toLocaleString('ko-KR')}</b><small>보합 ${z.flat} · 상승 비율 ${Math.round(z.up / tot * 100)}%${z.upper ? ` · 상한가 ${z.upper}` : ''}${z.lower ? ` · 하한가 ${z.lower}` : ''}</small>`; };
+    const pos52 = (x, k) => { const z = x.breadth, c = d[k]?.close; if (!z?.hi52 || !c) return '—'; return `${Math.round((c - z.lo52) / (z.hi52 - z.lo52) * 100)}%<small>${won(z.lo52)} ~ ${won(z.hi52)}</small>`; };
+    const t = (k, fn) => (x) => x.trend?.[k] == null ? '—' : fn(x.trend[k]);
+    const hasB = K.breadth || Q.breadth;
+    return `<h4>시장 체력 <small>(지수가 오르내린 "폭"과 "속"을 함께 보는 숫자들)</small></h4>
+      <div class="an-scroll"><table class="an-table dm-table dm-health"><thead><tr><th>지표</th><th>코스피</th><th>코스닥</th></tr></thead><tbody>
+      ${hasB ? row('상승 / 하락 종목 수', '지수 등락이 일부 대형주 때문인지, 시장 전반인지', b) : ''}
+      ${hasB ? row('거래대금', '그날 사고판 전체 금액', x => x.breadth ? jo(x.breadth.value).replace(/^\+/, '') + '원' : '—') : ''}
+      ${hasB ? row('프로그램 순매수', '컴퓨터가 정해진 조건으로 한꺼번에 하는 매매 (차익+비차익)', x => x.breadth?.program ? `<b class="${tone(x.breadth.program.total)}">${jo(x.breadth.program.total)}</b><small>차익 ${jo(x.breadth.program.arb)} · 비차익 ${jo(x.breadth.program.nonArb)}</small>` : '—') : ''}
+      ${hasB ? row('52주 범위 위치', '1년 최저(0%)~최고(100%) 중 어디인지', pos52) : ''}
+      ${row('20일 이동평균 대비', '최근 한 달 평균 지수보다 얼마나 위·아래인지', t('vsMa20', v => `<b class="${tone(v)}">${pct(v)}</b>`))}
+      ${row('5일 · 20일 등락', '1주·1달 전 종가와 비교', x => x.trend ? `<b class="${tone(x.trend.ch5)}">${pct(x.trend.ch5)}</b> · <b class="${tone(x.trend.ch20)}">${pct(x.trend.ch20)}</b>` : '—')}
+      ${row('장중 변동폭', '그날 고가−저가 ÷ 전날 종가', t('range', v => `${v.toFixed(2)}%`))}
+      ${row('20일 변동성(연율)', '최근 20일 하루 등락률의 표준편차 × √252', t('vol20', v => `${v.toFixed(1)}%`))}
+      ${row('투자자 5일 누적', '최근 5거래일 순매수 합계', x => x.flows5 ? `<span class="dm-f5">개인 <b class="${tone(x.flows5.personal)}">${jo(x.flows5.personal)}</b></span><span class="dm-f5">외국인 <b class="${tone(x.flows5.foreign)}">${jo(x.flows5.foreign)}</b></span><span class="dm-f5">기관 <b class="${tone(x.flows5.institution)}">${jo(x.flows5.institution)}</b></span>` : '—')}
+      </tbody></table></div>${hasB ? '' : '<p class="dm-muted dm-note">상승·하락 종목 수, 거래대금, 프로그램 매매는 가장 최근 거래일에만 기록돼요.</p>'}`;
+  }
   function marketHTML(d) {
     if (!d.trading) return `<div class="panel-card dm-card"><h3>${esc(d.label)} · 휴장일</h3><p class="dm-muted">이날은 한국 주식시장이 열리지 않았어요. 이날 나온 뉴스는 <a href="${link('/hot-topics?date=' + d.date)}#by-date">날짜별 이슈</a>에서 볼 수 있어요.</p>${kwHTML(d, 4)}</div>`;
     const F = d.flows || {}, fr = (name, x) => x ? `<tr><th>${name}</th><td class="num ${tone(x.personal)}">${eok(x.personal)}</td><td class="num ${tone(x.foreign)}">${eok(x.foreign)}</td><td class="num ${tone(x.institution)}">${eok(x.institution)}</td></tr>` : '';
@@ -45,6 +69,7 @@
       <h3>${esc(d.label)} 시장 정리 <button type="button" class="tts-btn" data-read="#dm-read" aria-pressed="false">🔊 소리로 듣기</button></h3><div id="dm-read" class="sr-only">${esc(spoken(d))}</div>
       <div class="dm-stats">${statCard('코스피', d.kospi)}${statCard('코스닥', d.kosdaq)}${statCard('원/달러 환율', d.fx)}</div>
       ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
+      ${healthHTML(d)}
       ${d.caps?.length ? `<h4>시가총액 상위 10종목 <small>(코스피, 이날 종가)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>종목</th><th>종가</th><th>등락률</th></tr></thead><tbody>${d.caps.map(c => `<tr><th><a href="${link('/?code=' + c.code)}#analysis">${esc(c.name)}</a></th><td class="num">${won(c.close)}원</td><td class="num ${tone(c.ratio)}">${pct(c.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${kwHTML(d, 6)}
       ${d.news?.length ? `<h4>이날의 주요 뉴스</h4><ul class="dn-list">${d.news.slice(0, 6).map(newsLi).join('')}</ul><a class="link-more" href="${link('/hot-topics?date=' + d.date)}#by-date">이날 이슈 전체 보기 ›</a>` : ''}

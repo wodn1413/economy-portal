@@ -76,17 +76,47 @@ async function bigCaps(date) {
   return rows.filter(Boolean);
 }
 
+// 시장 체력: 지수 추세(20일 평균 대비·5/20일 등락·20일 변동성) — 최근 30거래일 자료로 계산
+function trendOf(series, date) {
+  const ds = Object.keys(series).filter(d => d <= date).sort(); const c = ds.map(d => series[d].close), n = c.length; if (n < 21) return null;
+  const ma = k => c.slice(-k).reduce((s, x) => s + x, 0) / k, last = c[n - 1], rets = c.slice(-21).map((x, i, a) => i ? Math.log(x / a[i - 1]) : null).slice(1);
+  const mean = rets.reduce((s, x) => s + x, 0) / rets.length, sd = Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / (rets.length - 1));
+  const r2 = v => Math.round(v * 100) / 100, h = series[date];
+  return { ma20: r2(ma(20)), vsMa20: r2((last / ma(20) - 1) * 100), ch5: r2((last / c[n - 6] - 1) * 100), ch20: r2((last / c[n - 21] - 1) * 100),
+    vol20: r2(sd * Math.sqrt(252) * 100), range: h?.high && n > 1 ? r2((h.high - h.low) / c[n - 2] * 100) : null };
+}
+// 그날까지 5거래일 투자자별 누적 순매수(억원)
+async function flows5(sym, date, m) {
+  const ds = Object.keys(m.kospi).filter(d => d <= date).sort().slice(-5); if (ds.length < 5) return null;
+  const xs = await Promise.all(ds.map(d => flows(sym, d))); if (xs.some(x => !x)) return null;
+  return ['personal', 'foreign', 'institution'].reduce((o, k) => (o[k] = xs.reduce((s, x) => s + x[k], 0), o), { from: ds[0] });
+}
+// 상승·하락 종목 수, 거래대금, 52주 범위, 프로그램 매매 — 네이버가 "가장 최근 거래일" 값만 주므로 그날일 때만 기록
+async function structureOf(sym, date) {
+  const x = await get(`https://m.stock.naver.com/api/index/${sym}/integration`).catch(() => null);
+  if (!x || x.dealTrendInfo?.bizdate !== date.replace(/-/g, '')) return null;
+  const info = Object.fromEntries((x.totalInfos || []).map(i => [i.code, i.value])), u = x.upDownStockInfo || {}, pg = x.programTrendInfo || {};
+  return { up: num(u.riseCount) + num(u.upperCount), upper: num(u.upperCount), down: num(u.fallCount) + num(u.lowerCount), lower: num(u.lowerCount), flat: num(u.steadyCount),
+    value: Math.round(num(info.accumulatedTradingValue) / 100), hi52: num(info.highPriceOf52Weeks), lo52: num(info.lowPriceOf52Weeks),
+    program: pg.bizdate === date.replace(/-/g, '') ? { total: num(pg.indexTotalReal), arb: num(pg.indexDifferenceReal), nonArb: num(pg.indexBiDifferenceReal) } : null };
+}
 async function buildDay(date) {
   const m = await marketDays(), trading = Boolean(m.kospi[date]);
-  const [fk, fq, news, caps] = await Promise.all([trading ? flows('KOSPI', date) : null, trading ? flows('KOSDAQ', date) : null, newsOfDay(date), trading ? bigCaps(date).catch(() => []) : []]);
+  const [fk, fq, news, caps, f5k, f5q, sk, sq] = await Promise.all([trading ? flows('KOSPI', date) : null, trading ? flows('KOSDAQ', date) : null, newsOfDay(date), trading ? bigCaps(date).catch(() => []) : [],
+    trading ? flows5('KOSPI', date, m).catch(() => null) : null, trading ? flows5('KOSDAQ', date, m).catch(() => null) : null,
+    trading ? structureOf('KOSPI', date) : null, trading ? structureOf('KOSDAQ', date) : null]);
+  const health = trading ? { kospi: { trend: trendOf(m.kospi, date), flows5: f5k, ...(sk ? { breadth: sk } : {}) }, kosdaq: { trend: trendOf(m.kosdaq, date), flows5: f5q, ...(sq ? { breadth: sq } : {}) } } : null;
   return { date, label: labelOf(date), trading, kospi: m.kospi[date] || null, kosdaq: m.kosdaq[date] || null, fx: m.fx[date] || null,
-    flows: fk || fq ? { kospi: fk, kosdaq: fq } : null, caps, keywords: keywords(news), news, newsCount: news.length, builtAt: new Date().toISOString() };
+    flows: fk || fq ? { kospi: fk, kosdaq: fq } : null, health, caps, keywords: keywords(news), news, newsCount: news.length, builtAt: new Date().toISOString() };
 }
 // 지난 날짜는 한 번 만든 뒤 고정(final), 오늘은 장중 10분·장후 30분마다 새로 만듦
 export async function getDay(date, force = false) {
-  const key = 'daily:v2:day:' + date, hit = force ? null : await store.getJSON(key).catch(() => null), today = kstToday();
+  const key = 'daily:v3:day:' + date, hit = force ? null : await store.getJSON(key).catch(() => null), today = kstToday();
   if (hit && (hit.final || Date.now() - Date.parse(hit.builtAt) < (marketHours() ? 10 : 30) * 60e3)) return hit;
-  try { const v = await buildDay(date); v.final = date < today && (Date.parse(v.builtAt) > Date.parse(date + 'T18:00:00+09:00')); await store.setJSON(key, v).catch(() => {}); return v; }
+  try { const v = await buildDay(date);
+    // 예전 저장본(v2)이 뉴스를 더 많이 갖고 있으면(뉴스 목록은 약 2주까지만 거슬러 갈 수 있음) 그 뉴스를 이어서 씀
+    if (!hit) { const old = await store.getJSON('daily:v2:day:' + date).catch(() => null); if (old?.news?.length > (v.news?.length || 0)) Object.assign(v, { news: old.news, keywords: old.keywords, newsCount: old.newsCount }); }
+    v.final = date < today && (Date.parse(v.builtAt) > Date.parse(date + 'T18:00:00+09:00')); await store.setJSON(key, v).catch(() => {}); return v; }
   catch (e) { if (hit) return { ...hit, stale: true }; throw e; }
 }
 // 최근 14일 목록 (지수 등락만, 가벼움)
@@ -114,16 +144,46 @@ export const THEMES = [
   ['우주항공', '위성·발사체·항공 산업', /우주|위성|발사체|누리호|항공/],
   ['엔터·게임', 'K-콘텐츠·음악·게임', /엔터|K팝|케이팝|콘텐츠|게임|하이브/]
 ];
-export const themeTrend = () => cached('daily:v2:themes', 30 * 60e3, 60 * 60e3, async () => {
+// 테마별 대표 종목(시가총액이 큰 상장사, 정보 제공용 · 추천 아님)
+const THEME_STOCKS = {
+  '반도체': [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['042700', '한미반도체']],
+  'AI': [['035420', 'NAVER'], ['035720', '카카오'], ['018260', '삼성에스디에스']],
+  '2차전지': [['373220', 'LG에너지솔루션'], ['006400', '삼성SDI'], ['247540', '에코프로비엠']],
+  '자동차': [['005380', '현대차'], ['000270', '기아'], ['012330', '현대모비스']],
+  '바이오': [['207940', '삼성바이오로직스'], ['068270', '셀트리온'], ['196170', '알테오젠']],
+  '방산': [['012450', '한화에어로스페이스'], ['079550', 'LIG디펜스앤에어로스페이스'], ['064350', '현대로템']],
+  '원전·전력': [['034020', '두산에너빌리티'], ['267260', 'HD현대일렉트릭'], ['010120', 'LS ELECTRIC']],
+  '조선': [['329180', 'HD현대중공업'], ['042660', '한화오션'], ['010140', '삼성중공업']],
+  '로봇': [['277810', '레인보우로보틱스'], ['454910', '두산로보틱스']],
+  '금융·밸류업': [['105560', 'KB금융'], ['055550', '신한지주'], ['086790', '하나금융지주']],
+  '건설·부동산': [['000720', '현대건설'], ['006360', 'GS건설']],
+  '우주항공': [['047810', '한국항공우주'], ['012450', '한화에어로스페이스']],
+  '엔터·게임': [['352820', '하이브'], ['259960', '크래프톤'], ['036570', 'NC']],
+};
+async function stockMoves(list) {
+  return (await Promise.all(list.map(async ([code, name]) => {
+    const c = await naverCandles(code, 40).catch(() => null); if (!c || c.length < 22) return null;
+    const L = c.length, last = c[L - 1].c, r = k => Math.round((last / c[L - 1 - k].c - 1) * 1e4) / 100;
+    return { code, name, close: last, d1: r(1), d5: r(5), d20: r(20), at: c[L - 1].t };
+  }))).filter(Boolean);
+}
+export const themeTrend = () => cached('daily:v5:themes', 30 * 60e3, 60 * 60e3, async () => {
   const today = kstToday(), dates = Array.from({ length: 14 }, (_, i) => new Date(Date.parse(today) - i * 864e5).toISOString().slice(0, 10));
   const days = [];
   for (let i = 0; i < dates.length; i += 7) days.push(...await Promise.all(dates.slice(i, i + 7).map(d => getDay(d).catch(() => null))));
+  const total7 = days.slice(0, 7).reduce((s, d) => s + (d?.news?.length || 0), 0);
+  const has = days.map(d => (d?.news?.length || 0) > 0), nowDays = has.slice(0, 7).filter(Boolean).length || 1, prevDays = has.slice(7).filter(Boolean).length;
   const out = THEMES.map(([name, desc, re]) => {
-    let now = 0, prev = 0; const items = [];
-    days.forEach((d, i) => { if (!d) return; for (const n of d.news || []) if (re.test(n.title)) { if (i < 7) { now++; if (items.length < 3) items.push({ ...n, date: d.date }); } else prev++; } });
-    return { name, desc, now, prev, items };
+    let now = 0, prev = 0; const items = [], daily = dates.map(() => 0);
+    days.forEach((d, i) => { if (!d) return; for (const n of d.news || []) if (re.test(n.title)) { daily[i]++; if (i < 7) { now++; if (items.length < 4) items.push({ ...n, date: d.date }); } else prev++; } });
+    const avgNow = now / nowDays, avgPrev = prevDays ? prev / prevDays : null;
+    return { name, desc, now, prev, avgNow: Math.round(avgNow * 10) / 10, avgPrev: avgPrev == null ? null : Math.round(avgPrev * 10) / 10,
+      chg: avgPrev ? Math.round((avgNow / avgPrev - 1) * 1000) / 10 : null, share: total7 ? Math.round(now / total7 * 1000) / 10 : 0,
+      daily: daily.map((n, i) => has[i] ? n : null).reverse(), items };
   }).filter(t => t.now > 0).sort((a, b) => b.now - a.now);
-  return { from: dates[6], to: today, themes: out };
+  const moves = await Promise.all(out.map(t => stockMoves(THEME_STOCKS[t.name] || [])));
+  out.forEach((t, i) => { t.stocks = moves[i]; });
+  return { from: dates[6], to: today, total7, nowDays, prevDays, dates: [...dates].reverse(), themes: out };
 });
 
 // 홈 맨 위 "시장 브리핑": 최근 30거래일 코스피 흐름 + 가장 최근 거래일의 지수·환율·투자자별 매매(억원)
