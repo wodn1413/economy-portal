@@ -26,7 +26,7 @@ const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = 
 export default async function handler(req) {
   const url = new URL(req.url), route = url.pathname.replace(/^.*\/admin/, '') || '/', method = req.method;
   try {
-    if (!process.env.ADMIN_PASSWORD) return json({ error: '관리자 비밀번호(ADMIN_PASSWORD)가 아직 설정되지 않았어요.' }, 503);
+    if (!process.env.ADMIN_PASSWORD) return json({ error: '관리자 비밀번호가 아직 설정되지 않았어요.' }, 503);
     if (method === 'POST' && req.headers.get('x-admin') !== '1') return json({ error: 'bad request' }, 400);
     if (method === 'POST' && route === '/login') {
       const ip = req.headers.get('x-nf-client-connection-ip') || 'local', key = 'admin-fail:' + sha(ip).toString('hex').slice(0, 16);

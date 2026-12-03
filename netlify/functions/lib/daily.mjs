@@ -129,9 +129,9 @@ export async function listDays(n = 14) {
 
 // ---------- 요즘 뉴스에 많이 나오는 테마 (최근 7일 vs 그전 7일, 뉴스 제목 수) ----------
 export const THEMES = [
-  ['반도체', 'HBM·메모리·파운드리 등 반도체를 만드는 산업', /반도체|HBM|메모리|D램|낸드|파운드리|삼전|하이닉스|삼성전자/],
+  ['반도체', '고대역폭 메모리(HBM)·메모리·파운드리(위탁 생산) 등 반도체를 만드는 산업', /반도체|HBM|메모리|D램|낸드|파운드리|삼전|하이닉스|삼성전자/],
   ['AI', '인공지능 서비스와 이를 위한 데이터센터·전력 설비', /AI|인공지능|엔비디아|데이터센터|GPU|오픈AI|챗GPT/],
-  ['2차전지', '전기차·ESS에 들어가는 배터리와 소재', /2차전지|이차전지|배터리|리튬|양극재|에코프로|ESS/],
+  ['2차전지', '전기차·에너지 저장 장치(ESS)에 들어가는 배터리와 소재', /2차전지|이차전지|배터리|리튬|양극재|에코프로|ESS/],
   ['자동차', '완성차·부품·전기차·자율주행', /자동차|현대차|기아|전기차|자율주행|완성차/],
   ['바이오', '신약 개발·임상시험·바이오의약품 위탁생산', /바이오|제약|신약|임상|셀트리온|비만약/],
   ['방산', '무기·방위 장비와 수출', /방산|방위산업|K-방산|한화에어로|무기|국방/],
@@ -167,7 +167,7 @@ async function stockMoves(list) {
     return { code, name, close: last, d1: r(1), d5: r(5), d20: r(20), at: c[L - 1].t };
   }))).filter(Boolean);
 }
-export const themeTrend = () => cached('daily:v5:themes', 30 * 60e3, 60 * 60e3, async () => {
+export const themeTrend = () => cached('daily:v6:themes', 30 * 60e3, 60 * 60e3, async () => {
   const today = kstToday(), dates = Array.from({ length: 14 }, (_, i) => new Date(Date.parse(today) - i * 864e5).toISOString().slice(0, 10));
   const days = [];
   for (let i = 0; i < dates.length; i += 7) days.push(...await Promise.all(dates.slice(i, i + 7).map(d => getDay(d).catch(() => null))));

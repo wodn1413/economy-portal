@@ -12,7 +12,7 @@
     for (const f of feeds.values()) for (const it of f.items) { const p = unique.get(it.url); if (p) { if (!p.categories.includes(it.category)) p.categories.push(it.category); if (!p.tags.includes(it.tag)) p.tags.push(it.tag); } else unique.set(it.url, { ...it, categories: [it.category], tags: [it.tag] }); }
     window.NEWS_ITEMS = [...unique.values()].sort((a, b) => b.publishedAt - a.publishedAt);
     window.onNewsUpdate?.();
-    const s = document.getElementById('news-status'); if (s) s.textContent = (window.NEWS_ITEMS.length ? '뉴스 출처: 네이버 증권 · 확인 ' + fmt.format(new Date()) + ' KST · 제목을 누르면 원문 기사로 이동해요' : (failed ? '뉴스를 잠시 불러오지 못했어요. 잠시 후 다시 확인해 주세요.' : '뉴스를 불러오는 중…'));
+    const s = document.getElementById('news-status'); if (s) s.textContent = (window.NEWS_ITEMS.length ? '뉴스 출처: 네이버 증권 · 확인 ' + fmt.format(new Date()) + ' (한국 시간) · 제목을 누르면 원문 기사로 이동해요' : (failed ? '뉴스를 잠시 불러오지 못했어요. 잠시 후 다시 확인해 주세요.' : '뉴스를 불러오는 중…'));
   }
   async function load() {
     await Promise.allSettled(Object.keys(categories).map(async key => {
