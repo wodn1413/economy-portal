@@ -643,3 +643,17 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .dm-health td small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
 .dm-f5{display:block;white-space:nowrap}
 .dm-note{font-size:14px;margin-top:6px}
+/* 시장 체력 표: 좁은 화면에서 겹치지 않게 (지표 이름 한 줄 → 코스피·코스닥 두 칸) */
+.dm-health th[scope=row]{white-space:normal}
+@media (max-width:640px){
+  .dm-health{table-layout:auto}
+  .dm-health thead{display:none}
+  .dm-health,.dm-health tbody{display:block;width:100%}
+  .dm-health tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .dm-health th[scope=row]{grid-column:1/-1;min-width:0;border:0;padding:0}
+  .dm-health td,.dm-health td.num{border:0;padding:0;text-align:left;white-space:normal;min-width:0;font-size:15px}
+  .dm-health td::before{content:attr(data-h);display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:2px}
+  .dm-health td small{white-space:normal}
+  .dm-health .dm-f5{display:block;white-space:normal}
+  .dm-health td b{white-space:nowrap}
+}

@@ -43,7 +43,7 @@
   // 시장 체력 표: 코스피·코스닥 나란히 (사실 수치만)
   function healthHTML(d) {
     const H = d.health; if (!H) return '';
-    const K = H.kospi || {}, Q = H.kosdaq || {}, both = (f, kx = K, qx = Q) => `<td class="num">${f(kx, 'kospi')}</td><td class="num">${f(qx, 'kosdaq')}</td>`;
+    const K = H.kospi || {}, Q = H.kosdaq || {}, both = (f, kx = K, qx = Q) => `<td class="num" data-h="코스피">${f(kx, 'kospi')}</td><td class="num" data-h="코스닥">${f(qx, 'kosdaq')}</td>`;
     const row = (name, help, f) => `<tr><th scope="row">${name}<small>${help}</small></th>${both(f)}</tr>`;
     const b = (x, k) => { const z = x.breadth; if (!z) return '—'; const tot = z.up + z.down + z.flat; return `<b class="up">${z.up.toLocaleString('ko-KR')}</b> / <b class="down">${z.down.toLocaleString('ko-KR')}</b><small>보합 ${z.flat} · 상승 비율 ${Math.round(z.up / tot * 100)}%${z.upper ? ` · 상한가 ${z.upper}` : ''}${z.lower ? ` · 하한가 ${z.lower}` : ''}</small>`; };
     const pos52 = (x, k) => { const z = x.breadth, c = d[k]?.close; if (!z?.hi52 || !c) return '—'; return `${Math.round((c - z.lo52) / (z.hi52 - z.lo52) * 100)}%<small>${won(z.lo52)} ~ ${won(z.hi52)}</small>`; };
