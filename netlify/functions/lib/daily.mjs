@@ -125,3 +125,17 @@ export const themeTrend = () => cached('daily:v2:themes', 30 * 60e3, 60 * 60e3, 
   }).filter(t => t.now > 0).sort((a, b) => b.now - a.now);
   return { from: dates[6], to: today, themes: out };
 });
+
+// 홈 맨 위 "시장 브리핑": 최근 30거래일 코스피 흐름 + 가장 최근 거래일의 지수·환율·투자자별 매매(억원)
+export const brief = () => cached('daily:v2:brief', 5 * 60e3, 60 * 60e3, async () => {
+  const m = await marketDays();
+  const dates = Object.keys(m.kospi).sort(); const last = dates.at(-1);
+  if (!last) throw new Error('no market days');
+  const [fk, fq] = await Promise.all([flows('KOSPI', last), flows('KOSDAQ', last)]);
+  return {
+    date: last, label: labelOf(last), isToday: last === kstToday(), open: marketHours(), builtAt: new Date().toISOString(),
+    kospi: m.kospi[last], kosdaq: m.kosdaq[last] || null, fx: m.fx[last] || m.fx[Object.keys(m.fx).sort().at(-1)] || null,
+    flows: { kospi: fk, kosdaq: fq },
+    series: dates.map(d => ({ date: d, close: m.kospi[d].close })),
+  };
+});

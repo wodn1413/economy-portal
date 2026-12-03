@@ -12,22 +12,32 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="home">
 <main id="main" class="wrap">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-text">
-    <p class="hero-kicker">누구나 쉽게 보는 주식 정보</p>
-    <h1 id="hero-title">주식, 이제 <em>큰 글씨로</em><br>쉽게 보세요</h1>
-    <p class="hero-desc">공개된 시세와 외국인·기관 매매 기록을 알기 쉬운 말로 정리해 드려요. 회원가입하면 공부 자료도 무료로 볼 수 있어요.</p>
-    <div class="hero-actions"><button class="btn btn-lg" type="button" data-focus-search>종목 찾아보기</button><button class="btn btn-lg btn-ghost" type="button" onclick="showSignIn('signup')" data-guest-only>무료 회원가입</button></div>
+<section class="mk-hero" aria-labelledby="hero-title">
+  <div class="mk-text">
+    <p class="mk-kicker"><span class="mk-dot" aria-hidden="true"></span><span id="mk-asof">매 거래일 자동 업데이트</span></p>
+    <h1 id="hero-title">숫자로 읽는<br><em>오늘의 한국 증시</em></h1>
+    <p class="mk-desc">코스피·코스닥 지수, 외국인·기관 매매, 종목별 지지·저항 구간까지. 공개된 시세를 매 거래일 자동으로 집계해 해석을 덧붙이지 않고 사실 그대로 보여 드립니다.</p>
+    <div class="mk-actions"><button class="btn btn-lg" type="button" data-focus-search>종목 분석하기</button><a class="btn btn-lg btn-ghost" href="/research">오늘 시장 정리</a></div>
+    <ul class="mk-trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>매 거래일 자동 집계</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>네이버 증권 공개 데이터</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>투자 권유 없는 정보 서비스</li></ul>
   </div>
-  <img class="hero-art" src="/assets/img/hero.svg" alt="" width="520" height="400">
+  <div class="mk-panel" id="mk-panel" aria-live="polite">
+    <div class="mk-ph"><span class="mk-tag">MARKET BRIEF</span><span id="mk-state" class="mk-state">불러오는 중</span></div>
+    <div class="mk-main"><span class="mk-name">코스피</span><strong id="mk-kospi" class="mk-val">—</strong><span id="mk-kospi-chg" class="mk-chg"></span></div>
+    <div class="mk-chart" id="mk-chart" role="img" aria-label="코스피 최근 30거래일 흐름"></div>
+    <dl class="mk-grid" id="mk-grid">
+      <div><dt>코스닥</dt><dd>—</dd></div><div><dt>원/달러</dt><dd>—</dd></div>
+      <div><dt>외국인 · 코스피</dt><dd>—</dd></div><div><dt>기관 · 코스피</dt><dd>—</dd></div>
+    </dl>
+    <div class="mk-pf"><span id="mk-src">출처: 네이버 증권 공개 데이터</span><a href="/research">시장 정리 자세히 <span aria-hidden="true">→</span></a></div>
+  </div>
 </section>
 <nav class="quick-menu" aria-label="바로가기">
-  <a href="/stocks"><img src="/assets/img/q-stocks.svg" alt="" width="56" height="56"><span>전체 종목</span></a>
-  <a href="#analysis"><img src="/assets/img/q-chart.svg" alt="" width="56" height="56"><span>차트 보기</span></a>
-  <a href="/hot-topics"><img src="/assets/img/q-issue.svg" alt="" width="56" height="56"><span>오늘의 이슈</span></a>
-  <a href="/news"><img src="/assets/img/q-news.svg" alt="" width="56" height="56"><span>뉴스</span></a>
-  <a href="/library"><img src="/assets/img/q-study.svg" alt="" width="56" height="56"><span>공부방</span></a>
-  <a href="/calendar"><img src="/assets/img/q-calendar.svg" alt="" width="56" height="56"><span>경제 달력</span></a>
+  <a href="/stocks"><span class="qm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg></span><span>전체 종목</span></a>
+  <a href="#analysis"><span class="qm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 15v6M18 3v6M18 17v4M12 2v3M12 13v9"/><rect x="4" y="7" width="4" height="8" rx="1"/><rect x="16" y="9" width="4" height="8" rx="1"/><rect x="10" y="5" width="4" height="8" rx="1"/></svg></span><span>차트 보기</span></a>
+  <a href="/hot-topics"><span class="qm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span>오늘의 이슈</span></a>
+  <a href="/news"><span class="qm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13v16H6a2 2 0 0 1-2-2V4z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/></svg></span><span>뉴스</span></a>
+  <a href="/library"><span class="qm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span><span>공부방</span></a>
+  <a href="/calendar"><span class="qm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h2M14 15h2"/></svg></span><span>경제 달력</span></a>
 </nav>
 <section class="section my-sec" id="my-section" aria-label="내 관심 종목"><div id="my-stocks" class="panel-card my-box"></div></section>
 <section class="section" id="how-to" aria-labelledby="how-title"><div class="sec-head"><div><h2 id="how-title">처음 오셨나요? 이렇게 써 보세요</h2><p>세 단계면 충분해요. 회원가입 없이도 대부분 볼 수 있어요.</p></div></div>
@@ -70,5 +80,5 @@
 <section class="section" id="community" aria-label="회원 현황"></section>
 </main>
 <script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script>document.addEventListener("click",e=>{if(e.target.id==="how-size")document.getElementById("size-toggle").click()})</script><script src="/js/app.js"></script>
-<script src="/js/ticker-live.js"></script><script src="/js/news-feed.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script><script>window.DAILY_HOME=1</script><script src="/js/daily.js"></script><script src="/js/analysis.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/news-feed.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script><script>window.DAILY_HOME=1</script><script src="/js/daily.js"></script><script src="/js/hero-brief.js"></script><script src="/js/analysis.js"></script>
 </body></html>
