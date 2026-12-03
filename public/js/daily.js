@@ -68,7 +68,7 @@
     return `<div class="panel-card dm-card">
       <h3>${esc(d.label)} 시장 정리 <button type="button" class="tts-btn" data-read="#dm-read" aria-pressed="false">🔊 소리로 듣기</button></h3><div id="dm-read" class="sr-only">${esc(spoken(d))}</div>
       <div class="dm-stats">${statCard('코스피', d.kospi)}${statCard('코스닥', d.kosdaq)}${statCard('원/달러 환율', d.fx)}</div>
-      ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
+      ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4><div class="an-scroll"><table class="an-table dm-table dm-flow"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
       ${healthHTML(d)}
       ${d.caps?.length ? `<h4>시가총액 상위 10종목 <small>(코스피, 이날 종가)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>종목</th><th>종가</th><th>등락률</th></tr></thead><tbody>${d.caps.map(c => `<tr><th><a href="${link('/?code=' + c.code)}#analysis">${esc(c.name)}</a></th><td class="num">${won(c.close)}원</td><td class="num ${tone(c.ratio)}">${pct(c.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${kwHTML(d, 6)}

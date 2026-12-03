@@ -657,3 +657,30 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .dm-health .dm-f5{display:block;white-space:normal}
   .dm-health td b{white-space:nowrap}
 }
+/* ── 화면 폭 점검(2026-12-04): 휴대폰에서 화면 밖으로 밀리던 곳 ── */
+.feed-item>span{min-width:0}.feed-item h4,.feed-item p{overflow-wrap:anywhere}
+.an-legend>span{min-width:0}
+@media(max-width:600px){.an-legend{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* 지표 한눈에 보기: 좁은 화면에서는 지표마다 한 덩어리로 */
+@media(max-width:640px){
+  .gx-dash,.gx-dash tbody{display:block;width:100%}
+  .gx-dash thead{display:none}
+  .gx-dash tr{display:block;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .gx-dash th,.gx-dash td{display:block;border:0;padding:0}
+  .gx-dash td:nth-child(2){white-space:normal;margin:4px 0 2px}
+}
+/* 테마 대표 종목 표: 긴 종목명은 줄바꿈 */
+@media(max-width:640px){
+  .tm-table{table-layout:fixed;width:100%}
+  .tm-table th:first-child,.tm-table td:first-child{width:42%}
+  .tm-table td:first-child a{word-break:break-all}
+  .tm-table th,.tm-table td{white-space:normal}
+}
+/* 시장 정리 표: 좁은 화면에서 숫자가 칸을 넘지 않게 */
+@media(max-width:420px){
+  .dm-table{font-size:14px}
+  .dm-table th,.dm-table td{padding:8px 4px}
+  .dm-table tbody th{white-space:normal;word-break:break-all}
+}
+@media(max-width:420px){.dm-flow thead th:first-child{width:19%}.dm-flow td{font-size:13.5px}}
+.dm-health td small{white-space:normal}
