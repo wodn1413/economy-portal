@@ -23,7 +23,7 @@ export async function refreshAll() {
 }
 // 한국 장 시간(평일 08:30~16:30 KST)에는 짧게, 그 외에는 길게 캐시
 export function marketHours() { const k = new Date(Date.now() + 9 * 36e5), m = k.getUTCHours() * 60 + k.getUTCMinutes(), wd = k.getUTCDay(); return wd > 0 && wd < 6 && m >= 510 && m <= 990; }
-async function cached(key, ttlOpen, ttlClosed, fn) {
+export async function cached(key, ttlOpen, ttlClosed, fn) {
   const hit = await store.getJSON(key).catch(() => null), ttl = marketHours() ? ttlOpen : ttlClosed;
   if (hit && Date.now() - hit.cachedAt < ttl) return hit.value;
   try { const value = await fn(); await store.setJSON(key, { cachedAt: Date.now(), value }).catch(() => {}); return value; }

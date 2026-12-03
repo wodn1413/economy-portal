@@ -46,6 +46,8 @@ try {
   r = await fetch(A + '/members', { headers: { cookie: adm } }); s = await r.json(); assert(r.ok && s.members.length === 1 && s.members[0].phone === '01012345678' && s.members[0].referral === '정석' && !('passwordHash' in s.members[0]), '관리자: 회원 목록 (비밀번호 제외)');
   r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-1234-5678') && csv.includes('보조지표 보는 법'), '관리자: CSV 다운로드');
   r = await fetch(A + '/members', { headers: { cookie: 'room-session=' + jar['room-session'] } }); assert(r.status === 401, '관리자: 일반 회원 쿠키로는 접근 불가');
+  r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=2020-01-01'); assert(r.status === 400, '날짜별 정리: 한 달보다 오래된 날짜 → 400');
+  r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=x'); assert(r.status === 400, '날짜별 정리: 잘못된 날짜 → 400');
   r = await fetch('http://localhost:8899/.netlify/functions/stock-data?code=abc'); assert(r.status === 400, '잘못된 종목 번호 → 400');
   for (const p of ['/', '/news', '/library', '/research', '/calendar', '/hot-topics', '/stocks', '/admin']) { r = await fetch('http://localhost:8899' + p); assert(r.ok && (await r.text()).includes('<main'), '페이지 ' + p); }
   console.log('\n모든 스모크 테스트 통과');

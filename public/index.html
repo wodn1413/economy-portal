@@ -34,12 +34,15 @@
 <div class="an-chips"><div id="an-tabs" class="an-quick" aria-label="빠른 종목 선택"></div><a class="link-more" href="/stocks">전체 종목 보기 ›</a></div>
 <p id="an-status" class="an-status" role="status"></p>
 <div id="an-summary" class="glass-card an-hero"></div>
-<div class="glass-card an-chart-wrap"><div class="an-legend"><span><i style="background:#f59e0b"></i>20일 평균선</span><span><i style="background:#10b981"></i>60일 평균선</span><span><i class="dot" style="background:#7c3aed"></i>외국인·기관이 같은 날 함께 순매수한 날</span><span>아래 막대: 거래량</span></div><div id="an-chart" class="an-chart"></div></div>
+<div class="glass-card an-chart-wrap"><p class="an-legend-help">아래 버튼을 눌러 차트에 보일 표시를 켜고 끌 수 있어요.</p><div class="an-legend" id="an-legend"></div><div id="an-chart" class="an-chart"></div><div id="an-notes" class="an-notes"></div></div>
 <details class="glass-card an-more"><summary>자세히 보기 <small>가격 기록 · 투자자별 매매 · 보조지표 · 용어 설명</small></summary>
 <div class="an-grid"><div class="an-box"><h3>가격 기록</h3><div id="an-levels" class="an-scroll"></div></div><div class="an-box"><h3>최근 10일 투자자별 순매수 (주)</h3><div id="an-flows" class="an-scroll"></div></div></div>
 <h3 class="an-sub">보조지표 (계산값)</h3><div id="indicator-board" class="ind-grid"></div>
 <h3 class="an-sub">용어 설명</h3><ul class="an-rules">
 <li><b>이동평균선</b>: 최근 20일·60일 종가의 평균을 이은 선이에요.</li>
+<li><b>지지선 · 저항선</b>: 최근 120거래일 동안 가격이 여러 번 멈추고 방향을 바꿨던 가격대예요. 현재가 아래는 지지선, 위는 저항선이라고 불러요.</li>
+<li><b>골든크로스 · 데드크로스</b>: 20일 평균선이 60일 평균선을 아래에서 위로 넘으면 골든크로스, 위에서 아래로 내려가면 데드크로스라고 불러요.</li>
+<li><b>외국인 연속 순매수 기간</b>: 외국인이 3거래일 이상 이어서 순매수한 기간이에요. 차트 뒤 하늘색 띠로 표시해요.</li>
 <li><b>순매수 · 순매도</b>: 그날 산 주식 수에서 판 주식 수를 뺀 값이에요. 외국인·기관 자료는 장 마감 후 확정되어 하루 늦게 반영돼요.</li>
 <li><b>볼린저밴드</b>: 20일 평균가를 중심으로 표준편차 2배 위·아래에 그린 선이에요.</li>
 <li><b>RSI · 스토캐스틱 · MACD</b>: 가격 움직임을 수식으로 계산한 보조지표예요. 같은 값이라도 해석은 사람마다 다르고, 미래 가격을 알려주지 않아요.</li>
@@ -55,10 +58,10 @@
   <p id="news-status" class="status-line"></p>
   <div class="glass-card feed" id="live-feed"><div id="studio-feed"></div><button id="studio-more" class="btn btn-ghost btn-block" style="margin-top:14px" onclick="studioMoreNews()">뉴스 더 보기</button></div></section>
 <section class="section" id="home-library"><div class="section-heading"><div><h2>공부방</h2><p>회원이면 무료로 볼 수 있는 주식 공부 자료예요.</p></div><a class="link-more" href="/library">공부방 가기 ›</a></div><div id="home-materials-container" class="grid grid-3"></div></section>
-<section class="section" id="latest-research"><div class="section-heading"><div><h2>시장 정리</h2><p>날짜별로 시장 흐름을 정리한 자료예요.</p></div><a class="link-more" href="/research">날짜별 전체 보기 ›</a></div><div id="latest-research-list" class="grid grid-2"></div></section>
+<section class="section" id="latest-research"><div class="section-heading"><div><h2>시장 정리</h2><p>매일 장이 끝나면 지수·투자자별 매매·이슈를 자동으로 정리해요.</p></div><a class="link-more" href="/research">날짜별 전체 보기 ›</a></div><div id="latest-research-list" class="grid grid-2"></div></section>
 <section class="section" id="major-schedule"><div class="section-heading"><div><h2>경제 달력</h2><p>이번 달 주요 경제 일정이에요.</p></div><a class="link-more" href="/calendar">달력 전체 보기 ›</a></div><div class="glass-card" style="padding:22px"><div class="agenda"><div id="home-calendar" class="mini-cal" aria-label="주요 일정 달력"></div><div><h3 class="sub-title">다가오는 일정</h3><div id="upcoming-events"></div></div></div></div></section>
 <section class="section" id="community" aria-label="회원 현황"></section>
 </main>
 <script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/app.js"></script>
-<script src="/js/ticker-live.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script><script src="/js/analysis.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script><script>window.DAILY_HOME=1</script><script src="/js/daily.js"></script><script src="/js/analysis.js"></script>
 </body></html>

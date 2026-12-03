@@ -74,7 +74,7 @@ function renderHomeNews() {
 // ---------- 자료실 ----------
 const materialEdition = d => `${d.pages || ''}쪽 · ${d.tag}`;
 function renderLatestResearch() {
-  const host = $('latest-research-list'); if (!host) return; const day = R.days.find(d => d.date === selectedDate) || R.days.at(-1); if (!day) return;
+  const host = $('latest-research-list'); if (!host || window.DAILY_HOME) return; const day = R.days.find(d => d.date === selectedDate) || R.days.at(-1); if (!day) return;
   host.innerHTML = day.docs.slice(0, 2).map((d, i) => `<button class="glass-card research-highlight" onclick="location.href=pageURL('/research',{date:'${day.date}'})"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" loading="lazy"><b>${i ? '공부 노트' : '시장 정리'}</b></span><span class="research-copy"><small>${esc(day.label)} · ${esc(materialEdition(d))}</small><strong>${esc(d.title)}</strong><span>${esc(d.description)}</span><em>${materialsUnlocked ? '전체 열람' : '상단 미리보기'} ↗</em></span></button>`).join('');
 }
 function renderHomeMaterials() {
@@ -86,18 +86,18 @@ function studyArt(d) { return '/assets/img/study-' + (d.kind === 'book' ? 'book'
 function renderVault() {
   const tabs = $('date-tabs'), host = $('vault-grid'); if (!host) return;
   const wanted = new URL(location.href).searchParams.get('date'); if (wanted && R.days.some(d => d.date === wanted)) selectedDate = wanted;
-  if (tabs) tabs.innerHTML = R.days.map(d => `<button aria-pressed="${d.date === selectedDate}" onclick="selectedDate='${d.date}';renderVault()">${esc(d.label)}</button>`).join('');
+  if (tabs && document.body.dataset.page !== 'library') tabs.innerHTML = R.days.map(d => `<button aria-pressed="${d.date === selectedDate}" onclick="selectedDate='${d.date}';renderVault()">${esc(d.label)}</button>`).join('');
   const day = R.days.find(d => d.date === selectedDate);
-  if ($('vault-basis')) $('vault-basis').textContent = day ? `${day.status} · ${day.basis}` : '';
-  const docs = [...(day?.docs || []), ...R.materials];
-  host.innerHTML = docs.map((d, i) => { const fixed = i >= (day?.docs.length || 0), locked = fixed && !materialsUnlocked;
+  if ($('vault-basis')) $('vault-basis').textContent = document.body.dataset.page === 'library' ? '' : day ? `${day.status} · ${day.basis}` : '';
+  const docs = [...(document.body.dataset.page === 'library' ? [] : day?.docs || []), ...R.materials];
+  host.innerHTML = docs.map((d, i) => { const fixed = i >= (docs.length - R.materials.length), locked = fixed && !materialsUnlocked;
     return `<article class="glass-card material"><div class="top"><span class="kind">${kindLabel(d)}</span><span style="color:var(--muted)">${locked ? '회원 전용' : fixed ? '고정 자료' : esc(materialEdition(d))}</span></div><h3>${esc(d.title)}</h3><p>${esc(d.description)}</p>
     ${!materialsUnlocked ? (fixed ? '<div class="locked"><span>🔒</span><p style="margin:0">로그인 후 열람할 수 있는 자료입니다.</p></div>' : `<div class="teaser"><img src="${esc(d.preview)}" alt="${esc(d.title)} 첫 페이지 상단" loading="lazy"></div>`) : ''}
     <div class="actions">${materialsUnlocked ? `<button style="color:var(--accent)" onclick="previewDoc(${i})">자료 보기 →</button><a href="${esc(d.path)}" target="_blank" rel="noopener noreferrer">${d.kind === 'book' ? '전자책 원본' : 'PDF 전체'} ↗</a>${d.template ? `<a style="color:var(--accent)" href="${esc(d.template)}" download>템플릿 받기 ↓</a>` : ''}` : `<button class="btn btn-sm" onclick="openAuthModal('login')">로그인하여 전체 확인 →</button>`}</div></article>`; }).join('');
 }
 function previewFixed(i) { if (!materialsUnlocked) { openAuthModal('login'); return; } location.href = pageURL('/library'); }
 function previewDoc(i) {
-  const day = R.days.find(d => d.date === selectedDate), docs = [...(day?.docs || []), ...R.materials], d = docs[i]; if (!d) return;
+  const day = document.body.dataset.page === 'library' ? null : R.days.find(d => d.date === selectedDate), docs = [...(day?.docs || []), ...R.materials], d = docs[i]; if (!d) return;
   const fixed = i >= (day?.docs.length || 0); if (fixed && !materialsUnlocked) { openAuthModal('login'); return; }
   activeMaterial = i; $('material-title').textContent = d.title;
   const pages = materialsUnlocked ? (d.pageImages || [d.preview]) : [d.preview];
