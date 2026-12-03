@@ -54,10 +54,21 @@
   const kwHTML = (d, n) => d.keywords?.length ? `<h4>이날 많이 나온 이슈 <small>(뉴스 제목 ${d.newsCount}건 기준)</small></h4><div class="kw-chips">${d.keywords.slice(0, n).map(k => `<span class="kw">#${esc(k.word)} <small>${k.n}건</small></span>`).join('')}</div>` : '';
 
   // ---------- 날짜별 이슈 (뉴스 중심) ----------
+  // 매일 나오는 낱말(지수 이름 등)은 '이슈'가 아니라서 빼고 고름
+  const PLAIN = new Set(['코스피', '코스닥', '증시', '주가', '종목', '목표', '주식', '국내', '시장', '투자']);
+  const more = (label, n, inner, cls = '', unit = '건') => n > 0 ? `<details class="more-box ${cls}"><summary>＋ ${label} <small>${n}${unit}</small></summary>${inner}</details>` : '';
   function issuesHTML(d) {
-    const head = `<div class="di-head"><h3>${esc(d.label)}의 이슈</h3><button type="button" class="tts-btn" data-read="#di-read" aria-pressed="false">🔊 주요 뉴스 제목 듣기</button><div id="di-read" class="sr-only">${esc(d.label + ' 주요 뉴스입니다. ' + (d.news || []).slice(0, 8).map(n => n.title).join('. '))}</div>${d.trading && d.kospi ? `<span class="di-idx">코스피 <b class="${tone(d.kospi.change)}">${pct(d.kospi.ratio)}</b> · 코스닥 <b class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</b></span>` : '<span class="di-idx">휴장일</span>'}</div>`;
-    const groups = (d.keywords || []).slice(0, 6).map(k => `<div class="panel-card di-group"><h4>#${esc(k.word)} <small>관련 기사 ${k.n}건</small></h4><ul class="dn-list">${k.items.slice(0, 3).map(newsLi).join('')}</ul></div>`).join('');
-    return `${head}${groups ? `<div class="di-groups">${groups}</div>` : ''}<div class="panel-card di-all"><h4>이날의 주요 뉴스 ${d.news.length}건 <small>(최신순)</small></h4><ul class="dn-list">${d.news.map(newsLi).join('') || '<li class="empty">뉴스가 없어요.</li>'}</ul></div><p class="dm-src">뉴스 출처: 네이버 증권 주요 뉴스. 제목을 누르면 언론사 원문으로 이동해요. 키워드는 기사 제목에 많이 나온 낱말을 자동으로 센 것이에요.</p>`;
+    const kws = (d.keywords || []).filter(k => !PLAIN.has(k.word) && k.items?.length);
+    const top = kws.slice(0, 3), rest = kws.slice(3);
+    const head = `<div class="di-head"><h3>${esc(d.label)}</h3>${d.trading && d.kospi ? `<span class="di-idx">코스피 <b class="${tone(d.kospi.change)}">${pct(d.kospi.ratio)}</b> · 코스닥 <b class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</b></span>` : '<span class="di-idx">휴장일</span>'}<button type="button" class="tts-btn" data-read="#di-read" aria-pressed="false">🔊 핵심 이슈 듣기</button><div id="di-read" class="sr-only">${esc(d.label + ' 핵심 이슈입니다. ' + top.map((k, i) => `${i + 1}번, ${k.word}. ${k.items[0].title}`).join('. '))}</div></div>`;
+    if (!top.length) return head + `<div class="panel-card di-all"><ul class="dn-list">${(d.news || []).slice(0, 5).map(newsLi).join('') || '<li class="empty">이날은 정리할 뉴스가 없어요.</li>'}</ul></div>`;
+    const card = (k, i) => `<article class="panel-card key-issue"><div class="ki-top"><span class="ki-no">${i + 1}</span><h4>#${esc(k.word)}</h4><small>관련 기사 ${k.n}건</small></div>
+      <a class="ki-main" href="${esc(k.items[0].link)}" target="_blank" rel="noopener noreferrer">${esc(k.items[0].title)}<small>${esc(k.items[0].press)} · ${esc(k.items[0].time)}</small></a>
+      ${more('관련 기사 더 보기', k.items.length - 1, `<ul class="dn-list">${k.items.slice(1).map(newsLi).join('')}</ul>`)}</article>`;
+    const restHTML = rest.map(k => `<div class="ki-rest"><h5>#${esc(k.word)} <small>${k.n}건</small></h5><ul class="dn-list">${k.items.slice(0, 2).map(newsLi).join('')}</ul></div>`).join('');
+    return `${head}<div class="key-issues">${top.map(card).join('')}</div>
+      <div class="more-row">${more('다른 이슈 더 보기', rest.length, restHTML, 'big', '개')}${more('이날 뉴스 전체 보기', d.news?.length || 0, `<ul class="dn-list">${(d.news || []).map(newsLi).join('')}</ul>`, 'big')}</div>
+      <p class="dm-src">뉴스 출처: 네이버 증권 주요 뉴스. 제목을 누르면 언론사 원문으로 이동해요. 이슈 순서는 기사 제목에 많이 나온 낱말을 자동으로 센 것이에요.</p>`;
   }
 
   async function mountArchive(navId, bodyId, render, param = 'date') {

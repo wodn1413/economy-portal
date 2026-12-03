@@ -40,7 +40,7 @@ function drawIssueLead() {
   const host = $('issue-lead'); if (!host) return;
   const main = byTag('주요 뉴스'), lead = main[0];
   if (!lead) { host.innerHTML = '<p class="empty">오늘의 주요 뉴스를 불러오는 중이에요…</p>'; return; }
-  const more = main.slice(1, 4);
+  const more = main.slice(1, 3);
   host.innerHTML = `<span class="tag">오늘의 주요 뉴스</span> <button type="button" class="tts-btn" data-read="#issue-lead h3,#issue-lead .lead-more" aria-pressed="false">🔊 소리로 듣기</button><h3>${esc(lead.title)}</h3><p>${esc(lead.summary)}</p><p class="lead-src">${esc(lead.press)} · ${esc(lead.date)}</p>${more.length ? `<ul class="lead-more">${more.map(a => `<li><button onclick="openNews(${a.id})">${esc(a.title)}<small>${esc(a.press)}</small></button></li>`).join('')}</ul>` : ''}<button class="btn" onclick="openNews(${lead.id})">자세히 보기 →</button>`;
   const st = $('issue-src'); if (st) st.textContent = '뉴스 출처: 네이버 증권 주요 뉴스 · 제목·요약만 보여드리고 원문은 언론사 기사로 연결돼요.';
 }
@@ -56,7 +56,7 @@ function drawHomeFeed() {
   const rows = homeFeedRows(); host.innerHTML = rows.slice(0, homeLimit).map(feedRow).join('') || '<p class="empty">표시할 뉴스가 없습니다.</p>';
   $('home-feed-more').hidden = rows.length <= homeLimit;
 }
-function drawIssueRank() { const host = $('issue-rank'); if (!host) return; const list = byTag('많이 본 뉴스').slice(0, 8); host.innerHTML = list.map((a, i) => `<button onclick="openNews(${a.id})"><i>${i + 1}</i><span>${esc(a.title)}</span></button>`).join('') || '<p class="empty">불러오는 중…</p>'; }
+function drawIssueRank() { const host = $('issue-rank'); if (!host) return; const list = byTag('많이 본 뉴스').slice(0, 5); host.innerHTML = list.map((a, i) => `<button onclick="openNews(${a.id})"><i>${i + 1}</i><span>${esc(a.title)}</span></button>`).join('') || '<p class="empty">불러오는 중…</p>'; }
 let quoteIndex = 0;
 function pickQuote(i) { quoteIndex = i; drawQuote(); }
 function drawQuote() {
@@ -149,7 +149,13 @@ function renderNews() {
     .filter(a => !q || (a.title + a.summary).toLowerCase().includes(q)).sort((a, b) => (b.publishedAt || Date.parse(b.date) || 0) - (a.publishedAt || Date.parse(a.date) || 0));
   host.innerHTML = rows.map(feedRow).join('') || '<p class="empty">조건에 맞는 뉴스가 없습니다.</p>';
 }
-function drawHotList() { const host = $('hot-list'); if (!host) return; host.innerHTML = byTag('많이 본 뉴스').slice(0, 12).map(a => `<button class="panel-card news-card" onclick="openNews(${a.id})"><small>${esc(a.tag)}</small><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></button>`).join(''); }
+function drawHotList() {
+  const host = $('hot-list'); if (!host) return; const list = byTag('많이 본 뉴스').slice(0, 12);
+  if (!list.length) { host.innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+  const row = (a, i) => `<li><button onclick="openNews(${a.id})"><i>${i + 1}</i><span>${esc(a.title)}<small>${esc(a.press || '')}</small></span></button></li>`;
+  const open = host.querySelector('details')?.open ? ' open' : '';
+  host.innerHTML = `<ol class="rank-list">${list.slice(0, 5).map(row).join('')}</ol>${list.length > 5 ? `<details class="more-box"${open}><summary>＋ 더 보기 <small>${list.length - 5}건</small></summary><ol class="rank-list" start="6">${list.slice(5).map((a, i) => row(a, i + 5)).join('')}</ol></details>` : ''}`;
+}
 
 // 라이브 뉴스가 갱신될 때 다시 그리기
 window.onNewsUpdate = () => { drawIssueLead(); drawIssueRank(); drawHotList(); drawHomeFeed(); drawHomeNewsCards(); renderNews(); };
