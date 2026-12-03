@@ -512,3 +512,15 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .quick-menu .qm-ic svg{width:26px;height:26px}
 .quick-menu a:hover .qm-ic{background:var(--accent);color:#fff}
 .quick-menu a{font-weight:800;color:var(--ink)}
+/* 홈: 앞으로 2주 경제 일정 (가로 타임라인) */
+.week-line{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.wl-item{display:flex;gap:14px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;border-left:4px solid var(--line)}
+.wl-item.soon{border-left-color:var(--brand)}
+.wl-date{flex:none;width:78px;white-space:nowrap;text-align:center;padding-right:12px;border-right:1px solid var(--line)}
+.wl-date b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.wl-date span{font-size:14px;color:var(--muted);font-weight:700}
+.wl-body{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.wl-body strong{width:100%;font-size:17px;line-height:1.4}.wl-body small{width:100%;font-size:14px;color:var(--muted)}
+.wl-dday{font-size:13px;font-weight:900;color:var(--accent);background:var(--soft);padding:2px 8px;border-radius:999px}
+.wl-key{font-size:13px;font-weight:900;color:#B45309;background:#FEF3C7;padding:2px 8px;border-radius:999px}
+:root[data-theme=dark] .wl-key{color:#FCD34D;background:#3A2E10}
+.wl-empty{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--muted)}

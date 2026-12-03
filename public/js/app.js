@@ -123,9 +123,13 @@ const kstToday = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10
 let calMonth = kstToday().slice(0, 7);
 function monthGrid(ym) { const [y, m] = ym.split('-').map(Number); const first = new Date(Date.UTC(y, m - 1, 1)); const start = new Date(first); start.setUTCDate(1 - first.getUTCDay()); return Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); return d.toISOString().slice(0, 10); }); }
 function drawMiniCal() {
-  const host = $('home-calendar'); if (!host) return; const today = kstToday(), ym = today.slice(0, 7);
-  host.innerHTML = `<header><span>${ym.replace('-', '년 ')}월</span><a class="link-more" href="/calendar">전체 ↗</a></header><div class="days">${['일', '월', '화', '수', '목', '금', '토'].map(d => `<span class="dow">${d}</span>`).join('')}${monthGrid(ym).map(d => `<span class="d ${d.slice(0, 7) !== ym ? 'other' : ''} ${d === today ? 'today' : ''} ${EV.some(e => e.start === d) ? 'has' : ''}">${Number(d.slice(8))}</span>`).join('')}</div>`;
-  const up = $('next-events'); if (up) up.innerHTML = EV.filter(e => e.start >= today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 5).map(e => `<div class="event"><time>${e.start.slice(5).replace('-', '/')}</time><div>${esc(e.title)}<small>${esc(e.country)} · ${esc(e.timeLabel)} · ${esc(e.kind)}</small></div></div>`).join('');
+  const host = $('week-line'); if (!host) return; const today = kstToday(), end = new Date(Date.parse(today) + 14 * 864e5).toISOString().slice(0, 10);
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  let list = EV.filter(e => e.start >= today && e.start <= end).sort((a, b) => a.start.localeCompare(b.start));
+  if (list.length < 3) list = EV.filter(e => e.start >= today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
+  host.innerHTML = list.slice(0, 8).map(e => { const n = Math.round((Date.parse(e.start) - Date.parse(today)) / 864e5), wd = WD[new Date(e.start + 'T00:00:00Z').getUTCDay()];
+    return `<li class="wl-item${n <= 1 ? ' soon' : ''}"><div class="wl-date"><b>${+e.start.slice(5, 7)}/${+e.start.slice(8, 10)}</b><span>${wd}요일</span></div><div class="wl-body"><span class="wl-dday">${n === 0 ? '오늘' : n === 1 ? '내일' : 'D-' + n}</span>${(e.priority || 0) >= 5 ? '<span class="wl-key">주목</span>' : ''}<strong>${esc(e.title)}</strong><small>${esc(e.country)} · ${esc(e.timeLabel)} · ${esc(e.kind)}</small></div></li>`; }).join('')
+    || '<li class="wl-empty">앞으로 2주 안에 등록된 일정이 없어요. <a href="/calendar">경제 달력</a>에서 확인해 주세요.</li>';
 }
 function drawFullCal() {
   const host = $('full-calendar'); if (!host) return; const today = kstToday();

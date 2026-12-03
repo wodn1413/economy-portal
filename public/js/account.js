@@ -10,7 +10,7 @@
   const referralReady = request('/referral' + (incomingRef ? '?ref=' + encodeURIComponent(incomingRef) : '')).then(d => { source = d; window.SI_REFERRAL = d.slug; window.keepRefLinks?.(); if (d.label && !sessionStorage.getItem('si-ref-toast')) { showToast(`${d.label}님의 추천으로 방문하셨습니다.`); try { sessionStorage.setItem('si-ref-toast', '1'); } catch {} } return null; }).catch(e => e);
 
   const dialog = document.createElement('dialog'); dialog.id = 'member-dialog'; dialog.setAttribute('aria-labelledby', 'member-title');
-  dialog.innerHTML = `<div class="dialog-box"><div class="dialog-head"><h2 id="member-title">자료실 회원가입</h2><button class="hd-btn" id="member-close" aria-label="닫기">✕</button></div><p id="member-message" class="member-message" role="status" aria-live="polite"></p><div id="member-content"></div></div>`;
+  dialog.innerHTML = `<div class="dialog-box"><div class="dialog-head"><h2 id="member-title">무료 회원가입</h2><button class="hd-btn" id="member-close" aria-label="닫기">✕</button></div><p id="member-message" class="member-message" role="status" aria-live="polite"></p><div id="member-content"></div></div>`;
   document.body.append(dialog);
   const content = dialog.querySelector('#member-content'), message = dialog.querySelector('#member-message'), title = dialog.querySelector('#member-title');
   dialog.querySelector('#member-close').onclick = () => dialog.close();
@@ -154,7 +154,7 @@
       if (result === 'ready' && data.authenticated && data.member?.nickname && target) { const back = new URL(target, location.href); if (source?.slug) back.searchParams.set('ref', source.slug); if (back.pathname !== url.pathname) { location.replace(back.href); return; } }
       mode = result === 'ready' ? (data.member?.nickname ? 'account' : 'profile') : 'login'; render();
       if (result !== 'ready') notice('카카오 로그인이 완료되지 않았습니다. 다시 시작해주세요.', 'error');
-      else if (!data.member?.nickname) notice('카카오 연결 완료! 자료실 이용을 위해 회원정보를 입력해주세요.', 'success');
+      else if (!data.member?.nickname) notice('카카오 연결 완료! 공부방 이용을 위해 회원정보를 입력해주세요.', 'success');
     });
   }
   // 다른 탭/복귀 시 세션 동기화

@@ -29,7 +29,7 @@
   const bottom = `
   <footer class="page-foot">${brand}<p>${C.tagline || ''}</p>
     <div class="foot-links">${NAV.slice(1).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}<a href="/#how-to">처음 오셨나요? 이용 방법</a><button onclick="showSignIn('signup')">회원가입·개인정보 안내</button></div>
-    <small class="legal-note">${C.siteName}는 공개된 시세·뉴스·공시를 정리한 정보·교육 사이트입니다. 특정 종목의 매수·매도를 권유하지 않고 투자 판단을 대신하지 않으며, 1:1 투자 상담이나 유료 종목 추천을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다.</small><small>시세 출처: 네이버 증권. 시세와 자료는 각 항목에 표시된 기준 시점의 값입니다.</small><small>© 2026 ${C.siteName}</small></footer>
+    <small class="legal-note">${C.siteName}는 공개된 시세·뉴스·공시를 정리한 정보·교육 사이트입니다. 특정 종목의 매수·매도를 권유하지 않고 투자 판단을 대신하지 않으며, 1:1 투자 상담이나 유료 종목 추천을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다.</small><small>시세 출처: 네이버 증권. 화면의 숫자는 각 항목 옆에 적힌 시각 기준이라 실제 시세와 차이가 날 수 있어요.</small><small>© 2026 ${C.siteName}</small></footer>
   <nav class="bottom-nav" aria-label="아래 바로가기">${[['/', '🏠', '홈', 'home'], ['#search', '🔍', '종목 찾기', ''], ['/hot-topics', '🔥', '오늘 이슈', 'hot'], ['/research', '📊', '시장 정리', 'research'], ['/library', '📘', '공부방', 'library']].map(([h, i, l, k]) => h === '#search' ? `<button type="button" data-focus-search><span>${i}</span>${l}</button>` : `<a href="${h}" ${k === page ? 'aria-current="page"' : ''}><span>${i}</span>${l}</a>`).join('')}</nav>
   <button id="kakao-fab" class="kakao-fab" type="button" hidden>${KAKAO_ICON} 카카오톡 문의</button>
   <dialog id="news-reader" aria-labelledby="rd-title"><div class="dialog-box">

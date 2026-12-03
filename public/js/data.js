@@ -65,6 +65,10 @@ window.ECONOMIC_CALENDAR = {
     { id: 'opec', title: 'OPEC+ 정례회의', country: '글로벌', start: '2026-11-30', timeLabel: '미정', kind: '원자재', priority: 3 },
     { id: 'kr-cpi', title: '11월 소비자물가 발표', country: '한국', start: '2026-12-02', timeLabel: '08:00', kind: '지표', priority: 4 },
     { id: 'us-jobs', title: '미국 11월 고용보고서', country: '미국', start: '2026-12-04', timeLabel: '한국시간 22:30', kind: '지표', priority: 5 },
-    { id: 'fomc-dec', title: 'FOMC 금리 결정', country: '미국', start: '2026-12-10', timeLabel: '한국시간 04:00', kind: '통화정책', priority: 5 }
+    { id: 'fomc-dec', title: 'FOMC 금리 결정', country: '미국', start: '2026-12-10', timeLabel: '한국시간 04:00', kind: '통화정책', priority: 5 },
+    { id: 'kr-expiry-dec', title: '선물·옵션 동시 만기일', country: '한국', start: '2026-12-10', timeLabel: '장 마감 무렵', kind: '시장', priority: 4 },
+    { id: 'xmas-close', title: '성탄절 휴장 (한국·미국)', country: '공통', start: '2026-12-25', timeLabel: '하루 종일', kind: '휴장', priority: 3 },
+    { id: 'kr-last-day', title: '올해 마지막 거래일', country: '한국', start: '2026-12-30', timeLabel: '15:30 마감', kind: '시장', priority: 3 },
+    { id: 'kr-yearend-close', title: '연말 휴장 (한국 증시)', country: '한국', start: '2026-12-31', timeLabel: '하루 종일', kind: '휴장', priority: 3 }
   ]
 };
