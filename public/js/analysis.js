@@ -76,15 +76,10 @@
     return out;
   }
   // 3거래일 이상 연속 순매수한 기간 (k = 'foreign' | 'institution')
-  function runs(d, k) {
-    const out = []; let cur = null;
-    for (const x of d.investors) { if (x[k] > 0) { if (!cur) cur = { from: x.t, to: x.t, days: 0, sum: 0 }; cur.to = x.t; cur.days++; cur.sum += x[k]; } else { if (cur && cur.days >= 3) out.push(cur); cur = null; } }
-    if (cur && cur.days >= 3) out.push(cur);
-    return out;
-  }
+  const runs = (d, k, sg = 1) => window.InvCost.runs(d, k, sg);
   // 순매수 수량이 가장 많았던 날 (상위 n일)
   const topDays = (d, k, n = 3) => d.investors.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, n);
-  let layers = { lv: true, cross: true, frun: true, irun: true, big: true, start: true };
+  let layers = { lv: true, cross: true, frun: true, irun: true, big: true, start: true, sell: true, avg: true };
   try { const saved = JSON.parse(localStorage.getItem('chart-layers2')); if (saved) layers = { ...layers, ...saved }; } catch {}
   window.toggleChartLayer = k => { layers[k] = !layers[k]; try { localStorage.setItem('chart-layers2', JSON.stringify(layers)); } catch {} if (cache[current]) { const d = cache[current], I = compute(d); drawCharts(d, I); } };
   const COL = { ma20: '#F59E0B', ma60: '#10B981', res: '#E5323B', sup: '#2E6FE0', golden: '#E0A100', dead: '#4B5563', frn: '#0EA5E9', frun: 'rgba(14,165,233,0.55)', inst: '#8B5CF6', irun: 'rgba(139,92,246,0.55)', gband: 'rgba(224,161,0,0.28)', dband: 'rgba(75,85,99,0.22)' };
@@ -101,6 +96,8 @@
       + sw('frun', `<i class="band" style="background:${COL.frun}"></i>외국인 매수 기간`)
       + sw('irun', `<i class="band" style="background:${COL.irun}"></i>기관 매수 기간`)
       + sw('start', `${pigtail(COL.frn, 14)}${pigtail(COL.inst, 14)}매수 시작`)
+      + sw('sell', `<span class="pig-down">${pigtail(COL.frn, 14)}${pigtail(COL.inst, 14)}</span>매도 시작`)
+      + sw('avg', `<i class="dash" style="border-color:${COL.frn};border-top-style:dotted"></i><i class="dash" style="border-color:${COL.inst};border-top-style:dotted"></i>추정 평단`)
       + sw('big', `<i class="dot" style="background:${COL.frn}"></i><i class="dot" style="background:${COL.inst}"></i>많이 산 날`);
   }
   function chartNotes(d, I) {
@@ -110,12 +107,17 @@
     out.push(L.sup.length ? `<span class="nt" style="color:${COL.sup}">지지선</span> ${L.sup.map(c => lv(c, 'sup')).join(', ')}` : `<span class="nt" style="color:${COL.sup}">지지선</span> 현재가가 최근 120거래일 저점들보다 아래에 있어 표시할 선이 없어요.`);
     const lastX = X.slice(-3).reverse();
     out.push(`<span class="nt" style="color:${COL.golden}">교차</span> ` + (lastX.length ? lastX.map(x => `${md(x.t)} ${x.type === 'golden' ? '<b>골든크로스</b>' : '<b>데드크로스</b>'}`).join(' · ') : '최근 1년 동안 20일선과 60일선이 교차한 날이 없어요.'));
-    const who = (k, label, color) => { const RR = runs(d, k), B = topDays(d, k);
-      return `<span class="nt" style="color:${color}">${label}</span> ` + (RR.length ? '매수 시작 시점: ' + RR.slice(-3).reverse().map(r => `<b>${md(r.from)}</b>부터 ${r.days}거래일 연속 (합계 ${shares(r.sum)})`).join(' · ') : '최근 3거래일 이상 이어서 순매수한 기간이 없어요.')
+    const who = (k, label, color) => { const RR = runs(d, k), SS = runs(d, k, -1), B = topDays(d, k), A = window.InvCost.avg(d, k);
+      const rl = r => `<b>${md(r.from)}</b>부터 ${r.days}거래일 연속 (합계 ${shares(r.sum)})`;
+      const avgTxt = A.cost ? `추정 평단 <b>약 ${won(A.cost)}원</b> <small>(${md(A.since)}부터 쌓인 순매수 ${shares(A.pos)} 기준 · 현재가는 추정 평단보다 ${sgn(pct(price, A.cost))})</small>`
+        : `추정 평단 <small>— 자료 기간(${A.from ? md(A.from) : ''}~) 동안 순매도가 순매수보다 많아 남은 순매수분이 없어 계산하지 않았어요.</small>`;
+      return `<span class="nt" style="color:${color}">${label}</span> ${avgTxt}`
+        + `<br>매수 시작: ${RR.length ? RR.slice(-3).reverse().map(rl).join(' · ') : '최근 3거래일 이상 이어서 순매수한 기간이 없어요.'}`
+        + `<br>매도 시작: ${SS.length ? SS.slice(-3).reverse().map(rl).join(' · ') : '최근 3거래일 이상 이어서 순매도한 기간이 없어요.'}`
         + (B.length ? `<br><small>가장 많이 산 날: ${B.map(x => `${md(x.t)} ${shares(x[k])}`).join(' · ')}</small>` : ''); };
     out.push(who('foreign', '외국인', COL.frn));
     out.push(who('institution', '기관', COL.inst));
-    $('an-notes').innerHTML = `<h3>차트에 표시된 내용 <button type="button" class="tts-btn" data-read="#an-notes ul" aria-pressed="false">🔊 소리로 듣기</button></h3><ul>${out.map(x => `<li>${x}</li>`).join('')}</ul><p class="an-edu">외국인·기관 자료는 최근 약 120거래일치예요. 지지선·저항선은 과거에 가격이 여러 번 멈췄던 가격대를, 골든·데드크로스는 두 평균선이 교차한 날을 표시한 것이에요. 지난 기록일 뿐 앞으로의 가격을 알려주지 않으며 매수·매도 신호가 아니에요.</p>`;
+    $('an-notes').innerHTML = `<h3>차트에 표시된 내용 <button type="button" class="tts-btn" data-read="#an-notes ul" aria-pressed="false">🔊 소리로 듣기</button></h3><ul>${out.map(x => `<li>${x}</li>`).join('')}</ul><div class="an-avg-how"><b>추정 평단 보는 법</b><ol><li>거래소가 공개하는 <b>날마다의 순매수 수량</b>과 그날의 <b>평균 가격(고가·저가·종가의 평균)</b>만으로 계산해요.</li><li>순매수한 날은 그 가격에 샀다고 보고 평균을 다시 내고, 순매도한 날은 수량만 줄여요. 쌓인 수량이 0이 되면 처음부터 다시 셉니다.</li><li>차트의 점선이 그 값이에요. 현재가와의 차이는 <b>이 기간 순매수분의 대략적인 평가 손익 방향</b>을 보여 주는 참고 숫자일 뿐이에요.</li><li><b>실제 매입 단가가 아니에요.</b> 자료 기간(약 120거래일) 이전 보유분, 실제 체결 가격, 주식 대차·공매도, 차익 거래는 반영되지 않아요.</li></ol></div><p class="an-edu">외국인·기관 자료는 최근 약 120거래일치예요. 매수·매도 시작은 3거래일 이상 같은 방향으로 순매수·순매도가 이어진 첫날이에요. 지지선·저항선은 과거에 가격이 여러 번 멈췄던 가격대를, 골든·데드크로스는 두 평균선이 교차한 날을 표시한 것이에요. 모두 지난 기록과 그로 만든 추정치일 뿐 앞으로의 가격을 알려주지 않으며, 매수·매도 신호나 투자 권유가 아니에요.</p>`;
   }
   // ---------- 그리기 ----------
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -154,33 +156,37 @@
     if (layers.lv) { const L = levels(d);
       L.res.forEach((c, i) => candle.createPriceLine({ price: c.p, color: COL.res, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `저항${L.res.length > 1 ? i + 1 : ''}` }));
       L.sup.forEach((c, i) => candle.createPriceLine({ price: c.p, color: COL.sup, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `지지${L.sup.length > 1 ? i + 1 : ''}` })); }
+    // 외국인·기관 추정 평균 단가(평단): 점선 가로줄
+    if (layers.avg) [['foreign', COL.frn, '외국인 평단'], ['institution', COL.inst, '기관 평단']].forEach(([k, c, title]) => { const A = window.InvCost.avg(d, k);
+      if (A.cost) candle.createPriceLine({ price: A.cost, color: c, lineWidth: 2, lineStyle: 1, axisLabelVisible: true, title: el.clientWidth >= 560 ? title + '(추정)' : '' }); });
     const mk = [];
     if (layers.cross) X.forEach(x => mk.push(x.type === 'golden' ? { time: x.t, position: 'belowBar', color: COL.golden, shape: 'arrowUp', text: '골든크로스', size: 3 } : { time: x.t, position: 'aboveBar', color: COL.dead, shape: 'arrowDown', text: '데드크로스', size: 3 }));
     // 매수 시작 화살표: 글자는 가장 최근 2번만 (겹침 방지)
     if (layers.big) { topDays(d, 'foreign').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.frn, shape: 'circle', text: '', size: 1.4 })); topDays(d, 'institution').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.inst, shape: 'circle', text: '', size: 1.4 })); }
     candle.setMarkers(mk.filter(m => days.has(m.time)).sort((a, b) => a.time.localeCompare(b.time)));
     // 외국인·기관 매수 시작: 캔들 아래 돼지꼬리 화살표 + 겹치지 않을 때만 이름표
-    if (layers.start) {
+    if (layers.start || layers.sell) {
       const ov = document.createElement('div'); ov.className = 'an-pigs'; el.appendChild(ov);
       const byT = new Map(d.candles.map(x => [x.t, x]));
-      const starts = [...runs(d, 'foreign').map(r => ({ t: r.from, k: 'f' })), ...runs(d, 'institution').map(r => ({ t: r.from, k: 'i' }))].filter(s => byT.has(s.t));
-      const both = new Set(starts.filter(s => s.k === 'f').map(s => s.t).filter(t => starts.some(s => s.k === 'i' && s.t === t)));
+      const mkS = (k, kk, sg) => runs(d, k, sg).map(r => ({ t: r.from, k: kk, dn: sg < 0 }));
+      const starts = [...(layers.start ? [...mkS('foreign', 'f', 1), ...mkS('institution', 'i', 1)] : []), ...(layers.sell ? [...mkS('foreign', 'f', -1), ...mkS('institution', 'i', -1)] : [])].filter(s => byT.has(s.t));
+      const both = new Set(starts.filter(s => s.k === 'f').map(s => s.t + s.dn).filter(t => starts.some(s => s.k === 'i' && s.t + s.dn === t)));
       const drawPigs = () => {
         const W = el.clientWidth, H = el.clientHeight - 30, boxes = [], arrows = []; let html = '';
         const pos = [];
         for (const s of starts.sort((a, b) => a.t.localeCompare(b.t))) {
-          let x = ch.timeScale().timeToCoordinate(s.t), y = candle.priceToCoordinate(byT.get(s.t).l);
-          if (x == null || y == null || x < 4 || x > W - 70) continue;
-          if (both.has(s.t)) x += s.k === 'f' ? -7 : 7;
-          const top = Math.min(y + 4, H - 34); pos.push({ s, x, top }); arrows.push({ x: x - 11, y: top, w: 22, h: 30 }); }
+          let x = ch.timeScale().timeToCoordinate(s.t), y = candle.priceToCoordinate(s.dn ? byT.get(s.t).h : byT.get(s.t).l);
+          if (x == null || y == null || x < 4 || x > W - (ch.priceScale('right').width() || 60) - 8) continue;
+          if (both.has(s.t + s.dn)) x += s.k === 'f' ? -7 : 7;
+          const top = s.dn ? Math.max(y - 34, 26) : Math.min(y + 4, H - 34); pos.push({ s, x, top }); arrows.push({ x: x - 11, y: top, w: 22, h: 30 }); }
         const hit = (bx, by, bw, bh) => arrows.some(a => bx < a.x + a.w && a.x < bx + bw && by < a.y + a.h && a.y < by + bh) || boxes.some(b => bx < b.x + b.w + 4 && b.x < bx + bw + 4 && by < b.y + 22 && b.y < by + bh + 2);
         for (const { s, x, top } of pos.reverse()) {
           const c = s.k === 'f' ? COL.frn : COL.inst, name = s.k === 'f' ? '외국인' : '기관';
-          html += `<span class="pig-at" style="left:${(x - 10.5).toFixed(1)}px;top:${top.toFixed(1)}px">${pigtail(c)}</span>`;
+          html += `<span class="pig-at${s.dn ? ' pig-down' : ''}" style="left:${(x - 10.5).toFixed(1)}px;top:${top.toFixed(1)}px">${pigtail(c)}</span>`;
           // 이름표: 다른 이름표와 겹치면 생략 (마우스를 올리면 위 정보 줄에 나옴)
-          const lw = (name.length + 5) * 12 + 14, lx = Math.max(2, Math.min(W - lw - 60, x - lw / 2)), ly = top + 31;
-          if (ly + 18 < H && !hit(lx, ly, lw, 20)) {
-            boxes.push({ x: lx, y: ly, w: lw }); html += `<span class="pig-lbl" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;color:${c};border-color:${c}">${name} 매수 시작</span>`; }
+          const lw = (name.length + 5) * 12 + 14, lx = Math.max(2, Math.min(W - lw - (ch.priceScale('right').width() || 60) - 6, x - lw / 2)), ly = s.dn ? top - 22 : top + 31;
+          if (ly > 24 && ly + 18 < H && !hit(lx, ly, lw, 20)) {
+            boxes.push({ x: lx, y: ly, w: lw }); html += `<span class="pig-lbl${s.dn ? ' sell' : ''}" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;color:${c};border-color:${c}">${name} ${s.dn ? '매도' : '매수'} 시작</span>`; }
         }
         ov.innerHTML = html;
       };
