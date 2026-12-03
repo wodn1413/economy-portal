@@ -35,7 +35,8 @@ try {
   assert(jar['room-state'], 'state 쿠키 저장');
   r = await call('/callback/kakao?code=x&state=bad'); assert(r.status === 303 && r.headers.get('location').includes('auth=state'), '잘못된 state → auth=state 로 복귀');
   r = await fetch('http://localhost:8899/.netlify/functions/room-community', { method: 'POST', headers: { 'x-room-presence': '1' } }); s = await r.json(); assert(s.members === 1 && s.activeBrowsers === 1, '회원 현황 집계 (회원 1, 접속 1)');
-  r = await fetch('http://localhost:8899/.netlify/functions/naver-news?category=economy'); s = await r.json(); assert(r.ok && s.items.length, '뉴스 함수 응답(키 없으면 샘플)');
+  r = await fetch('http://localhost:8899/.netlify/functions/naver-news?category=economy'); s = await r.json(); assert(r.ok && s.unavailable && !s.items.length && !JSON.stringify(s).includes('샘플'), '검색 API 키 없으면 빈 목록(샘플 노출 안 함)');
+  r = await fetch('http://localhost:8899/.netlify/functions/naver-news?category=nope'); assert(r.status === 400, '없는 뉴스 분류 → 400');
   const A = 'http://localhost:8899/.netlify/functions/admin';
   r = await fetch(A + '/members'); assert(r.status === 401, '관리자: 로그인 없이 회원 목록 → 401');
   r = await fetch(A + '/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': '1' }, body: JSON.stringify({ password: 'nope' }) }); assert(r.status === 401, '관리자: 틀린 비밀번호 → 401');

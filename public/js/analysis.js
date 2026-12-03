@@ -150,6 +150,7 @@
     } catch (e) { root.classList.remove('is-loading'); if (!quiet) $('an-status').textContent = `${name || code} 시세를 불러오지 못했어요. 상장 폐지됐거나 거래가 적은 종목일 수 있어요.`; }
   }
   const pick = s => { load(s.code, s.name); document.getElementById('analysis').scrollIntoView({ block: 'start' }); };
+  window.loadStock = (code, name) => pick({ code, name });
   root.addEventListener('click', e => { const b = e.target.closest('#an-tabs button'); if (b) load(b.dataset.code, b.dataset.name); });
   if (window.StockSearch && $('an-q')) { const ss = StockSearch.attach($('an-q'), $('an-results'), pick); $('an-q-btn')?.addEventListener('click', async () => { await StockSearch.load().catch(() => {}); if (!ss.pickFirst()) $('an-q').focus(); }); }
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(() => cache[current] && render(cache[current]), 50));

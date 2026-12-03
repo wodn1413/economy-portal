@@ -44,7 +44,7 @@
   async function logout() { try { await request('/logout', {}); state = await request('/session'); mode = 'login'; nav(); if (!dialog.open) dialog.showModal(); render(); notice('로그아웃했습니다.', 'success'); } catch (e) { notice(e.message, 'error'); } }
   function account() {
     title.textContent = '마이페이지'; const m = state.member, kakao = state.provider === 'kakao';
-    content.innerHTML = `<div class="account-cover"><span class="eyebrow">MY PERSONAL DESK</span><div class="account-hero"><span class="avatar">${(m.nickname || '?').slice(0, 1)}</span><div><strong>${escH(m.nickname)}님</strong><span class="pill">회원</span></div></div><p style="margin:0;font-size:13px;color:var(--muted)">관심 있는 뉴스와 필요한 자료를 한곳에서.</p></div>
+    content.innerHTML = `<div class="account-cover"><div class="account-hero"><span class="avatar">${(m.nickname || '?').slice(0, 1)}</span><div><strong>${escH(m.nickname)}님</strong><span class="pill">회원</span></div></div><p style="margin:0;font-size:13px;color:var(--muted)">관심 있는 뉴스와 필요한 자료를 한곳에서.</p></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px"><span>내 프로필</span><button id="account-profile" style="font-size:12px;color:var(--accent)">회원정보 수정 ↗</button></div>
       <dl class="account-info"><dt>이름</dt><dd>${escH(m.name) || '-'}</dd><dt>휴대폰 번호</dt><dd>${(m.phone || '').replace(/^(\d{3})\d+(\d{4})$/, '$1-****-$2') || '-'}</dd><dt>관심 항목</dt><dd>${(m.interests || []).map(escH).join(', ') || '-'}</dd></dl>
       <div class="account-actions"><button id="account-scraps"><i>☆</i><strong>내 스크랩</strong><span>이 브라우저에 저장한 기사</span></button><button id="account-materials"><i>▤</i><strong>나의 자료실</strong><span>날짜별 시황 · 전자책 · 고정 자료</span></button></div>
