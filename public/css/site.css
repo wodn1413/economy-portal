@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0
 .link-more{font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}
 .grid{display:grid;gap:16px}.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr}.grid-4{grid-template-columns:1fr 1fr}
 @media(min-width:720px){.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(4,1fr)}}
-.home-layout{display:grid;gap:24px;grid-template-columns:1fr}@media(min-width:960px){.home-layout{grid-template-columns:2fr 1fr}}
+.home-layout{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}.home-layout>*,.an-grid>*{min-width:0}@media(min-width:960px){.home-layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 /* 히어로(핫토픽 리드) */
 .lead{padding:28px;position:relative;overflow:hidden}.lead .tag{display:inline-block;font-size:11px;font-weight:800;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:8px}
 .lead h3{font-size:clamp(22px,3.4vw,32px);margin:12px 0 10px;letter-spacing:-.03em;line-height:1.25}.lead p{color:var(--muted);font-size:14px;margin:0 0 18px}
@@ -124,3 +124,18 @@ dialog{border:0;padding:0;background:transparent;color:inherit;max-width:min(560
 /* 좁은 화면 헤더: 버튼 한 줄 유지 (로그인은 회원가입 창 안에서도 가능) */
 .header-actions{flex-wrap:nowrap}.header-actions .btn{white-space:nowrap}#auth-nav-box{display:flex;gap:6px;align-items:center}
 @media(max-width:430px){.header-inner{gap:8px}#member-nav-login{display:none}.header-actions .btn-sm{padding:7px 11px}}
+/* 종목 분석판 */
+.an-tag{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--accent);white-space:nowrap}.an-sample{background:#fff4d6;color:#8a5a00}:root[data-theme=dark] .an-sample{background:#3a2e10;color:#f5c451}
+.an-summary{display:grid;gap:14px;padding:18px;grid-template-columns:1fr;align-items:center;margin-bottom:12px}@media(min-width:820px){.an-summary{grid-template-columns:auto auto 1fr}}
+.an-price small,.an-verdict small{display:block;font-size:11px;color:var(--muted)}.an-price strong{font-size:28px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.an-price strong span{font-size:16px}
+.an-verdict{padding:10px 16px;border-radius:14px;background:var(--soft)}.an-verdict strong{font-size:20px}.an-verdict.an-up strong{color:var(--up)}.an-verdict.an-down strong{color:var(--down)}
+.an-checks{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.an-checks li{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line)}.an-checks li.ok{color:var(--up);border-color:currentColor}.an-checks li.no{color:var(--muted)}
+.an-chart-wrap{padding:14px 14px 10px;margin-bottom:12px}.an-chart{height:420px;width:100%}.an-flow{height:170px;width:100%}@media(max-width:600px){.an-chart{height:340px}}
+.an-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);margin:0 0 8px}.an-legend span{display:inline-flex;align-items:center;gap:5px}.an-legend i{display:inline-block;width:14px;height:3px;border-radius:2px}.an-legend i.dot{width:8px;height:8px;border-radius:50%}.an-legend i.dash{width:16px;height:0;border-top:2px dashed #7c3aed}
+.an-sub{font-size:13px;margin:14px 0 6px}
+.an-grid{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:12px}@media(min-width:960px){.an-grid{grid-template-columns:1.15fr 1fr}}
+.an-box{padding:16px;overflow:hidden}.an-box h3{margin:0 0 10px;font-size:15px}.an-scroll{overflow-x:auto}
+.an-table{width:100%;border-collapse:collapse;font-size:12.5px}.an-table th{text-align:left;font-size:11px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.an-table td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.an-table tr:last-child td{border-bottom:0}.an-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.an-table tr.is-now td{background:var(--soft);font-weight:800}.an-table tr.is-zone td{background:rgba(124,58,237,.09)}.an-table tr.is-zone td:first-child{color:#7c3aed;font-weight:800}.an-table tr.is-stop td:first-child{color:var(--down);font-weight:800}
+.an-rules{margin-top:12px;font-size:12px}.an-rules summary{cursor:pointer;font-weight:800;font-size:13px}.an-rules ul{margin:10px 0 0;padding-left:18px;color:var(--muted);line-height:1.8}
+html,body{overflow-x:clip}

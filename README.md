@@ -66,6 +66,14 @@ npm run check
 ## 3. 네이버 뉴스 (선택)
 https://developers.naver.com → 애플리케이션 등록 → API: **검색** 체크 → `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`. 없으면 샘플 기사 1건이 표시됩니다.
 
+## 3-1. 종목 분석 보드 실시세 (한국투자증권 KIS Open API)
+키가 없으면 샘플 데이터로 동작합니다(화면에 '샘플 데이터' 표시).
+1. 한국투자증권 계좌로 apiportal.koreainvestment.com 에서 Open API 신청 → App Key / App Secret 발급
+2. Netlify 환경변수 `KIS_APP_KEY`, `KIS_APP_SECRET` 추가 → 재배포
+3. 시세 조회 API만 사용(일봉 FHKST03010100, 투자자별 FHKST01010900). 잔고·주문 호출 없음
+4. `stock-refresh` 함수가 평일 16:40(KST)에 데이터 갱신. 접근토큰은 Blobs에 24시간 캐시
+5. 키움증권 REST API는 고정 IP 사전 등록이 필요해 Netlify 서버리스 환경에는 맞지 않음
+
 ## 4. Netlify 배포
 1. 이 폴더를 GitHub 저장소로 올리고 Netlify **Add new site → Import** (빌드 명령 없음, Publish directory `public` — `netlify.toml` 에 이미 있음).
 2. **Site configuration → Environment variables** 에 `.env.example` 의 값을 넣습니다:

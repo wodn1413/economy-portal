@@ -13,7 +13,17 @@
   - Netlify 환경변수 설정됨: SESSION_SECRET, SITE_URL, REFERRALS
   - 운영 서버에서 가입·로그인·회원자료 열람 확인 완료 (테스트 계정은 삭제함)
 
+- [x] 사이트명 '주식인사이트'로 변경, 홈 첫 화면을 '종목 분석 · 셀바이 신호' 보드로 교체
+  - 삼성전자/SK하이닉스 캔들차트 + BUY/SELL 신호 + 외국인·기관 매수 시점 + 가격대 표(관심구간·손절·지지·저항) + 투자자별 순매수 + 보조지표 요약
+  - 지금은 **샘플 데이터**(화면에 '샘플 데이터 · 실제 시세 아님' 표시). 한국투자증권 API 키를 넣으면 실제 시세로 바뀜
+
 ## 남은 단계
+0. **실시세 연결 (한국투자증권 KIS Open API)**
+   - 한국투자증권 계좌 → apiportal.koreainvestment.com 에서 Open API 신청 → 실전투자 App Key / App Secret 발급
+   - Netlify 환경변수에 `KIS_APP_KEY`, `KIS_APP_SECRET` 추가 후 재배포 (키는 채팅·저장소에 넣지 말 것)
+   - 코드는 시세 조회(일봉, 투자자별 매매동향)만 호출. 잔고·주문 기능 없음 → 사이트 방문자에게 계좌가 보이지 않음
+   - 평일 16:40(KST) 자동 갱신(stock-refresh), 종목 추가는 `netlify/functions/lib/market.mjs` 의 WATCHLIST + `public/js/analysis.js` 의 STOCKS
+   - 키움 REST API는 고정 IP 등록이 필요해서 Netlify(IP 고정 안 됨)와 맞지 않음
 1. **카카오 설정** (developers.kakao.com)
    - 앱 만들기 → REST API 키, JavaScript 키 확인
    - 플랫폼 Web 도메인에 사이트 주소 등록

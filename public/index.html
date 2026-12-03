@@ -12,11 +12,25 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="home">
 <main id="main" class="wrap">
-<h1 class="sr-only">주식인사이트 보조지표와 뉴스</h1>
-<section class="section" id="indicators" aria-labelledby="indicators-title"><div class="section-heading"><div><span class="eyebrow">TECHNICAL INDICATORS</span><h2 id="indicators-title">오늘의 보조지표</h2><p>RSI · 스토캐스틱 · MACD · 볼린저밴드 · 이격도 · 거래량을 한눈에.</p></div><a class="link-more" href="/library">지표 사용법·템플릿 ↗</a></div>
-<div class="ind-intro"><div id="indicator-tabs" class="ind-tabs" aria-label="종목 선택"></div><small id="indicator-asof" class="status-line" style="margin:0"></small></div>
-<div id="indicator-board" class="ind-grid"></div>
-<p class="ind-note">지표는 표시된 기준 시점의 값이며 투자 판단의 참고 자료입니다. 매수·매도를 권유하지 않습니다.</p></section>
+<h1 class="sr-only">주식인사이트 종목 분석과 뉴스</h1>
+<section class="section" id="analysis" aria-labelledby="analysis-title">
+<div class="section-heading"><div><span class="eyebrow">STOCK ANALYSIS</span><h2 id="analysis-title">종목 분석 · 셀바이 신호</h2><p>캔들 차트 위에 매수·매도 신호와 외국인·기관이 들어온 시점, 관심 가격대를 함께 표시합니다.</p></div><span id="an-source"></span></div>
+<div class="ind-intro"><div id="an-tabs" class="ind-tabs" aria-label="종목 선택"></div><small id="an-status" class="status-line" style="margin:0" role="status"></small></div>
+<div id="an-summary" class="glass-card an-summary"></div>
+<div class="glass-card an-chart-wrap"><div class="an-legend"><span><i style="background:#f59e0b"></i>20일선</span><span><i style="background:#10b981"></i>60일선</span><span><b class="up">▲BUY</b> / <b class="down">▼SELL</b> 신호</span><span><i class="dot" style="background:#7c3aed"></i>외국인·기관 동시 매수</span><span><i class="dot" style="background:#0ea5e9"></i>외국인 연속 매수</span><span><i class="dash"></i>매수 관심구간</span></div><div id="an-chart" class="an-chart"></div>
+<h3 class="an-sub">외국인 · 기관 누적 순매수</h3><div id="an-flow" class="an-flow"></div></div>
+<div class="an-grid"><div class="glass-card an-box"><h3>가격대 표</h3><div id="an-levels"></div></div><div class="glass-card an-box"><h3>최근 셀바이 신호</h3><div id="an-signals"></div></div></div>
+<div class="glass-card an-box"><h3>최근 10일 투자자별 순매수</h3><div id="an-flows" class="an-scroll"></div></div>
+<h3 class="an-sub" style="margin-top:22px">보조지표 요약</h3><div id="indicator-board" class="ind-grid"></div>
+<details class="glass-card an-box an-rules"><summary>신호와 가격대는 이렇게 계산합니다</summary><ul>
+<li><b class="up">BUY</b>: MACD 골든크로스(RSI 65 미만), RSI 30 상향 돌파, 거래량 1.3배 이상 실린 20일선 돌파 중 하나. 같은 신호는 5거래일 안에 반복하지 않습니다.</li>
+<li><b class="down">SELL</b>: MACD 데드크로스(RSI 35 초과), RSI 70 하향 이탈, 거래량 1.3배 이상 실린 20일선 이탈 중 하나.</li>
+<li>지지·저항: 최근 120거래일의 전후 5일 기준 저점·고점을 1.5% 범위로 묶은 가격대입니다.</li>
+<li>매수 관심구간: 1차 지지선(또는 볼린저 하단)과 20일선 사이입니다.</li>
+<li>외국인·기관 평균 매수가: 최근 20일 중 순매수한 날의 종가를 순매수 수량으로 가중평균한 추정치입니다.</li>
+<li>종합 판단: 20일선 위, MACD 상승, RSI 40~70, 외국인 5일 순매수, 기관 5일 순매수 중 충족 개수입니다.</li></ul></details>
+<p class="ind-note">모든 신호와 가격대는 공개된 규칙으로 계산한 참고 자료이며, 매수·매도를 권유하거나 수익을 보장하지 않습니다. 투자 판단과 책임은 본인에게 있습니다.</p>
+</section>
 <section class="section" id="home-library"><div class="section-heading"><div><span class="eyebrow">LIBRARY</span><h2>투자를 읽는 자료실</h2><p>기업의 숫자부터 내 판단의 기록까지.</p></div><a class="link-more" href="/library">전체 자료 ↗</a></div><div id="home-materials-container" class="grid grid-3"></div></section>
 
 <section class="section" id="community" aria-label="회원 현황과 이벤트"></section>
@@ -40,5 +54,5 @@
 <section class="section" id="latest-research"><div class="section-heading"><h2>시황 · 리서치</h2><a class="link-more" href="/research">날짜별 전체 보기 ↗</a></div><div id="latest-research-list" class="grid grid-2"></div></section>
 <section class="section" id="news-overview"><div class="section-heading"><div><span class="eyebrow">NEWSROOM</span><h2>분야별 뉴스 한눈에</h2></div><a class="link-more" href="/news">전체 뉴스 ↗</a></div><div id="home-news-grid" class="grid grid-2"></div></section>
 </main>
-<script src="/js/layout.js"></script><script src="/js/app.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script>
+<script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/layout.js"></script><script src="/js/app.js"></script><script src="/js/naver-feed.js"></script><script src="/js/member-auth.js"></script><script src="/js/kakao.js"></script><script src="/js/community.js"></script><script src="/js/analysis.js"></script>
 </body></html>

@@ -16,18 +16,6 @@ window.PORTAL_DATA = {
     { name: '삼성전자', code: '005930', price: '192,800', change: '-2.03%', tone: 'down', rows: [['전일 종가', '196,800'], ['외국인 순매수', '-5,854억'], ['20일선', '188,420'], ['52주 고가', '201,500']] },
     { name: 'SK하이닉스', code: '000660', price: '1,137,500', change: '-1.52%', tone: 'down', rows: [['전일 종가', '1,155,000'], ['외국인 순매수', '-2,310억'], ['20일선', '1,092,000'], ['52주 고가', '1,188,000']] }
   ],
-  // ===== 보조지표 (홈 맨 위). 값은 기준 시점(asOf)의 수치를 직접 갱신하세요. =====
-  indicators: {
-    asOf: '11/17 12:00 KST · 일봉 기준',
-    stocks: [
-      { name: '삼성전자', code: '005930', price: '192,800', change: '-2.03%', tone: 'down',
-        values: { rsi: 41.2, stochK: 28.5, stochD: 35.1, macd: -1240, macdSignal: -860, bbPercent: 0.24, ma20Gap: 2.3, ma60Gap: 6.8, volumeRatio: 1.42 } },
-      { name: 'SK하이닉스', code: '000660', price: '1,137,500', change: '-1.52%', tone: 'down',
-        values: { rsi: 55.8, stochK: 61.0, stochD: 66.4, macd: 8200, macdSignal: 9100, bbPercent: 0.58, ma20Gap: 4.2, ma60Gap: 12.5, volumeRatio: 1.08 } },
-      { name: 'KOSPI', code: '지수', price: '5,050.70', change: '-0.98%', tone: 'down',
-        values: { rsi: 47.9, stochK: 33.2, stochD: 40.8, macd: -12.4, macdSignal: -4.1, bbPercent: 0.31, ma20Gap: 0.8, ma60Gap: 4.9, volumeRatio: 1.15 } }
-    ]
-  },
   leadId: 1,
   topIds: [1, 2, 3, 4, 5],
   leadFacts: [
