@@ -78,8 +78,8 @@
       ]);
       const open = U.indices.some(x => x.status === 'OPEN'), at = U.indices[0]?.at, IX = Object.fromEntries(U.indices.map(x => [x.code, x])), KR = Object.fromEntries((KQ.quotes || []).map(q => [q.code, q]));
       const card = (x, help) => { const dg = x.price < 20 ? 3 : 2; return `<div class="us-stat"><small>${esc(x.name)}</small><b>${fmt(x.price, dg)}</b><span class="${tone(x.change)}">${arrow(x.change)} ${fmt(Math.abs(x.change), dg)} (${pct(x.ratio)})</span>${help ? `<em>${help}</em>` : ''}</div>`; };
-      const IH = { '.INX': '미국 대형주 500개 · 시가총액 가중', '.IXIC': '나스닥 상장 전 종목 · 기술주 비중 큼', '.DJI': '대표 30개 기업 · 주가 가중(가격이 큰 종목 영향 큼)', '.SOX': '반도체 설계·장비·생산 30개 기업', '.VIX': 'S&P500 옵션으로 계산한 향후 30일 예상 변동성 · 20 위면 불안이 큰 편으로 봄' };
-      const MH = { '달러인덱스': '유로·엔·파운드 등 6개 통화 대비 달러 가치', '국제유가(WTI)': '미국 서부텍사스산 원유 · 달러/배럴', '원/달러 환율': '1달러당 원화 · 오르면 원화 약세', '미국 국채 10년 금리': '' };
+      const IH = { '.INX': '미국 대형주 500개 · 시가총액 가중', '.IXIC': '나스닥 상장 전 종목 · 기술주 비중 큼', '.DJI': '대표 30개 기업 · 주가 가중(가격이 큰 종목 영향 큼)', '.SOX': '반도체 설계·장비·생산 30개 기업', '.VIX': 'S&P 500 지수 옵션 가격으로 계산한 향후 30일 예상 변동성 · 20 위면 불안이 큰 편으로 봄' };
+      const MH = { '달러인덱스': '유로·엔·파운드 등 6개 통화 대비 달러 가치', '국제유가(서부텍사스유)': '미국 서부텍사스산 원유 · 달러/배럴', '원/달러 환율': '1달러당 원화 · 오르면 원화 약세', '미국 국채 10년 금리': '' };
       const R = U.rates || {}, RL = Object.fromEntries((R.list || []).map(x => [x.code, x]));
       const rrow = (code, note) => { const x = RL[code]; return x ? `<tr><th scope="row">${esc(x.name)}</th><td>${x.price.toFixed(3)}%</td><td class="${tone(x.change)}">${bp(x.change)}</td><td>${note}</td></tr>` : ''; };
       const srow = (name, v, note) => v == null ? '' : `<tr class="us-spread"><th scope="row">${name}</th><td>${v > 0 ? '+' : ''}${v.toFixed(2)}%p</td><td>${v < 0 ? '<b class="down">역전</b>' : '정상'}</td><td>${note}</td></tr>`;
