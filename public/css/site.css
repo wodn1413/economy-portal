@@ -684,3 +684,17 @@ body{word-break:keep-all;overflow-wrap:break-word}
 }
 @media(max-width:420px){.dm-flow thead th:first-child{width:19%}.dm-flow td{font-size:13.5px}}
 .dm-health td small{white-space:normal}
+/* 차트: 외국인·기관 매수 시작 돼지꼬리 화살표 */
+.an-pigs{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.pig-at{position:absolute;line-height:0;filter:drop-shadow(0 0 1.5px var(--solid)) drop-shadow(0 0 1.5px var(--solid))}
+.pig-lbl{position:absolute;font-size:12px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;border:1.5px solid;background:var(--solid);white-space:nowrap}
+.lg-btn .pig{vertical-align:middle;margin-right:1px}
+/* 홈 맨 위 회원 현황 띠 */
+.member-top{margin:14px 0 0}.member-top .cm-strip{padding:12px 18px}
+@media(max-width:600px){.member-top .cm-strip img{width:44px;height:44px}}
+@media(max-width:600px){
+  .member-top .cm-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px}
+  .member-top .cm-strip img{display:none}
+  .member-top .cm-strip .btn{width:auto;min-height:44px;padding:10px 14px;font-size:15px;white-space:nowrap}
+  .member-top .cm-text strong{font-size:17px}.member-top .cm-text span{font-size:13.5px}
+}

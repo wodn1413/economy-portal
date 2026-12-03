@@ -12,6 +12,7 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="home">
 <main id="main" class="wrap">
+<section id="member-strip" class="member-top" aria-label="회원 현황"></section>
 <section class="mk-hero" aria-labelledby="hero-title">
   <div class="mk-text">
     <p class="mk-kicker"><span class="mk-dot" aria-hidden="true"></span><span id="mk-asof">매 거래일 자동 업데이트</span></p>
@@ -44,7 +45,7 @@
 <ol class="how-steps">
 <li class="panel-card"><span class="how-no">1</span><b>종목 이름을 검색해요</b><p>맨 위 초록 검색창에 <em>삼성전자</em>처럼 이름을 쓰고 <em>검색</em>을 눌러요. 초성(ㅅㅅㅈㅈ)도 돼요.</p><button type="button" class="btn" data-focus-search>검색창으로 가기</button></li>
 <li class="panel-card"><span class="how-no">2</span><b>차트와 설명을 봐요</b><p>가격, 외국인·기관 매매, 지지선·저항선이 나와요. <em>🔊 소리로 듣기</em>를 누르면 읽어 줘요.</p><a class="btn btn-ghost" href="/library?tab=indicator">차트 보는 법 배우기</a></li>
-<li class="panel-card"><span class="how-no">3</span><b>관심 종목으로 담아요</b><p>자주 보는 종목은 <em>☆ 관심 종목 담기</em>를 눌러 두면 다음에 홈 위쪽에서 바로 보여요.</p><button type="button" class="btn btn-ghost" id="how-size">글자 크게 보기</button></li>
+<li class="panel-card"><span class="how-no">3</span><b>관심 종목으로 담아요</b><p>자주 보는 종목은 <em>☆ 관심 종목 담기</em>를 눌러 두면 다음에 홈 위쪽에서 바로 보여요.</p><a class="btn btn-ghost" href="#analysis">관심 종목 담으러 가기</a></li>
 </ol><p class="how-tip">💡 글씨가 작으면 오른쪽 위 <b>글자 크게</b> 버튼을 누르세요. 휴대폰에서는 화면 아래 메뉴로 어디서든 이동할 수 있어요.</p></section>
 <section class="section" id="analysis" aria-labelledby="analysis-title">
 <div class="sec-head"><div><h2 id="analysis-title">종목 차트 · 수급 보기</h2><p>공개된 시세와 외국인·기관 매매 기록을 쉽게 정리해 보여드려요.</p></div><span id="an-source"></span></div>
@@ -77,8 +78,7 @@
 <section class="section" id="home-study"><div class="sec-head"><div><h2>공부방</h2><p>차트 읽는 법부터 요즘 테마, 미국 증시까지 쉬운 말로 정리했어요.</p></div><a class="link-more" href="/library">공부방 가기 ›</a></div><div class="grid grid-3"><a class="panel-card material study-card" href="/library?tab=indicator"><img src="/assets/img/study-indicator.svg" alt="" loading="lazy" width="400" height="240"><div class="study-body"><span class="kind">차트 공부</span><h3>보조지표 보는 방법</h3><p>캔들·이동평균선·골든크로스·지지선부터 RSI·MACD까지.</p><span class="study-lock">보러 가기 ›</span></div></a><a class="panel-card material study-card" href="/library?tab=theme"><img src="/assets/img/study-theme.svg" alt="" loading="lazy" width="400" height="240"><div class="study-body"><span class="kind">테마 · 일정</span><h3>앞으로 있을 테마</h3><p>다가오는 경제 일정과 요즘 뉴스에 많이 나오는 테마.</p><span class="study-lock">보러 가기 ›</span></div></a><a class="panel-card material study-card" href="/library?tab=us"><img src="/assets/img/study-us.svg" alt="" loading="lazy" width="400" height="240"><div class="study-body"><span class="kind">해외 증시</span><h3>미국은 현재</h3><p>미국 지수·금리·달러·유가와 대형 기술주, 미국 뉴스.</p><span class="study-lock">보러 가기 ›</span></div></a></div></section>
 <section class="section" id="home-market"><div class="sec-head"><div><h2>시장 정리</h2><p>매일 장이 끝나면 지수·투자자별 매매·이슈를 자동으로 정리해요.</p></div><a class="link-more" href="/research">지난 날짜 보기 ›</a></div><div id="home-market-list" class="grid grid-2"></div></section>
 <section class="section" id="home-week"><div class="sec-head"><div><h2>앞으로 2주 경제 일정</h2><p>증시에 영향을 줄 수 있는 발표를 한국 시간으로 정리했어요.</p></div><a class="link-more" href="/calendar">경제 달력 ›</a></div><ol id="week-line" class="week-line" aria-label="앞으로 2주 일정"></ol></section>
-<section class="section" id="member-strip" aria-label="회원 현황"></section>
 </main>
-<script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script>document.addEventListener("click",e=>{if(e.target.id==="how-size")document.getElementById("size-toggle").click()})</script><script src="/js/app.js"></script>
+<script src="/vendor/lightweight-charts-4.2.3.js"></script><script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script src="/js/app.js"></script>
 <script src="/js/ticker-live.js"></script><script src="/js/news-feed.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script><script>window.DAILY_HOME=1</script><script src="/js/daily.js"></script><script src="/js/hero-brief.js"></script><script src="/js/analysis.js"></script>
 </body></html>

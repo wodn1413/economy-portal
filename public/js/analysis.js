@@ -84,10 +84,15 @@
   }
   // 순매수 수량이 가장 많았던 날 (상위 n일)
   const topDays = (d, k, n = 3) => d.investors.filter(x => x[k] > 0).sort((a, b) => b[k] - a[k]).slice(0, n);
-  let layers = { lv: true, cross: true, frun: true, irun: true, big: true };
+  let layers = { lv: true, cross: true, frun: true, irun: true, big: true, start: true };
   try { const saved = JSON.parse(localStorage.getItem('chart-layers2')); if (saved) layers = { ...layers, ...saved }; } catch {}
   window.toggleChartLayer = k => { layers[k] = !layers[k]; try { localStorage.setItem('chart-layers2', JSON.stringify(layers)); } catch {} if (cache[current]) { const d = cache[current], I = compute(d); drawCharts(d, I); } };
   const COL = { ma20: '#F59E0B', ma60: '#10B981', res: '#E5323B', sup: '#2E6FE0', golden: '#E0A100', dead: '#4B5563', frn: '#0EA5E9', frun: 'rgba(14,165,233,0.55)', inst: '#8B5CF6', irun: 'rgba(139,92,246,0.55)', gband: 'rgba(224,161,0,0.28)', dband: 'rgba(75,85,99,0.22)' };
+  // 차트 아래 날짜 눈금: 한국어 (2026년 · 7월 · 16일)
+  const koTick = (t, type) => { const b = typeof t === 'string' ? { year: +t.slice(0, 4), month: +t.slice(5, 7), day: +t.slice(8, 10) } : typeof t === 'number' ? (dt => ({ year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() }))(new Date(t * 1000)) : t;
+    return type === 0 ? `${b.year}년` : type === 1 ? `${b.month}월` : `${b.day}일`; };
+  // 돼지꼬리 화살표(위쪽을 가리키는 곱슬 화살표) SVG
+  const pigtail = (c, h = 30) => `<svg class="pig" width="${Math.round(h * 0.7)}" height="${h}" viewBox="0 0 21 30" aria-hidden="true"><path d="M10.5 3v9c0 6-7 6.5-7 1.5S11.5 9 11.5 16s-4 10-7.5 12" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8.5 10.5 2 16 8.5" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   function legend() {
     const sw = (k, html) => `<button type="button" class="lg-btn" aria-pressed="${!!layers[k]}" onclick="toggleChartLayer('${k}')">${html}</button>`;
     $('an-legend').innerHTML = `<span><i style="background:${COL.ma20}"></i>20일 평균선</span><span><i style="background:${COL.ma60}"></i>60일 평균선</span>`
@@ -95,6 +100,7 @@
       + sw('cross', `<b style="color:${COL.golden}">▲</b>골든·<b style="color:${COL.dead}">▼</b>데드크로스`)
       + sw('frun', `<i class="band" style="background:${COL.frun}"></i>외국인 매수 기간`)
       + sw('irun', `<i class="band" style="background:${COL.irun}"></i>기관 매수 기간`)
+      + sw('start', `${pigtail(COL.frn, 14)}${pigtail(COL.inst, 14)}매수 시작`)
       + sw('big', `<i class="dot" style="background:${COL.frn}"></i><i class="dot" style="background:${COL.inst}"></i>많이 산 날`);
   }
   function chartNotes(d, I) {
@@ -120,9 +126,9 @@
     const LC = window.LightweightCharts, muted = css('--muted'), line = css('--line'), up = css('--up'), down = css('--down');
     el.innerHTML = '';
     const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight, layout: { background: { color: 'transparent' }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif', fontSize: 13 },
-      grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.13, bottom: 0.2 } }, timeScale: { borderVisible: false },
+      grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.13, bottom: 0.2 } }, timeScale: { borderVisible: false, tickMarkFormatter: koTick },
       watermark: { visible: true, text: d.name, fontSize: el.clientWidth < 560 ? 34 : 60, fontStyle: '800', color: 'rgba(120,130,140,0.13)', horzAlign: 'center', vertAlign: 'center' },
-      localization: { priceFormatter: p => won(p), dateFormat: 'yyyy-MM-dd' }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
+      localization: { locale: 'ko-KR', priceFormatter: p => won(p), dateFormat: 'yyyy-MM-dd' }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
     charts.push(ch);
     const days = new Set(d.candles.map(c => c.t)), X = crosses(d, I);
     // 골든·데드크로스 날: 세로 강조 막대
@@ -151,10 +157,36 @@
     const mk = [];
     if (layers.cross) X.forEach(x => mk.push(x.type === 'golden' ? { time: x.t, position: 'belowBar', color: COL.golden, shape: 'arrowUp', text: '골든크로스', size: 3 } : { time: x.t, position: 'aboveBar', color: COL.dead, shape: 'arrowDown', text: '데드크로스', size: 3 }));
     // 매수 시작 화살표: 글자는 가장 최근 2번만 (겹침 방지)
-    const startMk = (k, on, color, label) => { if (!on) return; const RR = runs(d, k); RR.forEach((r, i) => mk.push({ time: r.from, position: 'belowBar', color, shape: 'arrowUp', text: i >= RR.length - 2 ? label : '', size: 1.6 })); };
-    startMk('foreign', layers.frun, COL.frn, '외국인 매수 시작'); startMk('institution', layers.irun, COL.inst, '기관 매수 시작');
     if (layers.big) { topDays(d, 'foreign').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.frn, shape: 'circle', text: '', size: 1.4 })); topDays(d, 'institution').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.inst, shape: 'circle', text: '', size: 1.4 })); }
     candle.setMarkers(mk.filter(m => days.has(m.time)).sort((a, b) => a.time.localeCompare(b.time)));
+    // 외국인·기관 매수 시작: 캔들 아래 돼지꼬리 화살표 + 겹치지 않을 때만 이름표
+    if (layers.start) {
+      const ov = document.createElement('div'); ov.className = 'an-pigs'; el.appendChild(ov);
+      const byT = new Map(d.candles.map(x => [x.t, x]));
+      const starts = [...runs(d, 'foreign').map(r => ({ t: r.from, k: 'f' })), ...runs(d, 'institution').map(r => ({ t: r.from, k: 'i' }))].filter(s => byT.has(s.t));
+      const both = new Set(starts.filter(s => s.k === 'f').map(s => s.t).filter(t => starts.some(s => s.k === 'i' && s.t === t)));
+      const drawPigs = () => {
+        const W = el.clientWidth, H = el.clientHeight - 30, boxes = [], arrows = []; let html = '';
+        const pos = [];
+        for (const s of starts.sort((a, b) => a.t.localeCompare(b.t))) {
+          let x = ch.timeScale().timeToCoordinate(s.t), y = candle.priceToCoordinate(byT.get(s.t).l);
+          if (x == null || y == null || x < 4 || x > W - 70) continue;
+          if (both.has(s.t)) x += s.k === 'f' ? -7 : 7;
+          const top = Math.min(y + 4, H - 34); pos.push({ s, x, top }); arrows.push({ x: x - 11, y: top, w: 22, h: 30 }); }
+        const hit = (bx, by, bw, bh) => arrows.some(a => bx < a.x + a.w && a.x < bx + bw && by < a.y + a.h && a.y < by + bh) || boxes.some(b => bx < b.x + b.w + 4 && b.x < bx + bw + 4 && by < b.y + 22 && b.y < by + bh + 2);
+        for (const { s, x, top } of pos.reverse()) {
+          const c = s.k === 'f' ? COL.frn : COL.inst, name = s.k === 'f' ? '외국인' : '기관';
+          html += `<span class="pig-at" style="left:${(x - 10.5).toFixed(1)}px;top:${top.toFixed(1)}px">${pigtail(c)}</span>`;
+          // 이름표: 다른 이름표와 겹치면 생략 (마우스를 올리면 위 정보 줄에 나옴)
+          const lw = (name.length + 5) * 12 + 14, lx = Math.max(2, Math.min(W - lw - 60, x - lw / 2)), ly = top + 31;
+          if (ly + 18 < H && !hit(lx, ly, lw, 20)) {
+            boxes.push({ x: lx, y: ly, w: lw }); html += `<span class="pig-lbl" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;color:${c};border-color:${c}">${name} 매수 시작</span>`; }
+        }
+        ov.innerHTML = html;
+      };
+      let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPigs); };
+      ch.timeScale().subscribeVisibleLogicalRangeChange(later); ch.timeScale().subscribeSizeChange?.(later); setTimeout(drawPigs, 60);
+    }
     // 띠 이름표 + 종목 이름·마우스 올린 날의 정보
     el.insertAdjacentHTML('beforeend', `${layers.frun ? `<span class="strip-lbl" style="top:${Math.round((el.clientHeight - 28) * 0.005)}px;color:${COL.frn}">외국인 매수 기간</span>` : ''}${layers.irun ? `<span class="strip-lbl" style="top:${Math.round((el.clientHeight - 28) * 0.048)}px;color:${COL.inst}">기관 매수 기간</span>` : ''}`);
     const inv = new Map(d.investors.map(x => [x.t, x])), cIdx = new Map(d.candles.map((x, i) => [x.t, i])), xt = new Map(X.map(x => [x.t, x.type]));
