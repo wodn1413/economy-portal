@@ -59,7 +59,7 @@
     content.innerHTML = `<p style="font-size:14px">뉴스와 자료를 자유롭게 볼 수 있습니다.</p><button class="btn btn-block" id="member-view">전체 자료 보기 →</button>`;
     content.querySelector('#member-view').onclick = () => { dialog.close(); openMaterialsPage(); };
   }
-  const INTERESTS = window.SITE_CONFIG?.interests || ['AI보조지표', '전자책', '반도체ETF 히든종목', '내종목 진단받기', '2027년 관심종목은 무엇일까?'];
+  const INTERESTS = window.SITE_CONFIG?.interests || ['보조지표 보는 법', '주식 공부 전자책', '반도체·ETF 산업 공부', '내 종목 차트 직접 보기', '2027년 시장·산업 전망 자료'];
   const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const phoneFmt = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`; };
   function render() {

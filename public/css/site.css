@@ -208,3 +208,7 @@ html[data-size=lg] body{zoom:1.15}
 .interest-box{border:0;padding:0;margin:6px 0 4px;display:grid;gap:8px}.interest-box legend{font-weight:900;font-size:17px;margin-bottom:8px;padding:0}.interest-box legend small{font-weight:600;color:var(--muted);font-size:13px;margin-left:4px}
 .interest{display:flex !important;align-items:center;gap:12px;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--solid);cursor:pointer;font-size:17px !important;font-weight:800}.interest input{width:24px;height:24px;accent-color:var(--accent);flex:none}.interest:has(input:checked){border-color:var(--accent);background:var(--soft)}
 .big-form .consent{font-size:16px}.big-form .consent input{width:22px;height:22px}.big-form .btn-block{font-size:18px;padding:15px}
+.legal-note{line-height:1.7}.ind-note.legal-note{background:var(--soft);border-radius:14px;padding:12px 14px;color:var(--ink)}
+.an-edu{color:var(--muted);font-size:.9em}.an-table tr.is-both td:first-child{color:#7c3aed;font-weight:800}
+.an-hero .an-keys .an-key b{font-size:20px}
+.an-more .an-table{min-width:520px}.an-more .an-table td:first-child{white-space:nowrap}

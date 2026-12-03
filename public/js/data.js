@@ -27,11 +27,11 @@ window.PORTAL_DATA = {
   articles: [
     { id: 1, category: '핫토픽', tag: '반도체', title: '엔비디아 실적 D-1, 삼성전자·SK하이닉스 수급 점검', date: '2026-11-17 11:40', author: '편집부',
       summary: '외국인 현물 매도가 오전 내내 확대됐습니다. 실적 발표 이후 시나리오를 세 가지로 정리합니다.',
-      body: ['17일 오전 외국인은 코스피 현물에서 8,000억 원 넘게 순매도했습니다. 반도체 양대 종목이 하락을 주도했습니다.', '엔비디아 3분기 실적은 한국시간 18일 새벽에 나옵니다. 가이던스가 시장 기대(약 560억 달러)를 넘는지가 핵심입니다.', '시나리오별 체크 가격은 종목 리서치 자료에서 확인하세요.'] },
+      body: ['17일 오전 외국인은 코스피 현물에서 8,000억 원 넘게 순매도했습니다. 반도체 양대 종목이 하락을 주도했습니다.', '엔비디아 3분기 실적은 한국시간 18일 새벽에 나옵니다. 가이던스가 시장 기대(약 560억 달러)를 넘는지가 핵심입니다.', '시나리오별 주요 일정과 지표는 리서치 자료에서 정리했습니다.'] },
     { id: 2, category: '경제·증시', tag: '증시', title: '코스피 5,000선 공방, 개인 매수 vs 외국인 매도', date: '2026-11-17 10:20', author: '편집부', summary: '5,000선은 심리적 지지선입니다. 수급 주체별 흐름을 정리했습니다.', body: ['개인은 1조 원 가까이 순매수하며 지수를 받쳤습니다.', '선물 시장에서는 외국인이 소폭 순매수로 전환했습니다.'] },
     { id: 3, category: '글로벌', tag: '미국 증시', title: '미 국채 10년물 4.1%대 안착, 성장주에 우호적', date: '2026-11-17 08:30', author: '편집부', summary: '금리 하락은 기술주 밸류에이션 부담을 낮춥니다.', body: ['16일 미 국채 10년물 수익률은 4.12%로 마감했습니다.'] },
     { id: 4, category: '정치', tag: '정책', title: '반도체 특별법 시행령 입법예고, 세액공제 범위 확대', date: '2026-11-16 17:00', author: '편집부', summary: '시설투자 세액공제 범위에 후공정 장비가 포함됐습니다.', body: ['입법예고 기간은 12월 초까지입니다.'] },
-    { id: 5, category: '사회이슈', tag: '사회', title: '연말 소비 심리 지수 반등, 유통주 관심', date: '2026-11-16 15:10', author: '편집부', summary: '소비자심리지수가 석 달 만에 100을 회복했습니다.', body: ['한국은행 11월 소비자동향조사 결과입니다.'] }
+    { id: 5, category: '사회이슈', tag: '사회', title: '연말 소비 심리 지수 반등, 유통업계 주목', date: '2026-11-16 15:10', author: '편집부', summary: '소비자심리지수가 석 달 만에 100을 회복했습니다.', body: ['한국은행 11월 소비자동향조사 결과입니다.'] }
   ]
 };
 // 자료실 공개 목록(미리보기·잠금 표시용). full:false
@@ -41,15 +41,15 @@ window.ROOM_DATA = {
     { date: '2026-11-13', label: '11월 13일 목요일', status: '일별 자료', basis: '국내 관측일 2026-11-13',
       docs: [
         { title: '오늘의 시장 브리핑', tag: 'MARKET JOURNAL', description: '국내 지수와 미국장·환율·금리·유가 비교.', pages: 2, preview: 'assets/teasers/sample-brief.svg' },
-        { title: '종목별 관찰 노트', tag: 'EQUITY NOTES', description: 'SK하이닉스 · 삼성전자 관찰 가격.', pages: 3, preview: 'assets/teasers/sample-notes.svg' } ] },
+        { title: '종목별 수급·공시 정리', tag: 'EQUITY NOTES', description: 'SK하이닉스 · 삼성전자 수급과 공시 정리.', pages: 3, preview: 'assets/teasers/sample-notes.svg' } ] },
     { date: '2026-11-14', label: '11월 14일 금요일', status: '일별 자료', basis: '국내 관측일 2026-11-14',
       docs: [
         { title: '오늘의 시장 브리핑', tag: 'MARKET JOURNAL', description: '국내 지수와 미국장·환율·금리·유가 비교.', pages: 2, preview: 'assets/teasers/sample-brief.svg' },
-        { title: '종목별 관찰 노트', tag: 'EQUITY NOTES', description: 'SK하이닉스 · 삼성전자 관찰 가격.', pages: 3, preview: 'assets/teasers/sample-notes.svg' } ] }
+        { title: '종목별 수급·공시 정리', tag: 'EQUITY NOTES', description: 'SK하이닉스 · 삼성전자 수급과 공시 정리.', pages: 3, preview: 'assets/teasers/sample-notes.svg' } ] }
   ],
   materials: [
     { kind: 'book', title: '코스피 20000의 시대', tag: 'E-BOOK', description: '전자책 (회원 전용 전체 열람).' },
-    { kind: 'pdf', title: '매수·매도 타점 체크리스트', tag: 'CHECKLIST', description: '진입·청산 전 점검 항목.' },
+    { kind: 'pdf', title: '차트 지표 읽는 법 체크리스트', tag: 'CHECKLIST', description: '지표를 읽을 때 확인하는 항목.' },
     { kind: 'pdf', title: '보조지표 사용법 + Pine 템플릿', tag: 'INDICATOR', description: '지표 설명서와 트레이딩뷰 템플릿.', template: true }
   ]
 };

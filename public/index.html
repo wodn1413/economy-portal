@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>주식인사이트</title>
-<meta name="description" content="주요 경제 뉴스와 해설, 삼성전자·SK하이닉스 시황, 날짜별 리서치 자료를 한곳에서.">
+<meta name="description" content="코스피·코스닥 종목의 차트와 외국인·기관 매매 기록, 경제 뉴스를 쉽게 정리한 정보·교육 사이트.">
 <meta property="og:title" content="주식인사이트"><meta property="og:image" content="/assets/og-image.svg">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
@@ -14,29 +14,25 @@
 <main id="main" class="wrap">
 <h1 class="sr-only">주식인사이트 종목 분석과 뉴스</h1>
 <section class="section" id="analysis" aria-labelledby="analysis-title">
-<div class="section-heading"><div><span class="eyebrow">TODAY'S STOCK</span><h2 id="analysis-title">오늘의 종목 체크</h2><p>지금 사도 되는 가격인지, 외국인·기관이 사고 있는지 한눈에 보여드려요.</p></div><span id="an-source"></span></div>
+<div class="section-heading"><div><span class="eyebrow">STOCK DATA</span><h2 id="analysis-title">종목 차트 · 수급 보기</h2><p>공개된 시세와 외국인·기관 매매 기록을 쉽게 정리해 보여드려요.</p></div><span id="an-source"></span></div>
 <div class="glass-card an-search"><label for="an-q">🔍 종목 찾기</label>
 <div class="an-search-box"><input id="an-q" type="search" inputmode="search" placeholder="종목 이름 또는 번호" autocomplete="off"><button id="an-q-btn" class="btn" type="button">검색</button><ul id="an-results" class="an-results" role="listbox" aria-label="검색 결과" hidden></ul></div>
 <p class="an-search-tip">초성으로도 찾을 수 있어요 (예: ㅅㅅㅈㅈ) · <a href="/stocks">전체 종목 목록 보기 →</a></p>
 <div id="an-tabs" class="an-quick" aria-label="빠른 종목 선택"></div></div>
 <p id="an-status" class="an-status" role="status"></p>
 <div id="an-summary" class="glass-card an-hero"></div>
-<div class="glass-card an-chart-wrap"><div class="an-legend"><span><i style="background:#f59e0b"></i>20일 평균선</span><span><i style="background:#10b981"></i>60일 평균선</span><span><b class="up">▲BUY</b> <b class="down">▼SELL</b> 신호</span><span><i class="dot" style="background:#7c3aed"></i>외국인·기관이 같이 산 날</span><span><i class="dash"></i>매수 관심 가격</span></div><div id="an-chart" class="an-chart"></div></div>
-<details class="glass-card an-more"><summary>자세히 보기 <small>가격대 표 · 신호 기록 · 외국인·기관 매매 · 보조지표</small></summary>
-<h3 class="an-sub">판단 근거</h3><ul id="an-checks" class="an-checks"></ul>
-<div class="an-grid"><div class="an-box"><h3>가격대 표</h3><div id="an-levels" class="an-scroll"></div></div><div class="an-box"><h3>최근 매수·매도 신호</h3><div id="an-signals" class="an-scroll"></div></div></div>
-<div class="an-box"><h3>최근 10일 투자자별 순매수</h3><div id="an-flows" class="an-scroll"></div></div>
-<h3 class="an-sub">보조지표</h3><div id="indicator-board" class="ind-grid"></div>
-<h3 class="an-sub">계산 방법</h3><ul class="an-rules">
-<li><b class="up">BUY</b>: MACD 골든크로스(RSI 65 미만), RSI 30 상향 돌파, 거래량 1.3배 이상 실린 20일선 돌파 중 하나. 같은 신호는 5거래일 안에 반복하지 않습니다.</li>
-<li><b class="down">SELL</b>: MACD 데드크로스(RSI 35 초과), RSI 70 하향 이탈, 거래량 1.3배 이상 실린 20일선 이탈 중 하나.</li>
-<li>지지·저항(목표): 최근 120거래일의 전후 5일 기준 저점·고점을 1.5% 범위로 묶은 가격대입니다.</li>
-<li>매수 관심 가격: 1차 지지선(또는 볼린저 하단)과 20일선 사이입니다. 손절 가격은 지지선 2% 아래입니다.</li>
-<li>외국인·기관 평균 매수가: 최근 20일 중 순매수한 날의 종가를 순매수 수량으로 가중평균한 추정치입니다.</li>
-<li>오늘의 판단: 20일선 위, MACD 상승, RSI 40~70, 외국인 5일 순매수, 기관 5일 순매수 중 4개 이상이면 좋음, 1개 이하면 조심입니다.</li>
-<li>외국인·기관 매매는 장 마감 후 확정되어 하루 늦게 반영됩니다.</li></ul>
+<div class="glass-card an-chart-wrap"><div class="an-legend"><span><i style="background:#f59e0b"></i>20일 평균선</span><span><i style="background:#10b981"></i>60일 평균선</span><span><i class="dot" style="background:#7c3aed"></i>외국인·기관이 같은 날 함께 순매수한 날</span><span>아래 막대: 거래량</span></div><div id="an-chart" class="an-chart"></div></div>
+<details class="glass-card an-more"><summary>자세히 보기 <small>가격 기록 · 투자자별 매매 · 보조지표 · 용어 설명</small></summary>
+<div class="an-grid"><div class="an-box"><h3>가격 기록</h3><div id="an-levels" class="an-scroll"></div></div><div class="an-box"><h3>최근 10일 투자자별 순매수 (주)</h3><div id="an-flows" class="an-scroll"></div></div></div>
+<h3 class="an-sub">보조지표 (계산값)</h3><div id="indicator-board" class="ind-grid"></div>
+<h3 class="an-sub">용어 설명</h3><ul class="an-rules">
+<li><b>이동평균선</b>: 최근 20일·60일 종가의 평균을 이은 선이에요.</li>
+<li><b>순매수 · 순매도</b>: 그날 산 주식 수에서 판 주식 수를 뺀 값이에요. 외국인·기관 자료는 장 마감 후 확정되어 하루 늦게 반영돼요.</li>
+<li><b>볼린저밴드</b>: 20일 평균가를 중심으로 표준편차 2배 위·아래에 그린 선이에요.</li>
+<li><b>RSI · 스토캐스틱 · MACD</b>: 가격 움직임을 수식으로 계산한 보조지표예요. 같은 값이라도 해석은 사람마다 다르고, 미래 가격을 알려주지 않아요.</li>
+</ul>
 </details>
-<p class="ind-note">규칙으로 계산한 참고 자료이며 매수·매도 권유나 수익 보장이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.</p>
+<p class="ind-note legal-note">이 화면은 공개된 시세와 거래 자료를 정리한 <b>정보·교육용 자료</b>입니다. 특정 종목의 매수·매도를 권유하거나 투자 판단을 대신하지 않으며, 개별 투자 상담을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다. 시세 출처: 네이버 증권</p>
 </section>
 <section class="section" id="home-library"><div class="section-heading"><div><span class="eyebrow">LIBRARY</span><h2>투자를 읽는 자료실</h2><p>기업의 숫자부터 내 판단의 기록까지.</p></div><a class="link-more" href="/library">전체 자료 ↗</a></div><div id="home-materials-container" class="grid grid-3"></div></section>
 
@@ -53,7 +49,7 @@
   <aside style="display:grid;gap:16px;align-content:start">
     <div class="glass-card widget widget-emerald"><span class="pill" style="color:#047857">시장 브리핑</span><h4>오늘 시황과 종목 리서치</h4><p>미국장과 국내 수급, 주요 뉴스와 가격 기준을 정리한 <strong>날짜별 시황·후보 설명서</strong>를 확인하세요.</p><a class="btn btn-block" style="background:#059669" href="/research">시황·리서치 보기 →</a></div>
     <div class="glass-card widget"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px"><strong style="font-size:14px">🔴 주요 뉴스 · 이슈</strong><span class="eyebrow">HOT 5</span></div><div class="ranking" id="studio-ranking"></div></div>
-    <div class="glass-card widget widget-dark"><span class="pill">MEMBER ARCHIVE</span><h4>코스피 20000의 시대</h4><p>전자책과 보조지표·사용법, 매수매도 타점 체크리스트를 한곳에서 확인하세요.</p><button class="btn btn-block" onclick="openMaterialsPage()">자료실 전체 보기 →</button></div>
+    <div class="glass-card widget widget-dark"><span class="pill">MEMBER ARCHIVE</span><h4>코스피 20000의 시대</h4><p>전자책과 보조지표·사용법, 차트 지표 읽는 법 체크리스트를 한곳에서 확인하세요.</p><button class="btn btn-block" onclick="openMaterialsPage()">자료실 전체 보기 →</button></div>
     <div class="glass-card widget" id="semiconductor-radar"><span class="eyebrow">삼전 · 하이닉스</span><h4 style="margin-top:4px">반도체 마켓 리모컨</h4><div class="remote-tabs"><button data-stock="0" onclick="selectRadar(0)" aria-pressed="true">삼성전자</button><button data-stock="1" onclick="selectRadar(1)" aria-pressed="false">SK하이닉스</button></div><div id="radar-cards"></div></div>
   </aside>
 </div></section>

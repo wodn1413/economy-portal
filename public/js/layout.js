@@ -26,7 +26,7 @@
   const bottom = `
   <footer class="site-footer">${brand}<p>${C.tagline || ''}</p>
     <div class="footer-links"><a href="/news">뉴스·이슈</a><a href="/research">시황 자료실</a><button onclick="openAuthModal('login')">로그인</button><button onclick="openAuthModal('signup')">회원가입·개인정보 안내</button></div>
-    <small>출처 기반 요약·분석. 시세와 자료는 각 항목에 표시된 기준 시점의 값입니다.</small><small>© 2026 ${C.siteName}</small></footer>
+    <small class="legal-note">${C.siteName}는 공개된 시세·뉴스·공시를 정리한 정보·교육 사이트입니다. 특정 종목의 매수·매도를 권유하지 않고 투자 판단을 대신하지 않으며, 1:1 투자 상담이나 유료 종목 추천을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다.</small><small>시세 출처: 네이버 증권. 시세와 자료는 각 항목에 표시된 기준 시점의 값입니다.</small><small>© 2026 ${C.siteName}</small></footer>
   <button id="kakao-fab" class="kakao-fab" type="button" hidden>${KAKAO_ICON} 카카오톡 문의</button>
   <dialog id="article-modal" aria-labelledby="read-title"><div class="dialog-box">
     <div class="dialog-head"><span id="read-tag" class="read-tag"></span><button class="icon-button" onclick="closeArticleReader()" aria-label="닫기">✕</button></div>

@@ -24,7 +24,7 @@ const siteURL = () => (process.env.SITE_URL || process.env.URL || 'http://localh
 const normNick = v => String(v || '').normalize('NFKC').trim();
 const normId = v => String(v || '').normalize('NFKC').trim().toLowerCase();
 const NICK_RE = /^[\w가-힣]{2,20}$/u, ID_RE = /^[a-z0-9_]{2,20}$/, PHONE_RE = /^01[016789]\d{7,8}$/;
-export const INTERESTS = ['AI보조지표', '전자책', '반도체ETF 히든종목', '내종목 진단받기', '2027년 관심종목은 무엇일까?'];
+export const INTERESTS = ['보조지표 보는 법', '주식 공부 전자책', '반도체·ETF 산업 공부', '내 종목 차트 직접 보기', '2027년 시장·산업 전망 자료'];
 const digits = v => String(v || '').replace(/\D/g, '');
 const cleanInterests = v => (Array.isArray(v) ? v : []).filter(x => INTERESTS.includes(x));
 const cleanNote = v => String(v || '').trim().slice(0, 300);

@@ -11,7 +11,7 @@ async function get(url, type = 'json') {
 }
 
 // 일봉: date|open|high|low|close|volume
-export async function naverCandles(code, count = 220) {
+export async function naverCandles(code, count = 260) {
   const xml = await get(`https://fchart.stock.naver.com/sise.nhn?symbol=${code}&timeframe=day&count=${count}&requestType=0`, 'text');
   const out = [...xml.matchAll(/data="(\d{8})\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)"/g)]
     .map(m => ({ t: day(m[1]), o: +m[2], h: +m[3], l: +m[4], c: +m[5], v: +m[6] }))

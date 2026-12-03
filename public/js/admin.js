@@ -4,7 +4,7 @@
   const API = '/.netlify/functions/admin', $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const phone = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p;
-  const INTERESTS = ['AI보조지표', '전자책', '반도체ETF 히든종목', '내종목 진단받기', '2027년 관심종목은 무엇일까?'];
+  const INTERESTS = ['보조지표 보는 법', '주식 공부 전자책', '반도체·ETF 산업 공부', '내 종목 차트 직접 보기', '2027년 시장·산업 전망 자료'];
   let all = [];
   const call = (path, body) => fetch(API + path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': '1' }, body: JSON.stringify(body) });
   const show = logged => { $('adm-login').hidden = logged; $('adm-main').hidden = !logged; $('adm-logout').hidden = !logged; if (!logged) $('adm-pw').focus(); };

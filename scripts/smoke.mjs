@@ -19,9 +19,9 @@ try {
   r = await call('/referral?ref=db-3tc93'); assert((await r.json()).label === '정석', '추천 코드 db-3tc93 → 정석');
   r = await call('/referral?ref=nope'); assert((await r.json()).slug === null, '없는 추천 코드 → null');
   r = await call('/nickname?value=테스터'); assert((await r.json()).available === true, '닉네임 사용 가능');
-  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['전자책', '내종목 진단받기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }); assert(r.status === 403, 'CSRF 없는 POST 는 403');
-  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['전자책', '내종목 진단받기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '테스터' && s.member.interests.join() === '전자책,내종목 진단받기', '가입 성공 (관심 항목 저장, 없는 항목은 제외)');
-  r = await call('/register', { ...({ password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['전자책', '내종목 진단받기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }), nickname: '다른사람' }, { csrf }); assert(r.status === 409, '같은 휴대폰 번호 재가입 → 409');
+  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }); assert(r.status === 403, 'CSRF 없는 POST 는 403');
+  r = await call('/register', { password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '테스터' && s.member.interests.join() === '주식 공부 전자책,내 종목 차트 직접 보기', '가입 성공 (관심 항목 저장, 없는 항목은 제외)');
+  r = await call('/register', { ...({ password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-1234-5678', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, ref: 'db-3tc93' }), nickname: '다른사람' }, { csrf }); assert(r.status === 409, '같은 휴대폰 번호 재가입 → 409');
   r = await call('/nickname?value=테스터'); assert((await r.json()).available === false, '가입 후 닉네임 중복 → 불가');
   r = await call('/session'); s = await r.json(); assert(s.authenticated && s.provider === 'local', '가입 후 세션 유지');
   r = await call('/materials'); s = await r.json(); assert(r.ok && s.full === true && s.days.length, '회원 전용 자료 목록 수신');
@@ -29,7 +29,7 @@ try {
   r = await call('/materials'); assert(r.status === 401, '비회원 자료 요청 → 401');
   r = await call('/login', { phone: '010-1234-5678', password: 'wrong' }, { csrf }); assert(r.status === 401, '틀린 비밀번호 → 401');
   r = await call('/login', { phone: '01012345678', password: 'pass234' }, { csrf }); assert(r.ok, '휴대폰 번호로 로그인 성공');
-  r = await call('/profile', { name: '홍길동', nickname: '새닉네임', interests: ['AI보조지표'] }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '새닉네임' && s.member.interests[0] === 'AI보조지표', '회원정보 수정');
+  r = await call('/profile', { name: '홍길동', nickname: '새닉네임', interests: ['보조지표 보는 법'] }, { csrf }); s = await r.json(); assert(r.ok && s.member.nickname === '새닉네임' && s.member.interests[0] === '보조지표 보는 법', '회원정보 수정');
   r = await call('/start/kakao?ref=db-3tc93'); const loc = r.headers.get('location') || '';
   assert(r.status === 303 && loc.startsWith('https://kauth.kakao.com/oauth/authorize?') && loc.includes('client_id=dummy-rest-key') && loc.includes(encodeURIComponent('http://localhost:8899/.netlify/functions/member-auth/callback/kakao')) && /state=[^&]+\.db-3tc93/.test(loc), '카카오 시작 → kauth 리다이렉트 + state 쿠키 + ref 전달');
   assert(jar['room-state'], 'state 쿠키 저장');
@@ -43,7 +43,7 @@ try {
   r = await fetch(A + '/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': '1' }, body: JSON.stringify({ password: 'admin-test-pw' }) });
   const adm = (r.headers.getSetCookie?.() || [])[0]?.split(';')[0]; assert(r.ok && adm, '관리자 로그인');
   r = await fetch(A + '/members', { headers: { cookie: adm } }); s = await r.json(); assert(r.ok && s.members.length === 1 && s.members[0].phone === '01012345678' && s.members[0].referral === '정석' && !('passwordHash' in s.members[0]), '관리자: 회원 목록 (비밀번호 제외)');
-  r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-1234-5678') && csv.includes('AI보조지표'), '관리자: CSV 다운로드');
+  r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-1234-5678') && csv.includes('보조지표 보는 법'), '관리자: CSV 다운로드');
   r = await fetch(A + '/members', { headers: { cookie: 'room-session=' + jar['room-session'] } }); assert(r.status === 401, '관리자: 일반 회원 쿠키로는 접근 불가');
   r = await fetch('http://localhost:8899/.netlify/functions/stock-data?code=abc'); assert(r.status === 400, '잘못된 종목 번호 → 400');
   for (const p of ['/', '/news', '/library', '/research', '/calendar', '/hot-topics', '/stocks', '/admin']) { r = await fetch('http://localhost:8899' + p); assert(r.ok && (await r.text()).includes('<main'), '페이지 ' + p); }
