@@ -139,3 +139,21 @@ dialog{border:0;padding:0;background:transparent;color:inherit;max-width:min(560
 .an-table tr.is-now td{background:var(--soft);font-weight:800}.an-table tr.is-zone td{background:rgba(124,58,237,.09)}.an-table tr.is-zone td:first-child{color:#7c3aed;font-weight:800}.an-table tr.is-stop td:first-child{color:var(--down);font-weight:800}
 .an-rules{margin-top:12px;font-size:12px}.an-rules summary{cursor:pointer;font-weight:800;font-size:13px}.an-rules ul{margin:10px 0 0;padding-left:18px;color:var(--muted);line-height:1.8}
 html,body{overflow-x:clip}
+/* ---- 오늘의 종목 체크 (쉬운 요약) ---- */
+.an-hero{padding:20px;margin-bottom:12px;display:grid;gap:16px}
+.an-hero-top{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;justify-content:space-between}
+.an-price strong{display:block;font-size:34px;line-height:1.15}.an-price .won{font-size:18px;margin-left:2px;font-weight:800}.an-chg{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.an-verdict{min-width:150px;padding:12px 18px;border-radius:16px;text-align:center}.an-verdict strong{display:block;font-size:26px;line-height:1.2}.an-verdict em{font-style:normal;font-size:11px;color:var(--muted)}
+.an-verdict.an-up{background:rgba(229,62,62,.1)}.an-verdict.an-down{background:rgba(49,130,246,.1)}
+.an-say{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;line-height:1.55}.an-say li{padding-left:14px;position:relative}.an-say li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.an-keys{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.an-key{border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:var(--solid)}.an-key small{display:block;font-size:12px;font-weight:800;color:var(--muted)}.an-key b{display:block;font-size:18px;margin:2px 0;font-variant-numeric:tabular-nums}.an-key em{font-style:normal;font-size:12px;color:var(--muted)}
+.an-key.k-zone{border-color:#7c3aed55;background:rgba(124,58,237,.07)}.an-key.k-zone small{color:#7c3aed}.an-key.k-target small{color:var(--up)}.an-key.k-stop small{color:#64748b}
+.an-who{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.an-who p{grid-column:1/-1;margin:0;font-size:13px;font-weight:800}
+.an-who-item{background:var(--soft);border-radius:12px;padding:10px 12px}.an-who-item small{display:block;font-size:12px;color:var(--muted);font-weight:700}.an-who-item b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.an-who-item em{font-style:normal;font-size:11px;color:var(--muted)}
+.an-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ee59d;margin-right:4px;vertical-align:1px;animation:pulse 1.6s infinite}
+.an-more{padding:4px 16px;margin-bottom:10px}.an-more>summary{cursor:pointer;font-weight:800;padding:12px 0;font-size:15px}.an-more>summary small{font-weight:600;color:var(--muted);font-size:12px;margin-left:6px}
+.an-more .an-box{padding:6px 0 10px}.an-more .an-grid{margin-bottom:0}.an-rules{margin:0 0 14px;padding-left:18px;color:var(--muted);line-height:1.8;font-size:12px}
+@media(max-width:600px){.an-hero{padding:16px}.an-price strong{font-size:28px}.an-verdict{flex:1;min-width:0}.an-who-item{padding:8px}.an-who-item b{font-size:14px}.an-say{font-size:14px}.an-chart{height:300px}}
+@media(max-width:600px){#analysis .section-heading{flex-direction:column;align-items:flex-start;gap:8px}
+.an-keys{grid-template-columns:1fr;gap:6px}.an-key{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:10px 12px}.an-key small{grid-row:1/3}.an-key b{font-size:16px;margin:0;text-align:right}.an-key em{text-align:right;font-size:11px}}

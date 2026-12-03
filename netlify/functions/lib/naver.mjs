@@ -1,0 +1,48 @@
+// 네이버 증권 공개 데이터 (공식 API 아님 → 형식이 바뀌면 멈출 수 있음. 장기적으로는 한국투자증권 API 사용 권장)
+const UA = { 'user-agent': 'Mozilla/5.0 (compatible; StockInsight/1.0)', accept: '*/*' };
+const num = s => Number(String(s ?? '').replace(/[^\d.-]/g, '')) || 0;
+const signed = (v, x) => { const n = Math.abs(num(v)), k = x?.compareToPreviousPrice?.name || ''; return /FALL|LOWER/.test(k) ? -n : /RIS|UPPER/.test(k) ? n : num(v); };
+const day = s => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+async function get(url, type = 'json') {
+  const ctl = AbortSignal.timeout(8000);
+  const res = await fetch(url, { headers: UA, signal: ctl });
+  if (!res.ok) throw new Error(`naver ${res.status} ${new URL(url).pathname}`);
+  return type === 'json' ? res.json() : res.text();
+}
+
+// 일봉: date|open|high|low|close|volume
+export async function naverCandles(code, count = 220) {
+  const xml = await get(`https://fchart.stock.naver.com/sise.nhn?symbol=${code}&timeframe=day&count=${count}&requestType=0`, 'text');
+  const out = [...xml.matchAll(/data="(\d{8})\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)"/g)]
+    .map(m => ({ t: day(m[1]), o: +m[2], h: +m[3], l: +m[4], c: +m[5], v: +m[6] }))
+    .filter(x => x.c > 0);
+  if (out.length < 30) throw new Error('naver candles: too few rows');
+  return out;
+}
+
+// 투자자별 순매수(주) — 최근 60거래일, 오래된 날 → 최근 순
+export async function naverInvestors(code) {
+  const rows = await get(`https://m.stock.naver.com/api/stock/${code}/trend?pageSize=60`);
+  if (!Array.isArray(rows)) throw new Error('naver trend: bad format');
+  return rows.map(r => ({ t: day(r.bizdate), foreign: num(r.foreignerPureBuyQuant), institution: num(r.organPureBuyQuant), individual: num(r.individualPureBuyQuant) }))
+    .sort((a, b) => a.t.localeCompare(b.t));
+}
+
+const quoteOf = x => ({ code: x.itemCode, name: x.stockName, price: num(x.closePriceRaw ?? x.closePrice), change: signed(x.compareToPreviousClosePriceRaw ?? x.compareToPreviousClosePrice, x), ratio: signed(x.fluctuationsRatioRaw ?? x.fluctuationsRatio, x), open: num(x.openPriceRaw ?? x.openPrice), high: num(x.highPriceRaw ?? x.highPrice), low: num(x.lowPriceRaw ?? x.lowPrice), volume: num(x.accumulatedTradingVolumeRaw ?? x.accumulatedTradingVolume), status: x.marketStatus, at: x.localTradedAt });
+
+// 현재가 (장중 실시간에 가까움)
+export async function naverQuotes(codes) {
+  const d = await get(`https://polling.finance.naver.com/api/realtime/domestic/stock/${codes.join(',')}`);
+  return (d.datas || []).map(quoteOf);
+}
+
+// 티커용: 코스피·코스닥·환율
+export async function naverMarket() {
+  const [idx, fx] = await Promise.all([
+    get('https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ'),
+    get('https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW').catch(() => null)
+  ]);
+  const list = (idx.datas || []).map(x => ({ name: x.itemCode, price: num(x.closePrice), ratio: signed(x.fluctuationsRatio, x), at: x.localTradedAt, status: x.marketStatus }));
+  const r = fx?.result; if (r) list.push({ name: 'USD/KRW', price: num(r.closePrice), ratio: num(r.fluctuationsRatio), at: r.localTradedAt, status: r.marketStatus });
+  return list;
+}

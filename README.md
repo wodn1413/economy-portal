@@ -67,7 +67,7 @@ npm run check
 https://developers.naver.com → 애플리케이션 등록 → API: **검색** 체크 → `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET`. 없으면 샘플 기사 1건이 표시됩니다.
 
 ## 3-1. 종목 분석 보드 실시세 (한국투자증권 KIS Open API)
-키가 없으면 샘플 데이터로 동작합니다(화면에 '샘플 데이터' 표시).
+키가 없으면 네이버 증권 공개 데이터(netlify/functions/lib/naver.mjs)를 쓰고, 그것도 실패하면 샘플 데이터로 동작합니다(화면에 출처 표시). 네이버는 공식 API가 아니므로 오래 쓸 거면 KIS 키를 넣으세요.
 1. 한국투자증권 계좌로 apiportal.koreainvestment.com 에서 Open API 신청 → App Key / App Secret 발급
 2. Netlify 환경변수 `KIS_APP_KEY`, `KIS_APP_SECRET` 추가 → 재배포
 3. 시세 조회 API만 사용(일봉 FHKST03010100, 투자자별 FHKST01010900). 잔고·주문 호출 없음

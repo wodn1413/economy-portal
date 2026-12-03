@@ -1,5 +1,5 @@
 // 종목 분석판: 캔들 차트 + 셀바이 신호 + 외국인·기관 수급 + 가격대 표 + 보조지표 카드
-// 데이터: /.netlify/functions/stock-data?code=  (한국투자증권 API 또는 샘플)
+// 데이터: /.netlify/functions/stock-data?code=  (한국투자증권 API → 네이버 증권 → 샘플)
 (() => {
   'use strict';
   const root = document.getElementById('analysis'); if (!root) return;
@@ -9,7 +9,7 @@
   const won = n => Math.round(n).toLocaleString('ko-KR');
   const pct = (a, b) => ((a / b - 1) * 100);
   const sgn = n => (n > 0 ? '+' : '') + (Math.round(n * 10) / 10).toFixed(1) + '%';
-  const shares = n => { const a = Math.abs(n); const s = a >= 1e4 ? (Math.round(a / 1e3) / 10).toLocaleString('ko-KR') + '만' : a.toLocaleString('ko-KR'); return (n > 0 ? '+' : n < 0 ? '-' : '') + s + '주'; };
+  const shares = n => { const a = Math.abs(n); const s = a >= 1e6 ? Math.round(a / 1e4).toLocaleString('ko-KR') + '만' : a >= 1e4 ? (Math.round(a / 1e3) / 10).toLocaleString('ko-KR') + '만' : a.toLocaleString('ko-KR'); return (n > 0 ? '+' : n < 0 ? '-' : '') + s + '주'; };
   let current = 0, cache = {}, charts = [];
 
   // ---------- 지표 계산 ----------
@@ -107,54 +107,78 @@
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   function drawCharts(d, I, sig, flows, L) {
     charts.forEach(c => c.remove()); charts = [];
-    if (!window.LightweightCharts) { $('an-chart').innerHTML = '<p class="empty">차트 라이브러리를 불러오지 못했습니다.</p>'; return; }
-    const LC = window.LightweightCharts, ink = css('--ink'), muted = css('--muted'), line = css('--line'), up = css('--up'), down = css('--down');
-    const base = el => ({ width: el.clientWidth, height: el.clientHeight, layout: { background: { color: 'transparent' }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif' },
-      grid: { vertLines: { color: line }, horzLines: { color: line } }, rightPriceScale: { borderColor: line }, timeScale: { borderColor: line },
-      localization: { priceFormatter: p => won(p), dateFormat: 'yyyy-MM-dd' }, crosshair: { mode: 0 } });
-    const el = $('an-chart'); el.innerHTML = '';
-    const ch = LC.createChart(el, base(el)); charts.push(ch);
-    const candle = ch.addCandlestickSeries({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down });
+    const el = $('an-chart');
+    if (!window.LightweightCharts) { el.innerHTML = '<p class="empty">차트 라이브러리를 불러오지 못했습니다.</p>'; return; }
+    const LC = window.LightweightCharts, muted = css('--muted'), line = css('--line'), up = css('--up'), down = css('--down');
+    el.innerHTML = '';
+    const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight, layout: { background: { color: 'transparent' }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif' },
+      grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false },
+      localization: { priceFormatter: p => won(p), dateFormat: 'yyyy-MM-dd' }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
+    charts.push(ch);
+    const candle = ch.addCandlestickSeries({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down, priceLineVisible: false });
     candle.setData(d.candles.map(x => ({ time: x.t, open: x.o, high: x.h, low: x.l, close: x.c })));
     const lineData = arr => d.candles.map((x, i) => arr[i] === null ? null : { time: x.t, value: arr[i] }).filter(Boolean);
-    ch.addLineSeries({ color: '#f59e0b', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(lineData(I.ma20));
-    ch.addLineSeries({ color: '#10b981', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(lineData(I.ma60));
+    ch.addLineSeries({ color: '#f59e0b', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(lineData(I.ma20));
+    ch.addLineSeries({ color: '#10b981', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(lineData(I.ma60));
     const volS = ch.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
-    ch.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-    volS.setData(d.candles.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? up : down) + '55' })));
+    ch.priceScale('vol').applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
+    volS.setData(d.candles.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? up : down) + '40' })));
     const markers = [
       ...sig.map(s => ({ time: s.t, position: s.type === 'buy' ? 'belowBar' : 'aboveBar', color: s.type === 'buy' ? up : down, shape: s.type === 'buy' ? 'arrowUp' : 'arrowDown', text: s.type === 'buy' ? 'BUY' : 'SELL' })),
-      ...flows.filter(f => d.candles.some(c => c.t === f.t)).map(f => ({ time: f.t, position: 'belowBar', color: f.kind === 'both' ? '#7c3aed' : '#0ea5e9', shape: 'circle', text: f.kind === 'both' ? '외+기' : '외' }))
+      ...flows.filter(f => f.kind === 'both' && d.candles.some(c => c.t === f.t)).map(f => ({ time: f.t, position: 'belowBar', color: '#7c3aed', shape: 'circle', text: '' }))
     ].sort((a, b) => a.time.localeCompare(b.time));
     candle.setMarkers(markers);
-    candle.createPriceLine({ price: L.zoneHigh, color: '#7c3aed', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '관심구간 상단' });
-    candle.createPriceLine({ price: L.zoneLow, color: '#7c3aed', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '관심구간 하단' });
-    if (L.resist[0]) candle.createPriceLine({ price: L.resist[0].p, color: up, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: '저항' });
-    if (L.supports[0]) candle.createPriceLine({ price: L.supports[0].p, color: down, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: '지지' });
-    ch.timeScale().setVisibleLogicalRange({ from: d.candles.length - 90, to: d.candles.length + 2 });
-    // 수급 누적 차트
-    const fe = $('an-flow'); fe.innerHTML = '';
-    const fc = LC.createChart(fe, { ...base(fe), localization: { priceFormatter: p => shares(p), dateFormat: 'yyyy-MM-dd' } }); charts.push(fc);
-    let fs = 0, is = 0; const cum = d.investors.map(x => ({ t: x.t, f: (fs += x.foreign), i: (is += x.institution) }));
-    fc.addLineSeries({ color: '#0ea5e9', lineWidth: 2, title: '외국인 누적' }).setData(cum.map(x => ({ time: x.t, value: x.f })));
-    fc.addLineSeries({ color: '#7c3aed', lineWidth: 2, title: '기관 누적' }).setData(cum.map(x => ({ time: x.t, value: x.i })));
-    fc.timeScale().fitContent();
-    // 두 차트 시간축 맞추기
-    ch.timeScale().subscribeVisibleTimeRangeChange(r => { if (r) try { fc.timeScale().setVisibleRange(r); } catch {} });
+    candle.createPriceLine({ price: L.zoneHigh, color: '#7c3aed', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '관심' });
+    candle.createPriceLine({ price: L.zoneLow, color: '#7c3aed', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '관심' });
+    candle.createPriceLine({ price: L.stop, color: '#64748b', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: '손절' });
+    const n = d.candles.length, show = el.clientWidth < 560 ? 60 : 100;
+    ch.timeScale().setVisibleLogicalRange({ from: n - show, to: n + 1 });
+  }
+  const kst = iso => { const k = new Date(Date.parse(iso) + 9 * 36e5); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
+  // 호가 단위로 반올림
+  const tick = p => p < 2000 ? 1 : p < 5000 ? 5 : p < 20000 ? 10 : p < 50000 ? 50 : p < 200000 ? 100 : p < 500000 ? 500 : 1000;
+  const tk = p => Math.round(p / tick(p)) * tick(p);
+  const md = t => t.slice(5).replace('-', '/');
+  function sentences(d, I, sig, L) {
+    const p = L.price, out = [];
+    if (p > L.zoneHigh) out.push(`지금 가격은 <b>매수 관심 가격보다 ${sgn(pct(p, L.zoneHigh)).replace('+', '')} 위</b>에 있어요. 서두르기보다 내려올 때를 기다리는 편이 유리해요.`);
+    else if (p >= L.zoneLow) out.push('지금 가격이 <b>매수 관심 가격 안</b>에 들어와 있어요.');
+    else if (p > L.stop) out.push(`<b>관심 가격 아래로 내려왔어요.</b> 손절 가격 ${won(L.stop)}원을 꼭 확인하세요.`);
+    else out.push(`<b>손절 가격(${won(L.stop)}원) 아래</b>에 있어요. 조심해야 할 구간이에요.`);
+    const F = d.investors.slice(-5), sum = k => F.reduce((s, x) => s + x[k], 0), f = sum('foreign'), o = sum('institution');
+    out.push(f > 0 && o > 0 ? '최근 5일 동안 <b>외국인과 기관이 함께 사고</b> 있어요.' : f > 0 ? '최근 5일 동안 <b>외국인은 사고</b>, 기관은 팔고 있어요.' : o > 0 ? '최근 5일 동안 <b>기관은 사고</b>, 외국인은 팔고 있어요.' : '최근 5일 동안 <b>외국인과 기관이 모두 팔고</b> 있어요.');
+    const s = sig.at(-1);
+    if (s) out.push(`마지막 신호는 <b class="${s.type === 'buy' ? 'up' : 'down'}">${md(s.t)} ${s.type === 'buy' ? '매수(BUY)' : '매도(SELL)'}</b>예요 · ${esc(s.why)}`);
+    return out;
   }
   function render(d) {
     const I = compute(d), sig = signals(d, I), flows = flowEvents(d), L = levels(d, I), V = verdict(d, I), n = d.candles.length - 1, last = d.candles[n], prev = d.candles[n - 1];
-    const chg = pct(last.c, prev.c);
-    $('an-source').innerHTML = d.source === 'sample' ? '<span class="an-tag an-sample">샘플 데이터 · 실제 시세 아님</span>' : `<span class="an-tag">한국투자증권 · ${esc(new Date(d.asOf).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }))} 갱신${d.stale ? ' · 갱신 지연' : ''}</span>`;
-    $('an-summary').innerHTML = `<div class="an-price"><small>${esc(d.name)} ${esc(d.code)} · ${esc(last.t)}</small><strong>${won(last.c)}<span class="${chg >= 0 ? 'up' : 'down'}"> ${sgn(chg)}</span></strong></div>
-      <div class="an-verdict an-${V.tone}"><small>종합 판단 (${V.score}/5)</small><strong>${V.label}</strong></div>
-      <ul class="an-checks">${V.checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}">${c.ok ? '●' : '○'} ${c.label}</li>`).join('')}</ul>`;
+    L.stop = tk(L.rows.find(r => r.stop)?.price); L.zoneLow = tk(L.zoneLow); L.zoneHigh = tk(L.zoneHigh);
+    const q = d.quote, open = q?.status === 'OPEN';
+    const chgWon = q ? q.change : last.c - prev.c, chg = q ? q.ratio : pct(last.c, prev.c), tone = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
+    const when = q?.at ? kst(q.at) : md(last.t);
+    $('an-source').innerHTML = d.source === 'sample' ? '<span class="an-tag an-sample">샘플 데이터 · 실제 시세 아님</span>'
+      : `<span class="an-tag">${d.source === 'kis' ? '한국투자증권' : '네이버 증권'} · ${esc(when)} 기준${open ? ' · <i class="an-live"></i>장중' : ''}${d.stale ? ' · 갱신 지연' : ''}</span>`;
+    const F = d.investors, lastF = F.at(-1), five = k => F.slice(-5).reduce((s, x) => s + x[k], 0);
+    const who = (label, k) => `<div class="an-who-item"><small>${label}</small><b class="${lastF[k] >= 0 ? 'up' : 'down'}">${shares(lastF[k])}</b><em>${lastF[k] >= 0 ? '샀어요' : '팔았어요'}<br><span style="white-space:nowrap">5일 ${shares(five(k))}</span></em></div>`;
+    const word = { up: ['좋음', '매수 우위'], flat: ['지켜보기', '관망'], down: ['조심', '매도 우위'] }[V.tone];
+    const target = L.resist[0] && tk(L.resist[0].p);
+    $('an-summary').innerHTML = `<div class="an-hero-top">
+        <div class="an-price"><small>${esc(d.name)} · ${esc(when)}${open ? ' 실시간' : ''}</small><strong>${won(last.c)}<span class="won">원</span></strong><span class="an-chg ${tone}">${chgWon > 0 ? '▲' : chgWon < 0 ? '▼' : ''}${won(Math.abs(chgWon))} (${sgn(chg)})</span></div>
+        <div class="an-verdict an-${V.tone}"><small>오늘의 판단</small><strong>${word[0]}</strong><em>${word[1]} · ${V.score}/5</em></div></div>
+      <ul class="an-say">${sentences(d, I, sig, L).map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="an-keys">
+        <div class="an-key k-zone"><small>매수 관심 가격</small><b>${won(L.zoneLow)} ~ ${won(L.zoneHigh)}</b><em>${L.price > L.zoneHigh ? '지금보다 ' + sgn(pct(L.zoneHigh, L.price)) : L.price >= L.zoneLow ? '지금 이 구간 안' : '지금은 이 아래'}</em></div>
+        ${target ? `<div class="an-key k-target"><small>1차 목표 가격</small><b>${won(target)}</b><em>지금보다 ${sgn(pct(target, L.price))}</em></div>` : ''}
+        <div class="an-key k-stop"><small>손절 가격</small><b>${won(L.stop)}</b><em>이 아래면 정리</em></div></div>
+      <div class="an-who"><p>${md(lastF.t)} 누가 샀나요?</p>${who('외국인', 'foreign')}${who('기관', 'institution')}${who('개인', 'individual')}</div>`;
+    $('an-checks').innerHTML = V.checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}">${c.ok ? '●' : '○'} ${c.label}</li>`).join('');
     $('an-levels').innerHTML = `<table class="an-table"><thead><tr><th>구분</th><th>가격</th><th>현재가 대비</th><th>근거</th></tr></thead><tbody>${L.rows.map(r => `<tr class="${r.now ? 'is-now' : r.zone ? 'is-zone' : r.stop ? 'is-stop' : ''}"><td>${esc(r.label)}</td><td class="num">${r.zone ? `${won(r.low)} ~ ${won(r.price)}` : won(r.price)}</td><td class="num">${r.now ? '-' : sgn(pct(r.price, L.price))}</td><td>${esc(r.why)}</td></tr>`).join('')}</tbody></table>`;
     const recentSig = sig.slice(-8).reverse();
     $('an-signals').innerHTML = recentSig.length ? `<table class="an-table"><thead><tr><th>날짜</th><th>신호</th><th>가격</th><th>근거</th></tr></thead><tbody>${recentSig.map(s => `<tr><td>${s.t}</td><td><b class="${s.type === 'buy' ? 'up' : 'down'}">${s.type === 'buy' ? 'BUY' : 'SELL'}</b></td><td class="num">${won(s.price)}</td><td>${esc(s.why)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">최근 신호가 없습니다.</p>';
-    const F = d.investors.slice(-10).reverse(), closeOf = t => (d.candles.find(x => x.t === t) || {}).c;
+    const F10 = F.slice(-10).reverse(), closeOf = t => (d.candles.find(x => x.t === t) || {}).c;
     const evOf = t => flows.filter(f => f.t === t).map(f => f.label).join(', ');
-    $('an-flows').innerHTML = `<table class="an-table"><thead><tr><th>날짜</th><th>종가</th><th>외국인</th><th>기관</th><th>개인</th><th>메모</th></tr></thead><tbody>${F.map(f => `<tr><td>${f.t}</td><td class="num">${closeOf(f.t) ? won(closeOf(f.t)) : '-'}</td><td class="num ${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</td><td class="num ${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</td><td class="num ${f.individual >= 0 ? 'up' : 'down'}">${shares(f.individual)}</td><td>${esc(evOf(f.t))}</td></tr>`).join('')}</tbody></table>`;
+    $('an-flows').innerHTML = `<table class="an-table"><thead><tr><th>날짜</th><th>종가</th><th>외국인</th><th>기관</th><th>개인</th><th>메모</th></tr></thead><tbody>${F10.map(f => `<tr><td>${f.t}</td><td class="num">${closeOf(f.t) ? won(closeOf(f.t)) : '-'}</td><td class="num ${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</td><td class="num ${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</td><td class="num ${f.individual >= 0 ? 'up' : 'down'}">${shares(f.individual)}</td><td>${esc(evOf(f.t))}</td></tr>`).join('')}</tbody></table>`;
     renderCards(d, I);
     drawCharts(d, I, sig, flows, L);
   }
@@ -173,13 +197,16 @@
     ];
     $('indicator-board').innerHTML = cards.map(c => `<article class="glass-card ind-card"><div class="ind-head"><h3>${c.name}</h3><span class="ind-badge ind-${c.st[1]}">${c.st[0]}</span></div><strong class="ind-value">${esc(c.main)}</strong>${c.g !== null ? `<div class="ind-gauge" style="--lo:${c.z[0]}%;--hi:${c.z[1]}%"><i style="left:${c.g}%"></i></div>` : ''}<p class="ind-read">${esc(c.read)}</p></article>`).join('');
   }
-  async function load(i) {
+  let timer;
+  async function load(i, quiet) {
     current = i; const s = STOCKS[i];
     $('an-tabs').innerHTML = STOCKS.map((x, j) => `<button aria-pressed="${j === i}" data-i="${j}">${x.name}</button>`).join('');
     try {
-      if (!cache[s.code]) { $('an-status').textContent = '데이터를 불러오는 중…'; const res = await fetch('/.netlify/functions/stock-data?code=' + s.code); const d = await res.json(); if (!res.ok || !Array.isArray(d.candles)) throw new Error(d.error || 'load'); cache[s.code] = d; }
+      if (!cache[s.code] || quiet) { if (!quiet) $('an-status').textContent = '불러오는 중…'; const res = await fetch('/.netlify/functions/stock-data?code=' + s.code, { cache: 'no-store' }); const d = await res.json(); if (!res.ok || !Array.isArray(d.candles)) throw new Error(d.error || 'load'); cache[s.code] = d; }
       $('an-status').textContent = ''; render(cache[s.code]);
-    } catch (e) { $('an-status').textContent = '시세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'; }
+      // 장중이면 1분마다 새로고침
+      clearTimeout(timer); if (cache[s.code].quote?.status === 'OPEN') timer = setTimeout(() => !document.hidden && current === i && load(i, true), 60e3);
+    } catch (e) { if (!quiet) $('an-status').textContent = '시세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'; }
   }
   root.addEventListener('click', e => { const b = e.target.closest('#an-tabs button'); if (b) load(Number(b.dataset.i)); });
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(() => cache[STOCKS[current].code] && render(cache[STOCKS[current].code]), 50));

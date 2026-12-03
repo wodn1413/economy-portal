@@ -1,6 +1,7 @@
-// 종목 데이터 모음: 저장소(매일 갱신분) → 없으면 KIS 즉시 조회 → 키가 없으면 샘플
+// 종목 데이터: 한국투자증권 키가 있으면 KIS → 없으면 네이버 증권 → 둘 다 실패하면 샘플
 import * as store from './store.mjs';
 import { kisConfigured, dailyCandles, investorFlows } from './kis.mjs';
+import { naverCandles, naverInvestors, naverQuotes, naverMarket } from './naver.mjs';
 
 export const WATCHLIST = [
   { code: '005930', name: '삼성전자' },
@@ -20,7 +21,33 @@ export async function refreshAll() {
   }
   return results;
 }
+// 한국 장 시간(평일 08:30~16:30 KST)에는 짧게, 그 외에는 길게 캐시
+export function marketHours() { const k = new Date(Date.now() + 9 * 36e5), m = k.getUTCHours() * 60 + k.getUTCMinutes(), wd = k.getUTCDay(); return wd > 0 && wd < 6 && m >= 510 && m <= 990; }
+async function cached(key, ttlOpen, ttlClosed, fn) {
+  const hit = await store.getJSON(key).catch(() => null), ttl = marketHours() ? ttlOpen : ttlClosed;
+  if (hit && Date.now() - hit.cachedAt < ttl) return hit.value;
+  try { const value = await fn(); await store.setJSON(key, { cachedAt: Date.now(), value }).catch(() => {}); return value; }
+  catch (e) { console.error('[market]', key, e.message); if (hit) return { ...hit.value, stale: true }; throw e; }
+}
+async function fetchNaver(code) {
+  const meta = WATCHLIST.find(w => w.code === code) || { code, name: code };
+  const [candles, investors, quotes] = await Promise.all([naverCandles(code), naverInvestors(code), naverQuotes([code]).catch(() => [])]);
+  const q = quotes[0], last = candles.at(-1);
+  // 장중이면 현재가로 마지막 봉을 맞춤
+  if (q && q.at && q.at.slice(0, 10) === last.t && q.price) Object.assign(last, { c: q.price, h: Math.max(last.h, q.high || q.price), l: Math.min(last.l, q.low || q.price), v: q.volume || last.v });
+  return { ...meta, source: 'naver', asOf: new Date().toISOString(), quote: q || null, candles, investors };
+}
+export async function getMarket() { return cached('nv:market', 60e3, 30 * 60e3, async () => {
+  const [idx, q] = await Promise.all([naverMarket(), naverQuotes(WATCHLIST.map(w => w.code))]);
+  const items = [...idx.slice(0, 2), ...q.map(x => ({ name: x.name, price: x.price, ratio: x.ratio, at: x.at, status: x.status })), ...idx.slice(2)];
+  return { asOf: new Date().toISOString(), open: marketHours(), items };
+}); }
+
 export async function getStock(code) {
+  if (!kisConfigured()) {
+    try { return await cached('nv:' + code, 2 * 60e3, 30 * 60e3, () => fetchNaver(code)); }
+    catch { return sample(code); }
+  }
   const saved = await store.getJSON('stock:' + code);
   if (saved && Date.now() - Date.parse(saved.asOf) < 36 * 36e5) return saved;
   if (kisConfigured()) {
