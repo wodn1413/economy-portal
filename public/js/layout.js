@@ -83,8 +83,11 @@
   const bottom = `
   <footer class="page-foot">${brand}<p>${C.tagline || ''}</p>
     <div class="foot-links">${NAV.slice(1).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}<a href="/#how-to">처음 오셨나요? 이용 방법</a><button onclick="showSignIn('signup')">회원가입·개인정보 안내</button></div>
-    <small class="legal-note">${C.siteName}는 공개된 시세·뉴스·공시를 정리한 정보·교육 사이트입니다. 특정 종목의 매수·매도를 권유하지 않고 투자 판단을 대신하지 않으며, 1:1 투자 상담이나 유료 종목 추천을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다.</small><small>시세 출처: 네이버 증권. 화면의 숫자는 각 항목 옆에 적힌 시각 기준이라 실제 시세와 차이가 날 수 있어요.</small><small>© 2026 ${C.siteName}</small></footer>
-  <nav class="bottom-nav" aria-label="아래 바로가기">${[['/', '🏠', '홈', 'home'], ['#search', '🔍', '종목 찾기', ''], ['/hot-topics', '🔥', '오늘 이슈', 'hot'], ['/research', '📊', '시장 정리', 'research'], ['/library', '📘', '공부방', 'library']].map(([h, i, l, k]) => h === '#search' ? `<button type="button" data-focus-search><span>${i}</span>${l}</button>` : `<a href="${h}" ${k === page ? 'aria-current="page"' : ''}><span>${i}</span>${l}</a>`).join('')}</nav>
+    <small class="legal-note">${C.siteName}는 공개된 시세·뉴스·공시를 정리한 정보·교육 사이트입니다. 특정 종목의 매수·매도를 권유하지 않고 투자 판단을 대신하지 않으며, 1:1 투자 상담이나 유료 종목 추천을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다.</small><small>시세 출처: 네이버 증권. 화면의 숫자는 각 항목 옆에 적힌 시각 기준이라 실제 시세와 차이가 날 수 있어요.</small><small class="foot-copy">© ${new Date().getFullYear()} ${C.siteName}. 이 사이트의 구성·문구·화면은 ${C.siteName}의 저작물입니다. 무단 복제·배포를 금합니다.</small><small>© 2026 ${C.siteName}</small></footer>
+  <nav class="bottom-nav" aria-label="아래 바로가기">${[['/', '🏠', '홈', 'home'], ['#search', '🔍', '종목 찾기', ''], ['/hot-topics', '🔥', '오늘 이슈', 'hot'], ['/research', '📊', '시장 정리', 'research'], ['#menu', '☰', '전체 메뉴', '']].map(([h, i, l, k]) => h === '#search' ? `<button type="button" data-focus-search><span>${i}</span>${l}</button>` : h === '#menu' ? `<button type="button" id="all-menu-btn" aria-haspopup="dialog" aria-controls="all-menu"><span>${i}</span>${l}</button>` : `<a href="${h}" ${k === page ? 'aria-current="page"' : ''}><span>${i}</span>${l}</a>`).join('')}</nav>
+  <dialog id="all-menu" class="all-menu" aria-labelledby="all-menu-title"><div class="am-box"><div class="am-head"><h2 id="all-menu-title">전체 메뉴</h2><button type="button" class="am-close" aria-label="닫기">✕</button></div>
+    <ul class="am-list">${[['/', '🏠', '홈'], ['/stocks', '📋', '전체 종목'], ['/?code=005930#analysis', '📈', '종목 차트·수급'], ['/research', '📊', '시장 정리'], ['/hot-topics', '🔥', '오늘의 이슈'], ['/news', '📰', '뉴스'], ['/calendar', '📅', '경제 달력'], ['/library', '📘', '공부방'], ['/calculator/', '🧮', '투자 계산기']].map(([h, i, l]) => `<li><a href="${h}"><span aria-hidden="true">${i}</span>${l}</a></li>`).join('')}</ul>
+    <div class="am-tools"><button type="button" class="am-size">가 글자 크게 / 보통</button><button type="button" class="am-my">👤 로그인 · 마이페이지</button></div></div></dialog>
   <button id="kakao-fab" class="kakao-fab" type="button" hidden>${KAKAO_ICON} 카카오톡 문의</button>
   <dialog id="news-reader" aria-labelledby="rd-title"><div class="dialog-box">
     <div class="dialog-head"><span id="rd-tag" class="rd-tag"></span><button type="button" class="tts-btn" data-read="#rd-title,#rd-body" aria-pressed="false">🔊 소리로 듣기</button><button class="hd-btn" onclick="closeNews()" aria-label="닫기">✕</button></div>
@@ -106,6 +109,12 @@
   themeBtn.onclick = () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('economy-theme', next); } catch {} };
   // 글자 크게
   const sizeBtn = document.getElementById('size-toggle');
+  // 휴대폰 아래 '전체 메뉴': 모든 페이지·글자 크기·로그인을 한곳에서
+  const am = document.getElementById('all-menu');
+  document.getElementById('all-menu-btn')?.addEventListener('click', () => am.showModal());
+  am?.addEventListener('click', e => { if (e.target === am || e.target.closest('.am-close')) am.close(); });
+  am?.querySelector('.am-size')?.addEventListener('click', () => { document.getElementById('size-toggle')?.click(); });
+  am?.querySelector('.am-my')?.addEventListener('click', () => { am.close(); window.showSignIn?.(document.body.classList.contains('is-member') ? 'account' : 'login'); });
   const syncSize = () => sizeBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.size === 'lg'));
   syncSize(); sizeBtn.onclick = () => { const lg = document.documentElement.dataset.size !== 'lg'; if (lg) document.documentElement.dataset.size = 'lg'; else delete document.documentElement.dataset.size; try { localStorage.setItem('font-size', lg ? 'lg' : ''); } catch {} syncSize(); window.dispatchEvent(new Event('resize')); };
   // 헤더 종목 검색: 홈이면 분석판에 바로 열고, 다른 페이지면 홈으로 이동

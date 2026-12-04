@@ -6,7 +6,8 @@ const SECRET = process.env.SESSION_SECRET || (process.env.LOCAL_DEV ? 'dev-only-
 const SESSION_COOKIE = '__Host-si-session';
 const GUEST_COOKIE = '__Host-si-guest';
 const STATE_COOKIE = '__Host-si-state';
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 30;          // 로그인 유지 최대 기간(이 기간이 지나면 다시 로그인)
+const SESSION_IDLE_MIN = 60;      // 이만큼 아무 동작이 없으면 로그아웃(분)
 
 const b64 = buf => Buffer.from(buf).toString('base64url');
 const sign = text => { if (!SECRET) throw new Error('SESSION_SECRET 환경변수가 없습니다.'); return b64(createHmac('sha256', SECRET).update(text).digest()); };
@@ -42,9 +43,13 @@ export function verifyToken(token) {
   try { const data = JSON.parse(Buffer.from(body, 'base64url').toString()); return data.exp > Date.now() ? data : null; } catch { return null; }
 }
 
-export function sessionCookie(memberId) { return cookie(SESSION_COOKIE, issueToken({ sub: memberId }), SESSION_DAYS * 86400); }
+// 로그인 쿠키: 1시간 뒤 만료(idle). 토큰 안에 로그인 시각(iat)을 넣어 30일이 지나면 더는 갱신하지 않음.
+export function sessionCookie(memberId) { const iat = Date.now(); return cookie(SESSION_COOKIE, issueToken({ sub: memberId, iat }, SESSION_IDLE_MIN / 1440), SESSION_IDLE_MIN * 60); }
 export function clearSessionCookie() { return cookie(SESSION_COOKIE, '', 0); }
-export function currentMemberId(req) { return verifyToken(readCookie(req, SESSION_COOKIE))?.sub ?? null; }
+export function sessionData(req) { return verifyToken(readCookie(req, SESSION_COOKIE)); }
+export function currentMemberId(req) { const d = sessionData(req); if (!d) return null; if (d.iat && Date.now() - d.iat > SESSION_DAYS * 864e5) return null; return d.sub ?? null; }
+// 로그인한 채로 활동하면 1시간 타이머를 다시 시작(단, 로그인 시각 iat 는 그대로 유지 → 30일 상한은 고정)
+export function renewSessionCookie(req) { const d = sessionData(req); if (!d?.sub || !d.iat) return null; if (Date.now() - d.iat > SESSION_DAYS * 864e5) return null; return cookie(SESSION_COOKIE, issueToken({ sub: d.sub, iat: d.iat }, SESSION_IDLE_MIN / 1440), SESSION_IDLE_MIN * 60); }
 
 // 게스트 식별자(CSRF 토큰 파생 + 접속자 추정용). 30분.
 export function guestId(req) { return readCookie(req, GUEST_COOKIE) || null; }

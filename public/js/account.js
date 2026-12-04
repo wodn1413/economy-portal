@@ -219,7 +219,11 @@
     });
   }
   // 다른 탭/복귀 시 세션 동기화
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state) request('/session').then(d => { state = d; nav(); }).catch(() => {}); });
+  // 로그인 상태를 주기적으로 확인: 1시간 이상 쉬었거나 30일이 지났으면 자동 로그아웃
+  const recheck = () => request('/session').then(d => { const was = state?.authenticated; state = d; nav();
+    if (was && !d.authenticated) { try { showToast('안전을 위해 로그아웃됐어요. 다시 로그인해 주세요.'); } catch {} } }).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state) recheck(); });
+  setInterval(() => { if (!document.hidden && state?.authenticated) recheck(); }, 5 * 60e3);
   window.addEventListener('pageshow', e => { if (e.persisted) { providerStarting = false; if (state) render(); } });
   document.addEventListener('click', e => { if (!e.target.closest('#member-menu')) { const m = document.getElementById('member-menu'); if (m) m.open = false; } });
 })();

@@ -51,6 +51,7 @@ try {
   r = await fetch(A + '/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': '1' }, body: JSON.stringify({ password: 'admin-test-pw' }) });
   const adm = (r.headers.getSetCookie?.() || [])[0]?.split(';')[0]; assert(r.ok && adm, '관리자 로그인');
   r = await fetch(A + '/members', { headers: { cookie: adm } }); s = await r.json(); assert(r.ok && s.members.length === 1 && s.members[0].phone === '01029384756' && s.members[0].referral === '정석' && !('passwordHash' in s.members[0]), '관리자: 회원 목록 (비밀번호 제외)');
+  r = await fetch(A + '/stats', { headers: { cookie: adm } }); s = await r.json(); assert(r.ok && typeof s.members === 'number' && Array.isArray(s.days), '관리자: 방문자 통계 조회');
   r = await fetch(A + '/members.csv', { headers: { cookie: adm } }); const csv = await r.text(); assert(r.ok && csv.includes('010-2938-4756') && csv.includes('보조지표 보는 법') && csv.includes('개인정보 동의 일시') && csv.includes('번호 확인'), '관리자: CSV 다운로드(동의 기록 포함)');
   r = await fetch(A + '/members', { headers: { cookie: 'si-session=' + jar['si-session'] } }); assert(r.status === 401, '관리자: 일반 회원 쿠키로는 접근 불가');
   r = await fetch('http://localhost:8899/.netlify/functions/daily-issues?date=2020-01-01'); assert(r.status === 400, '날짜별 정리: 한 달보다 오래된 날짜 → 400');

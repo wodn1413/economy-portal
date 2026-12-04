@@ -16,11 +16,16 @@ const referralLabel = slug => { try { return JSON.parse(process.env.REFERRALS ||
 const kst = iso => iso ? new Date(Date.parse(iso) + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ') : '';
 
 // 가짜로 보이는 번호: 가입 때 막는 규칙(account.mjs fakePhone)에 더해, 같은 숫자가 6번 이상 들어간 번호도 '확인 필요'로 표시
+// 수상한 이름: 숫자·링크·특수문자 위주, 한 글자, 같은 글자 반복
+const badName = v => { const t = String(v || '').trim(); if (!t) return false; if (t.length < 2) return true;
+  if (/https?:|www\.|\.(com|net|kr)|[<>@#$%^*=]|\d{2,}/i.test(t)) return true;
+  if (/^(.)\1+$/.test(t.replace(/\s/g, ''))) return true;
+  const letters = (t.match(/[가-힣A-Za-z]/g) || []).length; return letters < t.replace(/\s/g, '').length / 2; };
 const suspect = p => { const d = String(p || '').replace(/\D/g, ''); if (!d) return false; if (fakePhone(d)) return true; const b = d.slice(3); return Object.values([...b].reduce((a, c) => (a[c] = (a[c] || 0) + 1, a), {})).some(n => n >= 6); };
 async function members() {
   const keys = await store.listKeys('member:');
   const all = (await Promise.all(keys.map(k => store.getJSON(k).catch(() => null)))).filter(Boolean);
-  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', interestsKST: m.interestsAt ? kst(m.interestsAt) : '', suspect: suspect(m.phone) }))
+  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', interestsKST: m.interestsAt ? kst(m.interestsAt) : '', ip: m.ip || '', suspect: suspect(m.phone) || badName(m.name), suspectReason: [suspect(m.phone) && '번호 확인 필요', badName(m.name) && '이름 확인 필요', !m.ip && '가입 IP 기록 없음'].filter(Boolean).join(' · ') }))
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
@@ -44,6 +49,14 @@ export default async function handler(req) {
     if (method === 'POST' && route === '/logout') return json({ ok: true }, 200, [S.cookie(COOKIE, '', 0)]);
     if (!isAdmin(req)) return json({ error: '관리자 로그인이 필요해요.' }, 401);
     if (method === 'GET' && route === '/me') return json({ ok: true });
+    if (method === 'GET' && route === '/stats') {
+      const v = (await store.getJSON('visit-stats')) || { counts: {} };
+      const presence = (await store.getJSON('presence-map')) || {}; const now = Date.now();
+      const active = Object.values(presence).filter(ts => now - ts < 5 * 60e3).length;
+      const days = Object.entries(v.counts || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14).map(([date, n]) => ({ date, n }));
+      const memberKeys = await store.listKeys('member:');
+      return json({ visitorsToday: days[0]?.date === new Date(now + 9 * 36e5).toISOString().slice(0, 10) ? days[0].n : 0, days, activeNow: active, members: memberKeys.length });
+    }
     if (method === 'GET' && route === '/members') return json({ members: await members(), asOf: new Date().toISOString() });
     if (method === 'GET' && route === '/members.csv') {
       const rows = [['가입일시', '이름', '닉네임', '연락처', '번호 확인', '받고 싶은 자료', '자료 고른 일시', '남긴 말', '추천인', '개인정보 동의 일시'], ...(await members()).map(m => [m.createdKST, m.name, m.nickname, phoneFmt(m.phone), m.suspect ? '확인 필요' : '', m.interests.join(' / ') || '아직 안 고름', m.interestsKST, m.note, m.referral, m.consentKST])];

@@ -19,8 +19,9 @@
 <section id="adm-main" hidden>
   <div class="sec-head"><div><h2>가입한 회원</h2><p id="adm-asof"></p></div><a id="adm-csv" class="btn" href="/.netlify/functions/admin/members.csv">엑셀로 받기</a></div>
   <div class="adm-stats" id="adm-stats"></div>
+  <div class="panel-card adm-visitors"><div class="adm-vhead"><h3>하루 방문자 수</h3><span id="adm-active"></span></div><div id="adm-vbars" class="adm-vbars"></div><p class="adm-vnote">가입하지 않은 분을 포함해 브라우저 기준으로 하루에 한 번씩 셉니다. 대략적인 수치예요.</p></div>
   <div class="panel-card adm-interests"><h3>어떤 게 필요해서 왔나요?</h3><div id="adm-bars"></div></div>
-  <div class="adm-tools"><input id="adm-q" type="search" placeholder="이름·닉네임·연락처로 찾기" aria-label="회원 검색"><select id="adm-filter" aria-label="관심 항목으로 거르기"><option value="">관심 항목 전체</option></select></div>
+  <div class="adm-tools"><input id="adm-q" type="search" placeholder="이름·닉네임·연락처로 찾기" aria-label="회원 검색"><select id="adm-filter" aria-label="관심 항목으로 거르기"><option value="">관심 항목 전체</option></select><label class="adm-chk"><input type="checkbox" id="adm-suspect-only"> 확인 필요한 회원만</label></div>
   <p id="adm-count" class="an-status"></p>
   <div id="adm-list" class="adm-list"></div>
 </section>

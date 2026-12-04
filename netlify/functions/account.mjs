@@ -41,6 +41,7 @@ async function sessionPayload(req) {
   if (!guest) { guest = S.newGuestId(); cookies.push(S.guestCookie(guest)); }
   const id = S.currentMemberId(req);
   const member = id ? await store.getJSON('member:' + id) : null;
+  if (member) { const fresh = S.renewSessionCookie(req); if (fresh) cookies.push(fresh); }  // 활동하면 1시간 타이머 연장(30일 상한은 유지)
   return { cookies, guest, data: member
     ? { authenticated: true, csrf: S.csrfFor(guest), provider: member.provider, member: publicMember(member) }
     : { authenticated: false, csrf: S.csrfFor(guest) } };
