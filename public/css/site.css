@@ -827,3 +827,7 @@ body:not(.is-member) .an-chart{cursor:pointer}
 @media(max-width:600px){.calc-form,.calc-rep{grid-template-columns:1fr;padding:14px}.calc-out{padding:14px}}
 .calc-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc-rep{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc-f,.calc-in{min-width:0}.calc-in input{width:100%}
 @media(max-width:600px){.calc-form,.calc-rep{grid-template-columns:minmax(0,1fr)}}
+/* 바로가기 8칸: PC 한 줄 8칸, 휴대폰 4칸 × 2줄 */
+.quick-menu{grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:1000px){.quick-menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.quick-menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.quick-menu a{font-size:14.5px;padding:12px 2px 10px;word-break:keep-all}}
