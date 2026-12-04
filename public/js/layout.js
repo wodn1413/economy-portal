@@ -40,8 +40,8 @@
     if (!g) { g = document.createElement('dialog'); g.id = 'gate-dialog'; g.className = 'gate-dialog'; g.setAttribute('aria-labelledby', 'gate-title'); document.body.appendChild(g); }
     g.innerHTML = `<div class="gate-box"><div class="gate-ico" aria-hidden="true">🔓</div>
       <h2 id="gate-title">회원님께만 보여 드리는 내용이에요</h2>
-      ${what ? `<p class="gate-what">📌 ${what}</p>` : ''}<p><b>무료 회원가입</b>만 하시면 흐린 부분이 바로 선명하게 보여요.<br>가입은 <b>1분</b>이면 끝나요. 이름·닉네임·휴대폰 번호만 있으면 돼요.</p>
-      <ul class="gate-list"><li>✔ 가입비·이용료 없어요</li><li>✔ 비밀번호를 따로 외울 필요 없어요 (휴대폰 번호 뒤 4자리)</li><li>✔ 원하면 언제든 탈퇴할 수 있어요</li></ul>
+      ${what ? `<p class="gate-what">📌 ${what}</p>` : ''}<p><b>무료 회원가입</b>만 하시면 흐린 부분이 바로 선명하게 보여요.<br>가입은 <b>1분</b>이면 끝나요.</p>
+      <ul class="gate-list"><li>✔ 가입비·이용료 없어요</li></ul>
       <button type="button" class="btn btn-block gate-go">무료 회원가입하고 바로 보기</button>
       <button type="button" class="btn btn-ghost btn-block gate-login">이미 회원이에요 · 로그인</button>
       <button type="button" class="gate-close">다음에 볼게요</button></div>`;
