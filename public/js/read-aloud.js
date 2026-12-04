@@ -10,7 +10,9 @@
     if (current === btn) { stop(); return; }
     stop();
     const els = btn.dataset.read.split(',').map(s => document.querySelector(s.trim())).filter(Boolean); if (!els.length) return;
-    const text = clean(els.map(e => e.innerText).join('. ')).slice(0, 3000); if (!text) return;
+    // 비회원: 가려진 값(.mv, 잠긴 표 칸)은 '회원 전용'으로 읽음
+    const say = e => { if (window.isMember?.() !== false) return e.innerText; const c = e.cloneNode(true); c.querySelectorAll('.mv, .mlock-t td:not(.free)').forEach(x => { x.textContent = '회원 전용'; }); c.querySelectorAll('.lock-bar').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' '); };
+    const text = clean(els.map(say).join('. ')).slice(0, 3000); if (!text) return;
     const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.92;
     const v = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)); if (v) u.voice = v;
     u.onend = u.onerror = () => { if (current === btn) stop(); };

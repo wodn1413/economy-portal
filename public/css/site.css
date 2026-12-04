@@ -724,3 +724,4 @@ body.is-member .lock-bar{display:none}
 }
 @media(max-width:370px){.brand span{font-size:17px}.header-actions .btn-sm{padding:6px 7px;font-size:13px}}
 .an-table tr.is-both th[scope=row]{color:#7c3aed;font-weight:800}.an-table tbody th[scope=row]{font-size:inherit;color:var(--ink);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.lg-btn.locked{text-decoration:none;opacity:.8}

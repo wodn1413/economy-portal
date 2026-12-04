@@ -206,7 +206,7 @@
     const info = t => { const i = cIdx.get(t); if (i === undefined) return; const c = d.candles[i], p = d.candles[i - 1], f = inv.get(t);
       const ch2 = p ? pct(c.c, p.c) : 0;
       $('an-chart-info').innerHTML = `<b>${t.replace(/-/g, '.')}</b> 종가 <b>${won(c.c)}원</b> <span class="${ch2 > 0 ? 'up' : ch2 < 0 ? 'down' : ''}">${p ? sgn(ch2) : ''}</span>`
-        + (f ? ` · 외국인 <b class="${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</b> · 기관 <b class="${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</b>` : '')
+        + (f ? ` · 외국인 <b class="mv ${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</b> · 기관 <b class="mv ${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</b>` : '')
         + (xt.has(t) ? ` · <b style="color:${xt.get(t) === 'golden' ? COL.golden : COL.dead}">${xt.get(t) === 'golden' ? '골든크로스' : '데드크로스'}</b>` : ''); };
     $('an-chart-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)} · 일봉(하루 단위)</small> <button type="button" class="my-star" data-my-stock="${esc(d.code || current)}" data-name="${esc(d.name)}" aria-pressed="false">☆ 관심 종목 담기</button>`; window.MyStocks?.sync();
     info(d.candles.at(-1).t);
@@ -222,7 +222,7 @@
     const n = d.candles.length - 1, p = d.candles[n].c, out = [];
     if (I.ma20[n]) out.push(`현재가는 <b>20일 평균가(${won(I.ma20[n])}원)보다 ${Math.abs(pct(p, I.ma20[n])).toFixed(1)}% ${p >= I.ma20[n] ? '높아요' : '낮아요'}</b>.`);
     const F = d.investors.slice(-5);
-    if (F.length) { const sum = k => F.reduce((s, x) => s + x[k], 0), w = v => `${shares(v)} ${v >= 0 ? '순매수' : '순매도'}`; out.push(`최근 ${F.length}거래일 동안 외국인은 <b>${w(sum('foreign'))}</b>, 기관은 <b>${w(sum('institution'))}</b>했어요.`); }
+    if (F.length) { const sum = k => F.reduce((s, x) => s + x[k], 0), w = v => `${shares(v)} ${v >= 0 ? '순매수' : '순매도'}`; out.push(`최근 ${F.length}거래일 동안 외국인은 <b class="mv">${w(sum('foreign'))}</b>, 기관은 <b class="mv">${w(sum('institution'))}</b>했어요.`); }
     if (I.rsi[n] !== null) out.push(`RSI(14)는 <b>${Math.round(I.rsi[n])}</b>이에요. <span class="an-edu">RSI는 0~100 사이 값으로, 보통 70 이상을 '과매수', 30 이하를 '과매도' 구간이라고 불러요.</span>`);
     return out;
   }
@@ -236,7 +236,7 @@
     $('an-source').innerHTML = d.source === 'sample' ? '<span class="an-tag an-sample">샘플 데이터 · 실제 시세 아님</span>'
       : `<span class="an-tag">${d.source === 'kis' ? '한국투자증권' : '네이버 증권'} · ${esc(when)} 기준${open ? ' · <i class="an-live"></i>장중' : ''}${d.stale ? ' · 갱신 지연' : ''}</span>`;
     const F = d.investors, lastF = F.at(-1), five = k => F.slice(-5).reduce((s, x) => s + x[k], 0);
-    const who = (label, k) => `<div class="an-who-item"><small>${label}</small><b class="${lastF[k] >= 0 ? 'up' : 'down'}">${shares(lastF[k])}</b><em>${lastF[k] >= 0 ? '순매수' : '순매도'}<br><span style="white-space:nowrap">5일 ${shares(five(k))}</span></em></div>`;
+    const who = (label, k) => `<div class="an-who-item"><small>${label}</small><b class="mv ${lastF[k] >= 0 ? 'up' : 'down'}">${shares(lastF[k])}</b><em><span class="mv">${lastF[k] >= 0 ? '순매수' : '순매도'}</span><br><span style="white-space:nowrap">5일 <span class="mv">${shares(five(k))}</span></span></em></div>`;
     const box = (cls, label, v, sub) => `<div class="an-key ${cls}"><small>${label}</small><b>${v}</b><em>${sub}</em></div>`;
     $('an-summary').innerHTML = `<div class="an-hero-top">
         <div class="an-price" id="an-price-line"><small>${esc(d.name)} · ${esc(when)}${open ? ' 실시간' : ''}</small><strong>${won(last.c)}<span class="won">원</span></strong><span class="an-chg ${tone}">${chgWon > 0 ? '▲' : chgWon < 0 ? '▼' : ''}${won(Math.abs(chgWon))} (${sgn(chg)})</span></div></div>
