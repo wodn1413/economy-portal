@@ -49,16 +49,42 @@
     title.textContent = '마이페이지'; const m = state.member, kakao = state.provider === 'kakao';
     content.innerHTML = `<div class="account-cover"><div class="account-hero"><span class="avatar">${(m.nickname || '?').slice(0, 1)}</span><div><strong>${escH(m.nickname)}님</strong><span class="pill">회원</span></div></div><p style="margin:0;font-size:13px;color:var(--muted)">관심 있는 뉴스와 필요한 자료를 한곳에서.</p></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px"><span>내 프로필</span><button id="account-profile" style="font-size:12px;color:var(--accent)">회원정보 수정 ↗</button></div>
-      <dl class="account-info"><dt>이름</dt><dd>${escH(m.name) || '-'}</dd><dt>휴대폰 번호</dt><dd>${(m.phone || '').replace(/^(\d{3})\d+(\d{4})$/, '$1-****-$2') || '-'}</dd><dt>관심 항목</dt><dd>${(m.interests || []).map(escH).join(', ') || '-'}</dd></dl>
+      <dl class="account-info"><dt>이름</dt><dd>${escH(m.name) || '-'}</dd><dt>휴대폰 번호</dt><dd>${(m.phone || '').replace(/^(\d{3})\d+(\d{4})$/, '$1-****-$2') || '-'}</dd><dt>받고 싶은 자료</dt><dd>${(m.interests || []).map(v => escH(ITEMS.find(x => x.v === v)?.t || v)).join(', ') || '아직 안 골랐어요'} <button id="account-pick" class="link-btn">다시 고르기 ›</button></dd></dl>
       <div class="account-actions"><button id="account-scraps"><i>☆</i><strong>내 스크랩</strong><span>이 브라우저에 저장한 기사</span></button><button id="account-materials"><i>▤</i><strong>나의 자료실</strong><span>날짜별 시황 · 전자책 · 고정 자료</span></button></div>
       <div class="account-bottom"><span>${window.SITE_CONFIG.siteName}</span><button id="account-logout">로그아웃</button></div>`;
     content.querySelector('#account-profile').onclick = () => { mode = 'profile'; render(); };
+    content.querySelector('#account-pick').onclick = () => { dialog.close(); showPicker(false); };
     content.querySelector('#account-scraps').onclick = () => { location.href = pageURL('/news', { category: '스크랩' }); };
     content.querySelector('#account-materials').onclick = () => { dialog.close(); goStudy(); };
     content.querySelector('#account-logout').onclick = logout;
   }
-  function success(result) {
-    state = { ...state, ...result }; nav(); notice('회원 정보가 저장됐습니다.', 'success');
+  // ── 가입 직후(홈 화면) "잠깐! 받고 싶은 자료를 골라 주세요" 창 ──
+  function showPicker(first) {
+    if (first && document.body.dataset.page !== 'home') { try { sessionStorage.setItem('si-pick', '1'); } catch {} location.href = '/'; return; }
+    let pd = document.getElementById('pick-dialog');
+    if (!pd) { pd = document.createElement('dialog'); pd.id = 'pick-dialog'; pd.className = 'dialog pick-dialog'; pd.setAttribute('aria-labelledby', 'pick-title'); document.body.appendChild(pd); }
+    const mine = new Set(state?.member?.interests || []);
+    pd.innerHTML = `<form method="dialog" class="dialog-box member-form pick-form">
+      <p class="pick-hi">${first ? `🎉 ${escH(state?.member?.nickname || '')}님, 가입을 환영해요!` : '받고 싶은 자료 다시 고르기'}</p>
+      <h2 id="pick-title">잠깐! 필요한 자료를 골라 주세요</h2><p class="pick-sub">골라 주시면 맞춰서 준비해 드릴게요.</p>
+      <fieldset class="interest-box ic-grid"><legend>✏️ 받고 싶은 자료를 <mark>여러 개</mark> 골라주세요</legend>
+      ${ITEMS.map(x => `<label class="ic-card"><input type="checkbox" name="interests" value="${escH(x.v)}" ${mine.has(x.v) ? 'checked' : ''}>${icon(x)}<span class="ic-t">${escH(x.t)}</span><i class="ic-box" aria-hidden="true"></i></label>`).join('')}</fieldset>
+      <p class="pick-msg" role="status"></p>
+      <button type="submit" class="btn btn-block">선택 완료</button><button type="button" class="pick-later">나중에 고를게요</button></form>`;
+    const form = pd.querySelector('form'), msg = pd.querySelector('.pick-msg');
+    pd.querySelector('.pick-later').onclick = () => { try { localStorage.setItem('si-pick-later-' + (state?.member?.id || ''), String(Date.now())); } catch {} pd.close(); };
+    form.onsubmit = async e => { e.preventDefault(); const v = [...form.querySelectorAll('input[name=interests]:checked')].map(x => x.value);
+      if (!v.length) { msg.textContent = '하나 이상 골라 주세요. 지금 고르기 어려우면 "나중에 고를게요"를 눌러 주세요.'; msg.dataset.state = 'error'; return; }
+      const btn = form.querySelector('[type=submit]'); btn.disabled = true; msg.textContent = '저장 중…'; msg.dataset.state = '';
+      try { const r = await request('/interests', { interests: v }); state = { ...state, ...r }; pd.close(); window.showToast?.('받고 싶은 자료를 저장했어요. 감사합니다!'); }
+      catch (e2) { msg.textContent = e2.message; msg.dataset.state = 'error'; btn.disabled = false; } };
+    if (!pd.open) pd.showModal();
+  }
+  window.showPicker = showPicker;
+  function success(result, joined) {
+    state = { ...state, ...result }; nav();
+    if (joined) { dialog.close(); showPicker(true); return; }
+    notice('회원 정보가 저장됐습니다.', 'success');
     content.innerHTML = `<p style="font-size:14px">뉴스와 자료를 자유롭게 볼 수 있습니다.</p><button class="btn btn-block" id="member-view">전체 자료 보기 →</button>`;
     content.querySelector('#member-view').onclick = () => { dialog.close(); goStudy(); };
   }
@@ -103,9 +129,6 @@
         <label for="m-nick">닉네임 <small>사이트에서 보이는 이름</small></label><input id="m-nick" name="nickname" autocomplete="nickname" required minlength="2" maxlength="20" placeholder="한글·영문·숫자 2~20자"><p id="nick-status" class="field-note" role="status"></p>
         ${signup ? `<label for="m-phone">휴대폰 번호 <small>로그인할 때 써요</small></label><input id="m-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="13" placeholder="010-0000-0000">
         <p class="field-note pw-note">🔑 비밀번호는 따로 정하지 않아요. 로그인할 때 <b>휴대폰 번호 뒤 4자리</b>를 넣으면 돼요.</p>` : `<p class="field-note">휴대폰 번호: ${escH(phoneFmt(m.phone))} (로그인 번호는 바꿀 수 없어요)</p>`}
-        <fieldset class="interest-box ic-grid"><legend>✏️ 받고 싶은 자료를 <mark>여러 개</mark> 골라주세요</legend>
-        ${ITEMS.map(x => `<label class="ic-card"><input type="checkbox" name="interests" value="${escH(x.v)}" ${mine.has(x.v) ? 'checked' : ''}>${icon(x)}<span class="ic-t">${escH(x.t)}</span><i class="ic-box" aria-hidden="true"></i></label>`).join('')}</fieldset>
-        <label for="m-note">더 하고 싶은 말 <small>선택</small></label><textarea id="m-note" name="note" maxlength="300" rows="2" placeholder="예: 반도체 관련 공부 자료가 궁금해요">${escH(m.note || '')}</textarea>
         ${signup ? `<details class="privacy"><summary>개인정보 수집·이용 안내 (눌러서 보기)</summary><p><b>수집 항목</b>: 이름, 닉네임, 휴대폰 번호, 관심 항목, 남기신 말, 가입 일시, 가입 시 IP 주소, 로그인용 휴대폰 번호 뒤 4자리(암호화 저장)<br><b>이용 목적</b>: 회원 확인, 자료 제공과 이용 안내, 부정 가입 방지<br><b>보유 기간</b>: 회원 탈퇴 시까지 (탈퇴하면 바로 지웁니다)<br><b>동의 거부</b>: 동의하지 않을 수 있으며, 이 경우 회원가입이 제한됩니다.</p></details><label class="consent consent-one"><input type="checkbox" id="m-consent" required><span><b class="req">[필수]</b> 개인정보 수집·이용 동의</span></label>` : ''}`}
       <button type="submit" class="btn btn-block">${login ? '로그인' : auth ? '저장하기' : '가입하기'}</button></form>
       <div class="member-options">${login ? '<span>아직 회원이 아니신가요?</span><button type="button" id="member-back">회원가입</button>' : auth ? '<button type="button" id="member-logout">로그아웃</button>' : '<span>이미 회원이신가요?</span><button type="button" id="member-login">로그인</button>'}</div>`;
@@ -115,7 +138,7 @@
     if (nick) nick.addEventListener('blur', async () => { const v = nick.value.normalize('NFKC').trim(); if (!v || v === m.nickname) { nickStatus.textContent = ''; return; } try { const r = await request(`/nickname?value=${encodeURIComponent(v)}`); nickStatus.textContent = r.available ? '사용할 수 있는 닉네임이에요.' : '이미 다른 분이 쓰는 닉네임이에요.'; nickStatus.dataset.state = r.available ? 'success' : 'error'; } catch (e) { nickStatus.textContent = e.message; nickStatus.dataset.state = 'error'; } });
     form.onsubmit = async e => {
       e.preventDefault(); if (busy) return;
-      const fd = new FormData(form), body = Object.fromEntries(fd); body.interests = fd.getAll('interests');
+      const fd = new FormData(form), body = Object.fromEntries(fd);
       const fail = (msg, el) => { notice(msg, 'error'); el?.focus(); message.scrollIntoView({ block: 'nearest' }); };
       if (!login) {
         if (!body.name?.trim()) return fail('이름을 입력해 주세요.', form.querySelector('#m-name'));
@@ -126,13 +149,12 @@
       if (signup && window.fakePhone?.(pd)) return fail('실제로 쓰는 휴대폰 번호를 넣어 주세요. 확인되지 않는 번호는 가입이 취소될 수 있어요.', phone);
       if (login && !/^\d{4}$/.test(String(body.password || ''))) return fail('비밀번호는 휴대폰 번호 뒤 4자리 숫자예요.', form.querySelector('#m-pw'));
       if (signup) {
-        if (!body.interests.length) return fail('받고 싶은 자료를 하나 이상 골라 주세요.', form.querySelector('.ic-card input'));
         if (!form.querySelector('#m-consent').checked) return fail('개인정보 수집·이용 동의에 체크해 주세요.', form.querySelector('#m-consent'));
         body.consent = true;
       }
       body.ref = source?.slug || undefined;
       busy = true; notice(login ? '로그인 중…' : auth ? '저장 중…' : '가입 처리 중…'); form.querySelector('[type=submit]').disabled = true;
-      try { const err = await referralReady; if (err) throw err; success(await request(login ? '/login' : auth ? '/profile' : '/register', body)); notice(login ? '로그인했습니다.' : auth ? '저장했습니다.' : '가입을 환영합니다!', 'success'); }
+      try { const err = await referralReady; if (err) throw err; success(await request(login ? '/login' : auth ? '/profile' : '/register', body), signup); notice(login ? '로그인했습니다.' : auth ? '저장했습니다.' : '가입을 환영합니다!', 'success'); }
       catch (e2) { notice(e2.message, 'error'); form.querySelector('[type=submit]').disabled = false; } finally { busy = false; }
     };
     content.querySelector('#member-logout')?.addEventListener('click', logout);
@@ -165,7 +187,12 @@
     const r = await sessionReady; if (r instanceof Error) { clearTimeout(waitTimer); notice('연결이 지연되고 있어요. 다시 시도해주세요.', 'error'); content.innerHTML = '<button id="member-retry" class="provider provider-general">다시 시도</button>'; } else render();
   }
   window.showSignIn = open;
-  const loadSession = () => request('/session').then(d => { state = d; nav(); return d; }).catch(e => e);
+  const loadSession = () => request('/session').then(d => { state = d; nav(); maybePick(); return d; }).catch(e => e);
+  function maybePick() {
+    if (!state?.authenticated || !state.member?.nickname || document.body.dataset.page !== 'home') return;
+    let flag = null, later = 0; try { flag = sessionStorage.getItem('si-pick'); sessionStorage.removeItem('si-pick'); later = +localStorage.getItem('si-pick-later-' + state.member.id) || 0; } catch {}
+    if (flag || (!(state.member.interests || []).length && Date.now() - later > 7 * 864e5)) setTimeout(() => showPicker(Boolean(flag)), 600);
+  }
   let sessionReady = loadSession();
   nav();
   // 카카오 콜백 복귀(?auth=ready | state | token | profile)

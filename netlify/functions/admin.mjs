@@ -20,7 +20,7 @@ const suspect = p => { const d = String(p || '').replace(/\D/g, ''); if (!d) ret
 async function members() {
   const keys = await store.listKeys('member:');
   const all = (await Promise.all(keys.map(k => store.getJSON(k).catch(() => null)))).filter(Boolean);
-  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', suspect: suspect(m.phone) }))
+  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', interestsKST: m.interestsAt ? kst(m.interestsAt) : '', suspect: suspect(m.phone) }))
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
@@ -46,7 +46,7 @@ export default async function handler(req) {
     if (method === 'GET' && route === '/me') return json({ ok: true });
     if (method === 'GET' && route === '/members') return json({ members: await members(), asOf: new Date().toISOString() });
     if (method === 'GET' && route === '/members.csv') {
-      const rows = [['가입일시', '이름', '닉네임', '연락처', '번호 확인', '관심 항목', '남긴 말', '추천인', '개인정보 동의 일시'], ...(await members()).map(m => [m.createdKST, m.name, m.nickname, phoneFmt(m.phone), m.suspect ? '확인 필요' : '', m.interests.join(' / '), m.note, m.referral, m.consentKST])];
+      const rows = [['가입일시', '이름', '닉네임', '연락처', '번호 확인', '받고 싶은 자료', '자료 고른 일시', '남긴 말', '추천인', '개인정보 동의 일시'], ...(await members()).map(m => [m.createdKST, m.name, m.nickname, phoneFmt(m.phone), m.suspect ? '확인 필요' : '', m.interests.join(' / ') || '아직 안 고름', m.interestsKST, m.note, m.referral, m.consentKST])];
       const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
       return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="members-${kst(new Date().toISOString()).slice(0, 10)}.csv"`, 'cache-control': 'no-store' } });
     }

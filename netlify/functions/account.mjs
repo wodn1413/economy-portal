@@ -159,6 +159,14 @@ export default async function handler(req) {
         if (lock) await store.del('loginfail:' + key).catch(() => {});
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
+      // 가입 뒤 "받고 싶은 자료" 고르기 (관리자 화면·엑셀에 그대로 보임)
+      if (route === '/interests') {
+        const id = S.currentMemberId(req), member = id ? await store.getJSON('member:' + id) : null;
+        if (!member) return json({ error: '로그인이 필요합니다.' }, 401);
+        Object.assign(member, { interests: cleanInterests(body.interests), interestsAt: new Date().toISOString() });
+        await store.setJSON('member:' + member.id, member);
+        return json({ authenticated: true, provider: member.provider, member: publicMember(member) });
+      }
       if (route === '/profile') {
         const id = S.currentMemberId(req), member = id ? await store.getJSON('member:' + id) : null;
         if (!member) return json({ error: '로그인이 필요합니다.' }, 401);
@@ -169,7 +177,9 @@ export default async function handler(req) {
         const owner = await store.getJSON('index:nick:' + nickname.toLowerCase());
         if (owner && owner !== member.id) return json({ error: '이미 사용 중인 닉네임입니다.' }, 409);
         if (member.nickname && member.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + member.nickname.toLowerCase());
-        Object.assign(member, { name, phone, nickname, interests: cleanInterests(body.interests), note: cleanNote(body.note), consentAt: member.consentAt || new Date().toISOString() });
+        Object.assign(member, { name, phone, nickname, consentAt: member.consentAt || new Date().toISOString() });
+        if (Array.isArray(body.interests)) Object.assign(member, { interests: cleanInterests(body.interests), interestsAt: new Date().toISOString() });
+        if (typeof body.note === 'string') member.note = cleanNote(body.note);
         await store.setJSON('member:' + member.id, member);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });

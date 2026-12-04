@@ -27,7 +27,7 @@
     $('adm-list').innerHTML = list.length ? list.map(m => `<article class="panel-card adm-card">
       <div class="adm-card-head"><div><b>${esc(m.name)}</b> <span>(${esc(m.nickname)})</span></div><time>${esc(m.createdKST)}</time></div>
       <a class="adm-phone" href="tel:${esc(m.phone)}">${esc(phone(m.phone)) || '-'}</a>
-      <div class="adm-tags">${m.interests.map(x => `<span>${esc(x)}</span>`).join('') || '<em>관심 항목 없음</em>'}</div>
+      <div class="adm-pick"><b>받고 싶은 자료</b>${m.interestsKST ? `<small>${esc(m.interestsKST)} 선택</small>` : ''}</div><div class="adm-tags">${m.interests.map(x => `<span>${esc(x)}</span>`).join('') || '<em>아직 안 고름</em>'}</div>
       ${m.note ? `<p class="adm-note">“${esc(m.note)}”</p>` : ''}
       ${m.suspect ? '<p class="adm-suspect">⚠ 번호 확인 필요 — 실제로 쓰지 않는 번호로 보여요. 확인이 안 되면 삭제하세요.</p>' : ''}<p class="adm-consent">개인정보 동의 ${esc(m.consentKST || '기록 없음')}</p>
       <div class="adm-card-foot"><small>${m.referral ? '추천인: ' + esc(m.referral) : ''}</small><button data-del="${esc(m.id)}" data-name="${esc(m.name)}">삭제</button></div></article>`).join('') : '<p class="empty">아직 가입한 회원이 없어요.</p>';

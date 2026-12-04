@@ -33,6 +33,32 @@
   const maskTree = root => { if (window.isMember()) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) maskNode(n); };
   new MutationObserver(ms => { if (window.isMember()) return; for (const m of ms) { if (m.type === 'characterData') maskNode(m.target); else m.addedNodes.forEach(n => n.nodeType === 3 ? maskNode(n) : n.nodeType === 1 && maskTree(n)); } })
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+  // 흐린 곳을 누르면: 부드러운 안내 창 → 무료 회원가입 / 로그인
+  const GATE_SEL = '.mv, .mlock-t td:not(.free), body:not(.is-member) .guide-locked .guide-body, .an-guest-badge';
+  window.gate = (what = '') => {
+    let g = document.getElementById('gate-dialog');
+    if (!g) { g = document.createElement('dialog'); g.id = 'gate-dialog'; g.className = 'gate-dialog'; g.setAttribute('aria-labelledby', 'gate-title'); document.body.appendChild(g); }
+    g.innerHTML = `<div class="gate-box"><div class="gate-ico" aria-hidden="true">🔓</div>
+      <h2 id="gate-title">회원님께만 보여 드리는 내용이에요</h2>
+      ${what ? `<p class="gate-what">📌 ${what}</p>` : ''}<p><b>무료 회원가입</b>만 하시면 흐린 부분이 바로 선명하게 보여요.<br>가입은 <b>1분</b>이면 끝나요. 이름·닉네임·휴대폰 번호만 있으면 돼요.</p>
+      <ul class="gate-list"><li>✔ 가입비·이용료 없어요</li><li>✔ 비밀번호를 따로 외울 필요 없어요 (휴대폰 번호 뒤 4자리)</li><li>✔ 원하면 언제든 탈퇴할 수 있어요</li></ul>
+      <button type="button" class="btn btn-block gate-go">무료 회원가입하고 바로 보기</button>
+      <button type="button" class="btn btn-ghost btn-block gate-login">이미 회원이에요 · 로그인</button>
+      <button type="button" class="gate-close">다음에 볼게요</button></div>`;
+    g.querySelector('.gate-go').onclick = () => { g.close(); window.showSignIn?.('signup'); };
+    g.querySelector('.gate-login').onclick = () => { g.close(); window.showSignIn?.('login'); };
+    g.querySelector('.gate-close').onclick = () => g.close();
+    g.onclick = e => { if (e.target === g) g.close(); };
+    if (!g.open) g.showModal();
+  };
+  document.addEventListener('click', e => {
+    if (window.isMember()) return; const t = e.target.closest?.(GATE_SEL); if (!t || t.closest('.lock-bar, #member-dialog, #pick-dialog, #gate-dialog')) return;
+    e.preventDefault(); e.stopPropagation(); window.gate(t.classList.contains('an-guest-badge') ? '차트의 흐린 표시' : '');
+  }, true);
+  // 차트: 비회원이 차트를 (끌지 않고) 누르면 안내
+  let down = null;
+  document.addEventListener('pointerdown', e => { down = e.target.closest?.('#an-chart') && !window.isMember() ? [e.clientX, e.clientY] : null; }, true);
+  document.addEventListener('pointerup', e => { if (!down || window.isMember()) return; const [x, y] = down; down = null; if (Math.hypot(e.clientX - x, e.clientY - y) < 6 && e.target.closest?.('#an-chart') && !e.target.closest('.an-guest-badge')) window.gate('차트의 매수·매도 시작, 지지·저항선, 추정 평단'); }, true);
   window.addEventListener('member-change', () => { if (window.isMember()) { ORIG.forEach((v, n) => { if (n.nodeValue === v.masked) n.nodeValue = v.orig; }); ORIG.clear(); } else maskTree(document.body); });
   const brand = `<a class="brand" href="/" aria-label="${C.siteName} 홈"><img class="brand-logo" src="/assets/logo.svg" alt="" width="40" height="40"><span>주식<b class="brand-accent">인사이트</b></span></a>`;
   const links = cls => NAV.map(([href, label, key]) => `<a href="${href}" ${key === page ? 'aria-current="page"' : ''}>${label}</a>`).join('');

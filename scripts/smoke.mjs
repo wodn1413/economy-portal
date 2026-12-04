@@ -25,6 +25,7 @@ try {
   r = await call('/register', { ...({ password: 'pass234', passwordConfirm: 'pass234', name: '홍길동', phone: '010-2938-4756', nickname: '테스터', interests: ['주식 공부 전자책', '내 종목 차트 직접 보기', '가짜항목'], note: '반도체가 궁금해요', consent: true, age14: true, marketing: true, ref: 'db-3tc93' }), nickname: '다른사람' }, { csrf }); assert(r.status === 409, '같은 휴대폰 번호 재가입 → 409');
   r = await call('/nickname?value=테스터'); assert((await r.json()).available === false, '가입 후 닉네임 중복 → 불가');
   r = await call('/session'); s = await r.json(); assert(s.authenticated && s.provider === 'local', '가입 후 세션 유지');
+  r = await call('/interests', { interests: ['AI 보조지표 해설 자료', '없는항목'] }, { csrf }); s = await r.json(); assert(r.ok && s.member.interests.join() === 'AI 보조지표 해설 자료', '가입 뒤 받고 싶은 자료 저장');
   r = await call('/materials'); s = await r.json(); assert(r.ok && s.full === true && s.days.length, '회원 전용 자료 목록 수신');
   r = await call('/logout', {}, { csrf }); r = await call('/session'); assert((await r.json()).authenticated === false, '로그아웃');
   r = await call('/materials'); assert(r.status === 401, '비회원 자료 요청 → 401');

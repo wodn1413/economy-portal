@@ -766,3 +766,30 @@ body.is-member .lock-bar{display:none}
 .member-form .ic-card:last-of-type:nth-of-type(odd){min-height:auto;grid-column:1/-1;flex-direction:row!important;align-items:center!important}
 .member-form .ic-card .ic-t{display:block;font-size:15.5px}
 .ic-card:last-child:nth-child(odd){grid-column:auto;flex-direction:column}
+.adm-pick{display:flex;gap:8px;align-items:baseline;margin:8px 0 4px;font-size:13.5px}.adm-pick small{color:var(--muted)}
+/* 가입 직후 "받고 싶은 자료" 고르기 창 */
+.pick-dialog{max-width:min(560px,calc(100vw - 24px));width:100%;padding:0;border:0;border-radius:22px;max-height:calc(100dvh - 24px)}
+.pick-dialog::backdrop{background:rgba(15,23,42,.5)}
+.pick-form{padding:22px 20px 18px;overflow:auto;max-height:calc(100dvh - 24px)}
+.pick-hi{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--accent)}
+.pick-form h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.pick-sub{margin:0 0 14px;color:var(--muted);font-size:15px}
+.pick-msg{min-height:1.2em;margin:10px 0 6px;font-size:14px}.pick-msg[data-state=error]{color:#E03131}
+.pick-later{display:block;width:100%;margin-top:8px;padding:10px;font-size:15px;color:var(--muted);font-weight:700}
+.link-btn{margin-left:6px;font-size:13px;color:var(--accent);font-weight:800}
+@media(max-width:600px){.pick-form{padding:18px 14px 14px}.pick-form h2{font-size:19px}}
+.pick-dialog{border:none!important;outline:none}
+/* 흐린 부분: 누를 수 있게 → 안내 창 */
+body:not(.is-member) .mv,body:not(.is-member) .mlock-t td:not(.free),body:not(.is-member) .guide-locked .guide-body{pointer-events:auto!important;cursor:pointer}
+body:not(.is-member) .an-chart{cursor:pointer}
+.gate-dialog{border:none;padding:0;border-radius:22px;max-width:min(440px,calc(100vw - 24px));width:100%}
+.gate-dialog::backdrop{background:rgba(15,23,42,.45)}
+.gate-box{padding:26px 22px 18px;text-align:center}
+.gate-ico{font-size:40px;line-height:1;margin-bottom:8px}
+.gate-box h2{margin:0 0 10px;font-size:21px;letter-spacing:-.02em}
+.gate-box p{margin:0 0 12px;font-size:16px;line-height:1.7;color:var(--ink)}
+.gate-list{list-style:none;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--soft);text-align:left;font-size:15px;line-height:1.9;color:var(--accent);font-weight:700}
+.gate-box .btn-block{margin-top:8px;font-size:17px;padding:14px}
+.gate-close{display:block;width:100%;margin-top:6px;padding:10px;font-size:15px;color:var(--muted);font-weight:700}
+.gate-what{display:inline-block;margin:0 0 10px!important;padding:5px 12px;border-radius:999px;background:var(--paper);font-size:14px!important;font-weight:800;color:var(--muted)!important}
+.gate-dialog{background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(15,23,42,.3)}.gate-dialog[open]{display:block}

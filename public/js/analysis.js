@@ -91,7 +91,7 @@
   function legend() {
     const FREE = new Set(['cross']), mem = window.isMember?.();
     const sw = (k, html) => mem || FREE.has(k) ? `<button type="button" class="lg-btn" aria-pressed="${!!layers[k]}" onclick="toggleChartLayer('${k}')">${html}</button>`
-      : `<button type="button" class="lg-btn locked" aria-pressed="false" onclick="showSignIn('signup')" title="회원 전용">${html}</button>`;
+      : `<button type="button" class="lg-btn locked" aria-pressed="false" onclick="gate('이 차트 표시')" title="회원 전용">${html}</button>`;
     let lk = $('an-lock'); if (!lk) { lk = document.createElement('div'); lk.id = 'an-lock'; $('an-legend').before(lk); }
     lk.innerHTML = window.lockBar ? lockBar('차트 위 <b>지지·저항선 · 외국인·기관 추정 평단 · 매수·매도 시작 화살표 · 매수 기간 · 많이 산 날</b> 표시는 회원에게 보여요.') : '';
     $('an-legend').innerHTML = `<span><i style="background:${COL.ma20}"></i>20일 평균선</span><span><i style="background:${COL.ma60}"></i>60일 평균선</span>`
