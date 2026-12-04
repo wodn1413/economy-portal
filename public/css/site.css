@@ -768,7 +768,7 @@ body.is-member .lock-bar{display:none}
 .ic-card:last-child:nth-child(odd){grid-column:auto;flex-direction:column}
 .adm-pick{display:flex;gap:8px;align-items:baseline;margin:8px 0 4px;font-size:13.5px}.adm-pick small{color:var(--muted)}
 /* 가입 직후 "받고 싶은 자료" 고르기 창 */
-.pick-dialog{max-width:min(560px,calc(100vw - 24px));width:100%;padding:0;border:0;border-radius:22px;max-height:calc(100dvh - 24px)}
+.pick-dialog{max-width:min(440px,calc(100vw - 32px));width:100%;margin:auto;padding:0;border:0;border-radius:22px;max-height:calc(100dvh - 40px)}
 .pick-dialog::backdrop{background:rgba(15,23,42,.5)}
 .pick-form{padding:22px 20px 18px;overflow:auto;max-height:calc(100dvh - 24px)}
 .pick-hi{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--accent)}
@@ -886,3 +886,13 @@ body:not(.is-member) .an-chart{cursor:pointer}
   .adm-d-grid>div{grid-template-columns:1fr}
 }
 #adm-list{display:block}
+/* 가입 직후 안내·고르기 창 다듬기 */
+.pick-form,.pick-intro{position:relative}
+.pick-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--solid);color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+.pick-intro{padding:30px 22px 20px;text-align:center}
+.pick-emoji{font-size:48px;line-height:1;margin-bottom:8px}
+.pick-intro h2,.pick-choose h2{font-size:24px;letter-spacing:-.02em;margin:4px 0 10px}
+.pick-intro .pick-sub{font-size:16px;line-height:1.7;color:var(--ink);margin:0 0 18px}
+.pick-intro .pick-sub small{color:var(--muted);font-size:14px}
+.pick-choose{padding:22px 18px 18px}
+.pick-choose .pick-sub{margin:0 0 14px;color:var(--muted);font-size:15.5px}

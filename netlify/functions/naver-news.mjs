@@ -8,13 +8,21 @@ const UA = 'Mozilla/5.0 (compatible; StockInsight/1.0)';
 const kstDate = dt => { const s = String(dt || ''); return s.length >= 12 ? new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14) || '00'}+09:00`).toUTCString() : new Date().toUTCString(); };
 const short = (t, n = 110) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
 
-async function stockNews(cat) {
-  const res = await fetch(`https://m.stock.naver.com/api/news/list?category=${cat}&page=1&pageSize=20`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(8000) });
+async function onePage(cat, page, pageSize) {
+  const res = await fetch(`https://m.stock.naver.com/api/news/list?category=${cat}&page=${page}&pageSize=${pageSize}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error('naver stock news ' + res.status);
   const list = await res.json();
-  return (Array.isArray(list) ? list : []).filter(i => i.oid && i.aid && i.tit).map(i => ({
-    title: i.tit, link: `https://n.news.naver.com/mnews/article/${i.oid}/${i.aid}`, press: i.ohnm || '', description: short(i.subcontent), pubDate: kstDate(i.dt)
-  }));
+  return Array.isArray(list) ? list : [];
+}
+// 여러 페이지를 모아 더 많은 뉴스를 보여 줌(중복 제거). 1페이지는 꼭 성공해야 하고, 뒤 페이지는 실패해도 넘어감.
+async function stockNews(cat, pages = 4, pageSize = 30) {
+  const results = await Promise.allSettled(Array.from({ length: pages }, (_, k) => onePage(cat, k + 1, pageSize)));
+  if (results[0].status === 'rejected') throw results[0].reason;
+  const seen = new Set(), out = [];
+  for (const r of results) { if (r.status !== 'fulfilled') continue;
+    for (const i of r.value) { if (!i.oid || !i.aid || !i.tit) continue; const key = i.oid + '/' + i.aid; if (seen.has(key)) continue; seen.add(key);
+      out.push({ title: i.tit, link: `https://n.news.naver.com/mnews/article/${i.oid}/${i.aid}`, press: i.ohnm || '', description: short(i.subcontent), pubDate: kstDate(i.dt) }); } }
+  return out;
 }
 
 export default async function handler(req) {

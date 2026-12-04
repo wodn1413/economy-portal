@@ -133,7 +133,7 @@ function renderNews() {
   document.querySelectorAll('[data-nc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.nc === newsCategory)));
   const q = newsSearch.trim().toLowerCase(), mine = scraps();
   const rows = allNews().filter(a => newsCategory === '전체' || (newsCategory === '스크랩' ? mine.includes(a.id) : newsCategory === '반도체' ? /삼성전자|하이닉스|반도체|엔비디아|HBM|메모리/.test(a.title + a.summary) : a.tags?.includes(newsCategory) || a.category === newsCategory))
-    .filter(a => !q || (a.title + a.summary).toLowerCase().includes(q)).sort((a, b) => (b.publishedAt || Date.parse(b.date) || 0) - (a.publishedAt || Date.parse(a.date) || 0));
+    .filter(a => !q || (a.title + a.summary + (a.press || "")).toLowerCase().includes(q)).sort((a, b) => (b.publishedAt || Date.parse(b.date) || 0) - (a.publishedAt || Date.parse(a.date) || 0));
   host.innerHTML = rows.map(feedRow).join('') || '<p class="empty">조건에 맞는 뉴스가 없습니다.</p>';
 }
 function drawHotList() {

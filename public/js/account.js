@@ -71,27 +71,43 @@
     if (first && document.body.dataset.page !== 'home') { try { sessionStorage.setItem('si-pick', '1'); } catch {} location.href = '/'; return; }
     let pd = document.getElementById('pick-dialog');
     if (!pd) { pd = document.createElement('dialog'); pd.id = 'pick-dialog'; pd.className = 'dialog pick-dialog'; pd.setAttribute('aria-labelledby', 'pick-title'); document.body.appendChild(pd); }
-    const mine = new Set(state?.member?.interests || []);
-    pd.innerHTML = `<form method="dialog" class="dialog-box member-form pick-form">
-      <p class="pick-hi">${first ? `🎉 ${escH(state?.member?.nickname || '')}님, 가입을 환영해요!` : '받고 싶은 자료 다시 고르기'}</p>
-      <h2 id="pick-title">잠깐! 필요한 자료를 골라 주세요</h2><p class="pick-sub">골라 주시면 맞춰서 준비해 드릴게요.</p>
-      <fieldset class="interest-box ic-grid"><legend>✏️ 받고 싶은 자료를 <mark>여러 개</mark> 골라주세요</legend>
-      ${ITEMS.map(x => `<label class="ic-card"><input type="checkbox" name="interests" value="${escH(x.v)}" ${mine.has(x.v) ? 'checked' : ''}>${icon(x)}<span class="ic-t">${escH(x.t)}</span><i class="ic-box" aria-hidden="true"></i></label>`).join('')}</fieldset>
-      <p class="pick-msg" role="status"></p>
-      <button type="submit" class="btn btn-block">선택 완료</button><button type="button" class="pick-later">나중에 고를게요</button></form>`;
-    const form = pd.querySelector('form'), msg = pd.querySelector('.pick-msg');
-    pd.querySelector('.pick-later').onclick = () => { try { localStorage.setItem('si-pick-later-' + (state?.member?.id || ''), String(Date.now())); } catch {} pd.close(); };
-    form.onsubmit = async e => { e.preventDefault(); const v = [...form.querySelectorAll('input[name=interests]:checked')].map(x => x.value);
-      if (!v.length) { msg.textContent = '하나 이상 골라 주세요. 지금 고르기 어려우면 "나중에 고를게요"를 눌러 주세요.'; msg.dataset.state = 'error'; return; }
-      const btn = form.querySelector('[type=submit]'); btn.disabled = true; msg.textContent = '저장 중…'; msg.dataset.state = '';
-      try { const r = await request('/interests', { interests: v }); state = { ...state, ...r }; pd.close(); window.showToast?.('받고 싶은 자료를 저장했어요. 감사합니다!'); }
-      catch (e2) { msg.textContent = e2.message; msg.dataset.state = 'error'; btn.disabled = false; } };
+    const mine = new Set([...(state?.member?.interests || []), ...(first ? AUTO : [])]);
+    const chooseView = () => {
+      pd.innerHTML = `<form method="dialog" class="dialog-box member-form pick-form pick-choose">
+        <button type="button" class="pick-x" aria-label="닫기">✕</button>
+        <h2 id="pick-title">무엇이 필요하세요?</h2><p class="pick-sub">받고 싶은 자료를 <b>여러 개</b> 골라 주세요. 골라 주시면 맞춰서 준비해 드려요.</p>
+        <fieldset class="interest-box ic-grid">${ITEMS.map(x => `<label class="ic-card"><input type="checkbox" name="interests" value="${escH(x.v)}" ${mine.has(x.v) ? 'checked' : ''}>${icon(x)}<span class="ic-t">${escH(x.t)}</span><i class="ic-box" aria-hidden="true"></i></label>`).join('')}</fieldset>
+        <p class="pick-msg" role="status"></p>
+        <button type="submit" class="btn btn-block">선택 완료</button></form>`;
+      pd.querySelector('.pick-x').onclick = () => pd.close();
+      const form = pd.querySelector('form'), msg = pd.querySelector('.pick-msg');
+      form.onsubmit = async e => { e.preventDefault();
+        const v = [...new Set([...form.querySelectorAll('input[name=interests]:checked')].map(x => x.value).concat(first ? AUTO : []))];
+        if (!v.length) { msg.textContent = '하나 이상 골라 주세요.'; msg.dataset.state = 'error'; return; }
+        const btn = form.querySelector('[type=submit]'); btn.disabled = true; msg.textContent = '저장 중…'; msg.dataset.state = '';
+        try { const r = await request('/interests', { interests: v }); state = { ...state, ...r }; pd.close(); window.showToast?.('받고 싶은 자료를 저장했어요. 감사합니다!'); }
+        catch (e2) { msg.textContent = e2.message; msg.dataset.state = 'error'; btn.disabled = false; } };
+    };
+    if (first) {
+      // 1단계: 작은 안내창
+      pd.innerHTML = `<div class="dialog-box pick-intro"><button type="button" class="pick-x" aria-label="닫기">✕</button>
+        <div class="pick-emoji" aria-hidden="true">🎁</div>
+        <h2 id="pick-title">잠깐! 필요한 게 있으신가요?</h2>
+        <p class="pick-sub">${escH(state?.member?.nickname || '')}님, 가입을 환영해요!<br>받고 싶은 자료를 고르시면 맞춰서 준비해 드릴게요.<br><small>전자책과 소통방 입장은 이미 신청돼 있어요.</small></p>
+        <button type="button" class="btn btn-block pick-go">필요한 자료 고르기 →</button></div>`;
+      pd.querySelector('.pick-x').onclick = () => pd.close();
+      pd.querySelector('.pick-go').onclick = chooseView;
+    } else chooseView();
     if (!pd.open) pd.showModal();
   }
   window.showPicker = showPicker;
   function success(result, joined) {
     state = { ...state, ...result }; nav();
-    if (joined) { dialog.close(); showPicker(true); return; }
+    if (joined) { dialog.close();
+      // 가입하면 전자책·소통방은 자동 신청(고르는 창에서 나가도 기록에 남게)
+      const base = [...new Set([...(state?.member?.interests || []), ...AUTO])];
+      request('/interests', { interests: base }).then(r => { state = { ...state, ...r }; }).catch(() => {});
+      showPicker(true); return; }
     notice('회원 정보가 저장됐습니다.', 'success');
     content.innerHTML = `<p style="font-size:14px">뉴스와 자료를 자유롭게 볼 수 있습니다.</p><button class="btn btn-block" id="member-view">전체 자료 보기 →</button>`;
     content.querySelector('#member-view').onclick = () => { dialog.close(); goStudy(); };
@@ -120,6 +136,7 @@
     { v: '내 종목 차트 직접 보기', t: '내 종목 차트·수급 직접 보기', c: '#0C9488', i: 'search' }
   ];
   const INTERESTS = ITEMS.map(x => x.v);
+  const AUTO = ['주식 공부 전자책', '주식 공부 소통방']; // 가입하면 자동으로 신청되는 자료
   const icon = x => `<svg class="ic-ico" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="${x.c}"/>${IC[x.i]}</svg>`;
   const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const phoneFmt = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`; };
