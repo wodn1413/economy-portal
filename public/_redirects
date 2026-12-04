@@ -1,3 +1,4 @@
+/stocks/:code   /stocks/detail.html   200
 /hot-topics   /hot-topics.html   200
 /research     /research.html     200
 /news         /news.html         200

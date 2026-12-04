@@ -21,7 +21,7 @@
     const host = document.getElementById('my-stocks'); if (!host) return;
     const list = read();
     if (!list.length) { host.innerHTML = `<div class="my-empty"><b>⭐ 내 관심 종목</b><span>자주 보는 종목을 담아 두면 여기에서 바로 볼 수 있어요. 종목 차트 위의 <em>☆ 관심 종목 담기</em>를 눌러 보세요.</span></div>`; return; }
-    host.innerHTML = `<div class="my-head"><b>⭐ 내 관심 종목</b><small id="my-time"></small></div><div class="my-list">${list.map(s => `<a class="my-item" href="/?code=${s.code}#analysis" data-code="${s.code}"><span class="my-name">${esc(s.name)}</span><b class="my-price">…</b><span class="my-chg"></span></a>`).join('')}</div>`;
+    host.innerHTML = `<div class="my-head"><b>⭐ 내 관심 종목</b><small id="my-time"></small></div><div class="my-list">${list.map(s => `<a class="my-item" href="/stocks/${s.code}" data-code="${s.code}"><span class="my-name">${esc(s.name)}</span><b class="my-price">…</b><span class="my-chg"></span></a>`).join('')}</div>`;
     host.querySelectorAll('.my-item').forEach(a => a.addEventListener('click', e => { if (window.loadStock) { e.preventDefault(); window.loadStock(a.dataset.code, a.querySelector('.my-name').textContent); document.getElementById('analysis')?.scrollIntoView({ behavior: 'smooth' }); } }));
     try {
       const r = await fetch('/.netlify/functions/market-quotes?codes=' + list.map(s => s.code).join(',')); if (!r.ok) throw 0;

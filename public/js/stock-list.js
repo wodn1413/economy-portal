@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id); if (!$('sl-rows')) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const go = code => { location.href = (window.pageURL ? pageURL('/?code=' + code) : '/?code=' + code) + '#analysis'; };
+  const go = code => { location.href = (window.pageURL ? pageURL('/stocks/' + code) : '/stocks/' + code); };
   let market = 'KOSPI', page = 0, total = 0, busy = false;
   async function more(reset) {
     if (busy) return; busy = true;

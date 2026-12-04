@@ -158,3 +158,9 @@
 - 미리보기 주소: https://overhaul-phase1--econ-plus.netlify.app (`netlify deploy --alias overhaul-phase1 ...` — 크레딧 0, 회원 저장소는 운영과 공유하므로 미리보기에서 가입 테스트 금지)
 - 이번에 한 것: 가짜(샘플) 시세 제거, 회원 탈퇴, 세션 비밀값 강제, robots/sitemap/404/canonical/OG/h1/구조화 데이터, 색 대비·aria, 홈 차트 지연 로딩, 투자 계산기 8종(`scripts/build-calculators.mjs` 로 생성, 주소는 끝에 / )
 - 다음(2단계): 메뉴 재정비, 종목 상세 페이지 `/stocks/코드`, 수급 페이지(데이터 권한 결정 후), 홈 재배치
+
+## 2026-12-04 · 종목 상세 페이지 + 관리자 개선
+- 종목 상세 페이지 `/stocks/<코드>` 신설(`public/stocks/detail.html`, `_redirects` 의 `/stocks/:code → detail.html`, dev.mjs 에도 라우팅). analysis.js 가 경로의 코드를 읽어 바로 로드하고 제목·빵부스러기·URL 을 종목명으로 갱신.
+- 전체 종목·헤더 검색·관심종목·티커·테마·시총상위 링크를 `/stocks/코드` 로 변경(홈 `?code=` 는 그대로 동작).
+- 관리자 회원 목록: 카드 → **한 줄씩**(가입일·이름·연락처·자료수·상태, 누르면 상세 펼침). 전화 tel: 링크 제거(PC에서 '앱으로 열기' 팝업 원인) → 복사 가능한 텍스트로. 삭제=탈퇴(색인까지 지워 같은 번호 재가입 가능).
+- 오른쪽 위 전체 메뉴 버튼, PWA(앱 설치) 추가는 직전 커밋.

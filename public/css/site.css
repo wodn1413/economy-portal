@@ -860,3 +860,29 @@ body:not(.is-member) .an-chart{cursor:pointer}
   .all-menu .am-list{grid-template-columns:1fr 1fr 1fr}
 }
 .am-install{display:block;width:100%;margin-top:8px;min-height:52px;border-radius:12px;border:0;background:var(--btn);color:#fff;font-size:16px;font-weight:800}
+/* 관리자 회원 목록: 한 줄씩 (표처럼) */
+.adm-rowhead{display:grid;grid-template-columns:88px 1.4fr 1.2fr 56px 76px 20px;gap:10px;padding:6px 14px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.adm-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.adm-row{border-top:1px solid var(--line)}.adm-row:first-child{border-top:0}
+.adm-row.is-sus{background:#FFF9F0}.adm-row.is-exp{background:#F6F8FB}
+.adm-row-main{display:grid;grid-template-columns:88px 1.4fr 1.2fr 56px 76px 20px;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 14px;min-height:56px;cursor:pointer;font:inherit;color:var(--ink)}
+.adm-c-date{font-size:13px;color:var(--muted)}.adm-c-date small{display:block;font-size:11.5px}
+.adm-c-name b{font-size:16px}.adm-c-name small{color:var(--muted);margin-left:5px;font-size:13px}
+.adm-c-phone{font-variant-numeric:tabular-nums;font-size:15px}
+.adm-c-pick{font-size:14px;color:var(--muted);text-align:center}
+.adm-c-flag em{font-style:normal;font-size:12px;font-weight:800;padding:3px 7px;border-radius:999px}
+.f-ok{color:var(--accent);background:var(--soft)}.f-sus{color:#B45309;background:#FFE8CC}.f-exp{color:#64748B;background:#E8EEF4}
+.adm-c-caret{color:var(--muted);text-align:center;transition:transform .15s}.adm-row-main.is-open .adm-c-caret{transform:rotate(180deg)}
+.adm-detail{padding:4px 16px 16px;border-top:1px dashed var(--line);background:var(--paper)}
+.adm-d-grid{display:grid;gap:8px;margin:10px 0 0}.adm-d-grid>div{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:14.5px}
+.adm-d-grid dt{color:var(--muted);font-weight:700;margin:0}.adm-d-grid dd{margin:0}
+.adm-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;margin:0 2px 2px 0}
+.adm-copy{cursor:pointer;border-bottom:1px dashed var(--muted)}
+.adm-d-foot{margin-top:12px}.adm-del-btn{padding:9px 14px;border-radius:10px;border:1.5px solid #F1B5B5;background:#fff;color:#C92A2A;font-weight:800;font-size:14.5px}
+@media(max-width:640px){
+  .adm-rowhead{display:none}
+  .adm-row-main{grid-template-columns:1fr auto auto;grid-template-areas:"name phone flag" "date pick flag";row-gap:2px}
+  .adm-c-name{grid-area:name}.adm-c-phone{grid-area:phone;font-size:14px}.adm-c-date{grid-area:date}.adm-c-pick{grid-area:pick;text-align:right}.adm-c-flag{grid-area:flag;align-self:center}.adm-c-caret{display:none}
+  .adm-d-grid>div{grid-template-columns:1fr}
+}
+#adm-list{display:block}

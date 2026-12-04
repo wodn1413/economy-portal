@@ -27,7 +27,9 @@ http.createServer(async (req, res) => {
     const cookies = r.headers.getSetCookie?.() || []; if (cookies.length) out['set-cookie'] = cookies;
     res.writeHead(r.status, out); res.end(Buffer.from(await r.arrayBuffer())); return;
   }
-  let p = redirects[url.pathname] || url.pathname; if (p.endsWith('/')) p += 'index.html';
+  let p = redirects[url.pathname] || url.pathname;
+  if (!redirects[url.pathname]) { if (/^\/stocks\/[0-9A-Za-z]{6}$/.test(url.pathname)) p = '/stocks/detail.html'; }
+  if (p.endsWith('/')) p += 'index.html';
   else if (!path.extname(p)) { try { if ((await fs.stat(path.join(PUBLIC, path.normalize(p)))).isDirectory()) p += '/index.html'; } catch {} }
   const file = path.join(PUBLIC, path.normalize(p));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); res.end(); return; }

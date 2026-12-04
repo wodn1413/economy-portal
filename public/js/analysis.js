@@ -4,6 +4,7 @@
 (() => {
   'use strict';
   const root = document.getElementById('analysis'); if (!root) return;
+  const detailPage = /^\/stocks\/[0-9A-Za-z]{6}/.test(location.pathname);
   const POPULAR = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['005380', '현대차'], ['373220', 'LG에너지솔루션'], ['207940', '삼성바이오로직스'], ['000270', '기아'], ['068270', '셀트리온'], ['035420', 'NAVER'], ['035720', '카카오'], ['196170', '알테오젠']].map(([code, name]) => ({ code, name }));
   const RECENT = 'recent-stocks';
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) || '[]'); } catch { return []; } };
@@ -297,7 +298,11 @@
       }
       await ensureLC(); if (current !== code) return;
       $('an-status').textContent = ''; root.classList.remove('is-loading'); render(cache[code]);
-      if (!quiet) { remember(cache[code]); drawTabs(); const u = new URL(location.href); if (code === '005930') u.searchParams.delete('code'); else u.searchParams.set('code', code); history.replaceState(null, '', u); }
+      if (!quiet) { remember(cache[code]); drawTabs();
+        if (detailPage) history.replaceState(null, '', '/stocks/' + code);
+        else { const u = new URL(location.href); if (code === '005930') u.searchParams.delete('code'); else u.searchParams.set('code', code); history.replaceState(null, '', u); }
+        if (detailPage) { document.title = `${cache[code].name}(${code}) 주가·차트·외국인 기관 수급 | 주식인사이트`; const cn = document.getElementById('crumb-name'); if (cn) cn.textContent = cache[code].name; const at = document.getElementById('analysis-title'); if (at) at.firstChild && (at.firstChild.textContent = `${cache[code].name} 차트·수급`); }
+      }
       clearTimeout(timer); if (cache[code].quote?.status === 'OPEN') timer = setTimeout(() => !document.hidden && current === code && load(code, name, true), 60e3);
     } catch (e) { root.classList.remove('is-loading'); if (!quiet) $('an-status').textContent = `${name || code} 시세를 불러오지 못했어요. 상장 폐지됐거나 거래가 적은 종목일 수 있어요.`; }
   }
@@ -308,7 +313,9 @@
   document.getElementById('dark-toggle')?.addEventListener('click', () => setTimeout(() => cache[current] && render(cache[current]), 50));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => { const el = c.chartElement().parentElement; c.applyOptions({ width: el.clientWidth }); }), 150); });
   // 주소에 종목이 있거나 #analysis 로 들어오면 바로, 아니면 화면이 종목 분석 근처에 오면 불러옴
-  const start = new URL(location.href).searchParams.get('code'), first = /^[0-9A-Z]{6}$/.test(start || '') ? start : '005930';
-  if (start || location.hash === '#analysis' || !('IntersectionObserver' in window)) load(first);
+  const pathM = location.pathname.match(/^\/stocks\/([0-9A-Za-z]{6})/);
+  const qStart = new URL(location.href).searchParams.get('code');
+  const startCode = (pathM && pathM[1]) || qStart, first = /^[0-9A-Za-z]{6}$/.test(startCode || '') ? startCode.toUpperCase() : '005930';
+  if (pathM || qStart || location.hash === '#analysis' || !('IntersectionObserver' in window)) load(first);
   else { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!cache[current]) load(first); } }, { rootMargin: '900px 0px' }); io.observe(root); }
 })();

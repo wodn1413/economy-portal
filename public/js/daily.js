@@ -70,7 +70,7 @@
       <div class="dm-stats">${statCard('코스피', d.kospi)}${statCard('코스닥', d.kosdaq)}${statCard('원/달러 환율', d.fx)}</div>
       ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4>${window.lockBar ? lockBar('개인·외국인·기관 순매수 금액은 회원에게 보여요.') : ''}<div class="an-scroll"><table class="an-table dm-table dm-flow mlock-t"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
       ${healthHTML(d)}
-      ${d.caps?.length ? `<h4>시가총액 상위 10종목 <small>(코스피, 이날 종가)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>종목</th><th>종가</th><th>등락률</th></tr></thead><tbody>${d.caps.map(c => `<tr><th><a href="${link('/?code=' + c.code)}#analysis">${esc(c.name)}</a></th><td class="num">${won(c.close)}원</td><td class="num ${tone(c.ratio)}">${pct(c.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${d.caps?.length ? `<h4>시가총액 상위 10종목 <small>(코스피, 이날 종가)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>종목</th><th>종가</th><th>등락률</th></tr></thead><tbody>${d.caps.map(c => `<tr><th><a href="${link('/stocks/' + c.code)}">${esc(c.name)}</a></th><td class="num">${won(c.close)}원</td><td class="num ${tone(c.ratio)}">${pct(c.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${kwHTML(d, 6)}
       ${d.news?.length ? `<h4>이날의 주요 뉴스</h4><ul class="dn-list">${d.news.slice(0, 6).map(newsLi).join('')}</ul><a class="link-more" href="${link('/hot-topics?date=' + d.date)}#by-date">이날 이슈 전체 보기 ›</a>` : ''}
       <p class="dm-src">출처: 네이버 증권 공개 자료 · ${d.final ? '확정' : '자동 갱신 중'} · 지수·환율·종가는 그날 마감 기준, 장중에는 현재값이에요.</p>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>종목 차트·수급·시세 | 주식인사이트</title>
+<meta name="description" content="코스피·코스닥 종목의 차트, 외국인·기관 수급, 지지·저항, 보조지표를 한 화면에서 쉽게 봅니다.">
+<link rel="canonical" href="https://econ-plus.netlify.app/stocks">
+<meta property="og:type" content="website"><meta property="og:site_name" content="주식인사이트"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://econ-plus.netlify.app/stocks"><meta property="og:title" content="종목 차트·수급·시세 | 주식인사이트"><meta property="og:description" content="코스피·코스닥 종목의 차트, 외국인·기관 수급, 지지·저항, 보조지표를 한 화면에서."><meta property="og:image" content="https://econ-plus.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#00883F">
+<meta name="robots" content="noindex,follow">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="주식인사이트"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/config.js"></script><script src="/js/data.js"></script>
+</head><body data-page="stocks">
+<main id="main" class="wrap">
+<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/stocks">전체 종목</a> › <span id="crumb-name">종목</span></nav>
+<section class="section" id="analysis" aria-labelledby="analysis-title">
+<div class="sec-head"><div><h1 id="analysis-title" class="page-h1">종목 차트 · 수급 보기</h1><p>공개된 시세와 외국인·기관 매매 기록을 쉽게 정리해 보여드려요.</p></div><span id="an-source"></span></div>
+<div class="an-chips"><div id="an-tabs" class="an-quick" aria-label="빠른 종목 선택"></div><a class="link-more" href="/stocks">전체 종목 보기 ›</a></div>
+<p id="an-status" class="an-status" role="status"></p>
+<div id="an-summary" class="panel-card an-hero"></div>
+<div class="panel-card an-chart-wrap"><div class="an-chart-head"><h2 id="an-chart-name" class="an-chart-name"></h2><p id="an-chart-info" class="an-chart-info"></p></div><p class="an-legend-help">버튼을 눌러 차트에 보일 표시를 켜고 끌 수 있어요. 차트 위에 손가락(마우스)을 올리면 그날의 종가와 외국인·기관 매매가 위에 나와요.</p><div class="an-legend" id="an-legend"></div><div id="an-chart" class="an-chart"></div><div id="an-notes" class="an-notes"></div></div>
+<details class="panel-card an-more" open><summary>자세히 보기 <small>가격 기록 · 투자자별 매매 · 보조지표 · 용어 설명</small></summary>
+<div class="an-grid"><div class="an-box"><h3>가격 기록</h3><div id="an-levels" class="an-scroll"></div></div><div class="an-box"><h3>최근 10일 투자자별 순매수 (주)</h3><div id="an-flows" class="an-scroll"></div></div></div>
+<h3 class="an-sub">보조지표 (계산값)</h3><div id="indicator-board" class="ind-grid"></div>
+</details>
+<p class="ind-note legal-note">이 화면은 공개된 시세와 거래 자료를 정리한 <b>정보·교육용 자료</b>입니다. 특정 종목의 매수·매도를 권유하거나 투자 판단을 대신하지 않으며, 개별 투자 상담을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다. 시세 출처: 네이버 증권</p>
+</section>
+</main>
+<script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script src="/js/app.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/inv-cost.js"></script><script src="/js/analysis.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script>
+</body></html>

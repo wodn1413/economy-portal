@@ -54,7 +54,7 @@
           <span class="tm-ret mv">${avg5 == null ? '<small>해당 없음</small>' : ret(avg5)}</span>
           <span class="tm-open" aria-hidden="true"></span></summary>
           <div class="tm-body"><p class="tm-desc">${esc(t.desc)}</p>
-            ${t.stocks?.length ? `<div class="tm-stocks"><h5>대표 종목 등락 <small>(시가총액이 큰 관련 상장사 · ${md(t.stocks[0].at)} 종가 기준 · 추천 아님)</small></h5><table class="an-table tm-table mlock-t"><thead><tr><th>종목</th><th>종가</th><th>1일</th><th>5일</th><th>20일</th></tr></thead><tbody>${t.stocks.map(x => `<tr><th scope="row"><a href="/?code=${x.code}#analysis">${esc(x.name)}</a></th><td>${x.close.toLocaleString('ko-KR')}</td><td>${ret(x.d1)}</td><td>${ret(x.d5)}</td><td>${ret(x.d20)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+            ${t.stocks?.length ? `<div class="tm-stocks"><h5>대표 종목 등락 <small>(시가총액이 큰 관련 상장사 · ${md(t.stocks[0].at)} 종가 기준 · 추천 아님)</small></h5><table class="an-table tm-table mlock-t"><thead><tr><th>종목</th><th>종가</th><th>1일</th><th>5일</th><th>20일</th></tr></thead><tbody>${t.stocks.map(x => `<tr><th scope="row"><a href="/stocks/${x.code}">${esc(x.name)}</a></th><td>${x.close.toLocaleString('ko-KR')}</td><td>${ret(x.d1)}</td><td>${ret(x.d5)}</td><td>${ret(x.d20)}</td></tr>`).join('')}</tbody></table></div>` : ''}
             ${t.items.length ? `<h5>최근 관련 기사</h5><ul class="dn-list">${t.items.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${KTime.mdStr(n.date)}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul>` : ''}
           </div></details>`; }).join('');
     } catch { $('th-list').innerHTML = '<p class="empty">테마 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; }
@@ -84,7 +84,7 @@
       const rrow = (code, note) => { const x = RL[code]; return x ? `<tr><th scope="row">${esc(x.name)}</th><td>${x.price.toFixed(3)}%</td><td class="${tone(x.change)}">${bp(x.change)}</td><td class="free">${note}</td></tr>` : ''; };
       const srow = (name, v, note) => v == null ? '' : `<tr class="us-spread"><th scope="row">${name}</th><td>${v > 0 ? '+' : ''}${v.toFixed(2)}%p</td><td>${v < 0 ? '<b class="down">역전</b>' : '정상'}</td><td class="free">${note}</td></tr>`;
       const linkRows = LINK.map(([code, name, ks, why]) => { const u = IX[code]; if (!u) return '';
-        return `<tr><th scope="row">${name}<small class="${tone(u.ratio)}">${pct(u.ratio)}</small></th><td>${ks.map(([c, n]) => { const q = KR[c]; return `<a href="/?code=${c}#analysis">${n}</a> ${q ? `<b class="mv ${tone(q.ratio)}">${pct(q.ratio)}</b>` : '—'}`; }).join('<br>')}</td><td>${why}</td></tr>`; }).join('');
+        return `<tr><th scope="row">${name}<small class="${tone(u.ratio)}">${pct(u.ratio)}</small></th><td>${ks.map(([c, n]) => { const q = KR[c]; return `<a href="/stocks/${c}">${n}</a> ${q ? `<b class="mv ${tone(q.ratio)}">${pct(q.ratio)}</b>` : '—'}`; }).join('<br>')}</td><td>${why}</td></tr>`; }).join('');
       host.innerHTML = `<p class="us-status"><span class="${open ? 'us-open' : 'us-closed'}">${open ? '● 미국 장 열림' : '미국 장 마감'}</span> ${esc(nyTime(at))} 기준 · 정규장은 한국시간 23:30~06:00(서머타임 22:30~05:00).</p>
         <h3 class="study-h">미국 대표 지수</h3><div class="us-grid">${U.indices.map(x => card(x, IH[x.code])).join('')}</div>
         <h3 class="study-h">금리 구조 <small>· 국채 금리와 장단기 금리차</small></h3>${window.lockBar ? lockBar('구분과 설명은 보이고 <b>금리 수치와 변화</b>는 회원에게 보여요.') : ''}
