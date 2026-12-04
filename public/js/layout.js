@@ -114,16 +114,14 @@
       <ul class="lw-pts"><li>✔ 가입비·이용료 없어요</li><li>✔ 비밀번호는 휴대폰 번호 뒤 4자리</li></ul>
       <p class="lw-foot"><a href="/policy">이용약관·개인정보처리방침</a></p></div>`;
     document.body.appendChild(wall);
-    const toggleWall = () => { const show = GATED && !window.isMember(); wall.classList.toggle('on', show); document.body.classList.toggle('wall-on', show);
-      try { localStorage.setItem('si-wall-skip', window.isMember() ? '1' : '0'); } catch {} };
-    // 처음엔(세션 확인 전) 회원일 수도 있으면 깜빡임 방지, 아니면 바로 가림
-    let skip = '0'; try { skip = localStorage.getItem('si-wall-skip') || '0'; } catch {}
-    if (skip !== '1') { wall.classList.add('on'); document.body.classList.add('wall-on'); }
+    // 세션이 확정되기 전(초기)엔 지난 로그인 기록으로 판단해 깜빡임을 막음
+    let loggedHint = false; try { loggedHint = sessionStorage.getItem('si-auth') === '1' || localStorage.getItem('si-member') === '1'; } catch {}
+    const setWall = show => { wall.classList.toggle('on', show); document.body.classList.toggle('wall-on', show); };
+    setWall(!loggedHint); // 이번 세션에 로그인했으면 벽을 미리 숨김, 아니면 바로 가림
+    // 세션이 확정되면(member-change) 그때 정확히 맞춤 + 기록 저장
+    window.addEventListener('member-change', () => setWall(!window.isMember()));
     wall.querySelector('#lw-signup').onclick = () => window.showSignIn?.('signup');
     wall.querySelector('#lw-login').onclick = () => window.showSignIn?.('login');
-    window.addEventListener('member-change', toggleWall);
-    document.addEventListener('DOMContentLoaded', toggleWall);
-    setTimeout(toggleWall, 50);
   }
 
 

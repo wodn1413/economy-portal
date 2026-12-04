@@ -30,6 +30,7 @@
   function nav() {
     const was = document.body.classList.contains('is-member'), now = Boolean(state?.authenticated && state.member?.nickname);
     document.body.classList.toggle('is-member', now); document.body.classList.add('member-known');
+    try { if (now) { sessionStorage.setItem('si-auth', '1'); localStorage.setItem('si-member', '1'); } else { sessionStorage.removeItem('si-auth'); localStorage.setItem('si-member', '0'); } } catch {}
     if (was !== now || !nav.fired) { nav.fired = true; window.dispatchEvent(new CustomEvent('member-change', { detail: state })); }
     window.onMemberChange?.(state);
     document.querySelectorAll('[data-member-save]').forEach(el => { el.hidden = !state?.authenticated; }); document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = Boolean(state?.authenticated); });
