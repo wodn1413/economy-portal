@@ -63,6 +63,33 @@
   document.addEventListener('pointerdown', e => { down = e.target.closest?.('#an-chart') && !window.isMember() ? [e.clientX, e.clientY] : null; }, true);
   document.addEventListener('pointerup', e => { if (!down || window.isMember()) return; const [x, y] = down; down = null; if (Math.hypot(e.clientX - x, e.clientY - y) < 6 && e.target.closest?.('#an-chart') && !e.target.closest('.an-guest-badge')) window.gate('차트의 매수·매도 시작, 지지·저항선, 추정 평단'); }, true);
   window.addEventListener('member-change', () => { if (window.isMember()) { ORIG.forEach((v, n) => { if (n.nodeValue === v.masked) n.nodeValue = v.orig; }); ORIG.clear(); } else maskTree(document.body); });
+  // ── 비회원: 메뉴·링크·검색 등 무엇을 눌러도 회원가입 안내 ──
+  //   홈 첫 화면은 보되, 다른 데로 넘어가려 하면 가입을 유도.
+  //   예외: 로그인/가입 버튼, 안내창 내부, 글자크기·밝기, 약관/정책, 외부·메일 링크.
+  const gateNav = () => (window.showSignIn ? window.showSignIn('signup') : window.gate && window.gate(''));
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || window.isMember()) return;
+    const t = e.target.closest && e.target.closest('a[href], .hd-search-btn, [data-focus-search], [data-open-menu], #all-menu-btn');
+    if (!t) return;
+    if (t.closest('#hd-auth, #member-dialog, #pick-dialog, #gate-dialog, .lock-bar')) return;
+    if (t.id === 'size-toggle' || t.id === 'dark-toggle') return;
+    if (t.tagName === 'A') {
+      const raw = t.getAttribute('href') || '';
+      if (/^(mailto:|tel:)/i.test(raw)) return;                       // 메일·전화 허용
+      let u = null; try { u = new URL(t.href, location.href); } catch {}
+      if (u) {
+        if (u.origin !== location.origin) return;                     // 다른 사이트(외부) 허용
+        if (/^\/policy/.test(u.pathname)) return;                     // 약관·개인정보 열람 허용
+        if (u.pathname === location.pathname && (!u.hash || u.hash === '#main' || u.hash === '#')) return; // 지금 이 페이지(이동 아님)
+      }
+    }
+    e.preventDefault(); e.stopPropagation(); gateNav();
+  }, true);
+  document.addEventListener('submit', e => {
+    if (window.isMember()) return;
+    if (e.target.closest && e.target.closest('#member-dialog, #pick-dialog, #gate-dialog')) return;
+    e.preventDefault(); e.stopPropagation(); gateNav();
+  }, true);
   const brand = `<a class="brand" href="/" aria-label="${C.siteName} 홈"><img class="brand-logo" src="/assets/logo.svg" alt="" width="40" height="40"><span>주식<b class="brand-accent">인사이트</b></span></a>`;
   const links = cls => NAV.map(([href, label, key]) => `<a href="${href}" ${key === page ? 'aria-current="page"' : ''}>${label}</a>`).join('');
   const top = `

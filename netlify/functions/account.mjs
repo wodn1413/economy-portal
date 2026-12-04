@@ -70,6 +70,22 @@ function pushToSheet(m, event) {
   const body = JSON.stringify(payload);
   for (const url of urls) fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(5000) }).catch(() => {});
 }
+// 가입이 새로 생길 때(일반/재가입/카카오)·자료를 고를 때, 운영자 구글 신청 엑셀로 한 줄(GET) 보냄.
+// 기존 가입/로그인 동작은 그대로 두고 "추가로 한 번 더" 보내는 것. 3초 제한·예외 무시 → 실패해도 가입은 성공.
+const APPLY_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzXk6ttUufhJMq3-rTrn-SYMFyspv_I7qhivZj4Q58fQlF0HjIjsxb8j2NYsyVdM5L1/exec';
+const APPLY_ITEMS_ALL = ['주식 공부 전자책', '2027년 시장·산업 전망 자료', '주식 공부 소통방', '카카오톡 연동 템플릿', '보조지표 보는 법', 'AI 보조지표 해설 자료', '반도체·ETF 산업 공부', '반도체 업종 뉴스·공시 알림', '내 종목 차트 직접 보기'];
+function pushToApplyExcel(m) {
+  try {
+    const materials = (m.interests || []).filter(Boolean).join(', ') || '주식 공부 전자책, 주식 공부 소통방';
+    const q = new URLSearchParams({
+      key: 'tjmr-2026', page: '1204_주식인사이트_하도윤', from: '1204_주식인사이트_하도윤',
+      kind: '주식인사이트', day: '20261204',
+      name: m.name || '', phone: String(m.phone || '').replace(/\D/g, ''),
+      materials, agree: 'Y', ip: m.ip || '', items: APPLY_ITEMS_ALL.join('|')
+    });
+    fetch(APPLY_SHEET_URL + '?' + q.toString(), { method: 'GET', signal: AbortSignal.timeout(3000) }).catch(() => {});
+  } catch {}
+}
 async function createMember(fields) {
   const id = S.newGuestId().slice(0, 16);
   const now = new Date().toISOString();
@@ -136,6 +152,7 @@ export default async function handler(req) {
           name: me.kakao_account?.profile?.nickname || '', email: me.kakao_account?.email || '',
           referral: ref && referralLabel(ref) ? ref : null, ip: req.headers.get('x-nf-client-connection-ip') || '' });
         await store.setJSON('index:kakao:' + kakaoId, member.id);
+        pushToApplyExcel(member); // 카카오로 '새로' 가입할 때만 한 줄 더(기존 회원 로그인은 제외)
       }
       // 프런트는 ?auth=ready 를 보고 sessionStorage에 저장해 둔 원래 페이지로 복귀합니다.
       return redirect(siteURL() + '/?auth=ready', [S.sessionCookie(member.id), S.stateCookie('')]);
@@ -192,6 +209,7 @@ export default async function handler(req) {
         await store.setJSON('index:login:' + phone, member.id);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         pushToSheet(member, existing ? '재가입' : '가입');
+        pushToApplyExcel(member); // 구글 신청 엑셀로 한 줄 더(가입/재가입)
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
       if (route === '/login') {
@@ -214,6 +232,7 @@ export default async function handler(req) {
         Object.assign(member, { interests: cleanInterests(body.interests), interestsAt: new Date().toISOString() });
         await store.setJSON('member:' + member.id, member);
         pushToSheet(member, '자료선택');
+        pushToApplyExcel(member); // 고른 자료(materials)로 한 줄 더
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });
       }
       if (route === '/profile') {
