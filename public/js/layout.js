@@ -27,6 +27,9 @@
   // 비회원에게는 값(.mv, .mlock-t 의 td)을 흐리게 보이고, 화면 글자 속 숫자도 0으로 바꿔 둠(원래 값은 메모리에만 보관).
   // 제목·항목 이름은 그대로 보여서 무엇이 가려졌는지 알 수 있음. 로그인하면 원래 값으로 되돌림.
   window.isMember = () => document.body.classList.contains('is-member');
+  // 깜빡임 방지: 이전에 로그인한 적이 있으면 세션 확인 전에도 '회원'으로 간주해
+  // 숫자가 0 → 실제값으로 깜빡이지 않게 함. 세션 확인(account.js nav) 후 정확히 보정됨.
+  try { if (sessionStorage.getItem('si-auth') === '1' || localStorage.getItem('si-member') === '1') document.body.classList.add('is-member'); } catch {}
   window.lockBar = what => `<div class="lock-bar" role="note"><span class="lock-bar-t">🔒 <b>회원 전용</b> · ${what}</span><span class="lock-bar-b"><button type="button" class="btn btn-sm" onclick="showSignIn('signup')">무료 회원가입</button><button type="button" class="btn btn-ghost btn-sm" onclick="showSignIn('login')">로그인</button></span></div>`;
   const ORIG = new Map(), SEL = '.mv, .mlock-t td';
   const maskNode = n => { const el = n.parentElement; if (!el || !el.closest(SEL) || el.closest('.free') || window.isMember()) return; const t = n.nodeValue; if (!/\d/.test(t)) return; const o = ORIG.get(n); if (o && o.masked === t) return; const m = t.replace(/\d/g, '0'); ORIG.set(n, { orig: t, masked: m }); n.nodeValue = m; };
@@ -103,26 +106,11 @@
   document.body.insertAdjacentHTML('afterbegin', top);
   document.body.insertAdjacentHTML('beforeend', bottom); // layout.js 는 </main> 뒤에서 로드됨
 
-  // ── 로그인 벽: 회원이 아니면 내용을 못 보게 (약관/관리자 제외) ──
-  const GATED = document.body.dataset.page !== 'policy';
-  if (GATED) {
-    const wall = document.createElement('div'); wall.id = 'login-wall'; wall.setAttribute('role', 'dialog'); wall.setAttribute('aria-modal', 'true'); wall.setAttribute('aria-label', '회원 전용');
-    wall.innerHTML = `<div class="lw-box"><a class="brand lw-brand" href="/"><img src="/assets/logo.svg" alt="" width="44" height="44"><span>주식<b class="brand-accent">인사이트</b></span></a>
-      <h2>회원 전용 서비스예요</h2>
-      <p>코스피·코스닥 시세와 차트, 외국인·기관 수급, 경제 뉴스까지 — <b>무료 회원가입</b> 후 모두 보실 수 있어요. 가입은 1분이면 끝나요.</p>
-      <div class="lw-btns"><button type="button" class="btn btn-lg" id="lw-signup">무료 회원가입</button><button type="button" class="btn btn-lg btn-ghost" id="lw-login">로그인</button></div>
-      <ul class="lw-pts"><li>✔ 가입비·이용료 없어요</li><li>✔ 비밀번호는 휴대폰 번호 뒤 4자리</li></ul>
-      <p class="lw-foot"><a href="/policy">이용약관·개인정보처리방침</a></p></div>`;
-    document.body.appendChild(wall);
-    // 세션이 확정되기 전(초기)엔 지난 로그인 기록으로 판단해 깜빡임을 막음
-    let loggedHint = false; try { loggedHint = sessionStorage.getItem('si-auth') === '1' || localStorage.getItem('si-member') === '1'; } catch {}
-    const setWall = show => { wall.classList.toggle('on', show); document.body.classList.toggle('wall-on', show); };
-    setWall(!loggedHint); // 이번 세션에 로그인했으면 벽을 미리 숨김, 아니면 바로 가림
-    // 세션이 확정되면(member-change) 그때 정확히 맞춤 + 기록 저장
-    window.addEventListener('member-change', () => setWall(!window.isMember()));
-    wall.querySelector('#lw-signup').onclick = () => window.showSignIn?.('signup');
-    wall.querySelector('#lw-login').onclick = () => window.showSignIn?.('login');
-  }
+  // ── 전체 로그인 벽은 사용하지 않음 (운영자 결정 2026-12-04) ──
+  //   비회원도 사이트를 둘러볼 수 있게 하고, 핵심 값(.mv / .mlock-t td 등)만
+  //   위쪽 블러·게이트 시스템으로 가립니다. 흐린 곳을 누르면 가입 안내가 뜹니다.
+  //   혹시 남아 있을 수 있는 과거 상태를 지워 둠.
+  document.body.classList.remove('wall-on');
 
 
   document.getElementById('doc-close').onclick = () => document.getElementById('doc-dialog').close();
