@@ -88,7 +88,8 @@
 <script>
 // 운영자 정보 채우기 (config.js 의 operator 값)
 (function(){var op=(window.SITE_CONFIG&&window.SITE_CONFIG.operator)||{};
- document.querySelectorAll('[data-op]').forEach(function(el){var k=el.getAttribute('data-op');if(op[k])el.textContent=op[k];});
+ document.querySelectorAll('[data-op]').forEach(function(el){var k=el.getAttribute('data-op'),v=op[k];if(!v)return;
+   if(k==='contact'&&/@/.test(v)){el.innerHTML='<a href="mailto:'+v+'">'+v+'</a>';}else{el.textContent=v;}});
  if(!op.name||!op.contact){var w=document.querySelector('[data-operator-warn]');if(w)w.hidden=false;}
 })();
 </script>
