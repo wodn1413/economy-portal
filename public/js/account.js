@@ -19,7 +19,7 @@
   async function request(path, body) {
     const res = await fetch(endpoint + path, { credentials: 'same-origin', cache: 'no-store', ...(body === undefined ? { signal: AbortSignal.timeout(10000) } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SI-CSRF': state?.csrf || '' }, body: JSON.stringify(body) }) });
     let data; try { data = await res.json(); } catch { throw new Error('로그인 서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.'); }
-    if (!res.ok) throw new Error(data.error || '저장하지 못했습니다. 다시 시도해주세요.'); return data;
+    if (!res.ok) { const e = new Error(data.error || '저장하지 못했습니다. 다시 시도해주세요.'); e.data = data; throw e; } return data;
   }
   function waiting(h, p) {
     clearTimeout(waitTimer); title.textContent = '로그인'; notice('');
@@ -163,7 +163,8 @@
       body.ref = source?.slug || undefined;
       busy = true; notice(login ? '로그인 중…' : auth ? '저장 중…' : '가입 처리 중…'); form.querySelector('[type=submit]').disabled = true;
       try { const err = await referralReady; if (err) throw err; success(await request(login ? '/login' : auth ? '/profile' : '/register', body), signup); notice(login ? '로그인했습니다.' : auth ? '저장했습니다.' : '가입을 환영합니다!', 'success'); }
-      catch (e2) { notice(e2.message, 'error'); form.querySelector('[type=submit]').disabled = false; } finally { busy = false; }
+      catch (e2) { if (e2.data?.expired) { const ph = form.querySelector('#m-phone')?.value || ''; mode = 'signup'; render(); notice(e2.message, 'error'); const np = content.querySelector('#m-phone'); if (np) np.value = ph; }
+          else { notice(e2.message, 'error'); } form.querySelector('[type=submit]').disabled = false; } finally { busy = false; }
     };
     content.querySelector('#member-logout')?.addEventListener('click', logout);
   }
@@ -221,7 +222,7 @@
   // 다른 탭/복귀 시 세션 동기화
   // 로그인 상태를 주기적으로 확인: 1시간 이상 쉬었거나 30일이 지났으면 자동 로그아웃
   const recheck = () => request('/session').then(d => { const was = state?.authenticated; state = d; nav();
-    if (was && !d.authenticated) { try { showToast('안전을 위해 로그아웃됐어요. 다시 로그인해 주세요.'); } catch {} } }).catch(() => {});
+    if (was && !d.authenticated) { try { showToast(d.expired ? '가입하신 지 30일이 지났어요. 다시 가입해 주세요.' : '안전을 위해 로그아웃됐어요. 다시 로그인해 주세요.'); } catch {} if (d.expired) open('signup'); } }).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state) recheck(); });
   setInterval(() => { if (!document.hidden && state?.authenticated) recheck(); }, 5 * 60e3);
   window.addEventListener('pageshow', e => { if (e.persisted) { providerStarting = false; if (state) render(); } });

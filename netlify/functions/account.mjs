@@ -28,6 +28,9 @@ const normId = v => String(v || '').normalize('NFKC').trim().toLowerCase();
 const NICK_RE = /^[\w가-힣]{2,20}$/u, ID_RE = /^[a-z0-9_]{2,20}$/, PHONE_RE = /^01[016789]\d{7,8}$/;
 export const INTERESTS = ['주식 공부 전자책', '2027년 시장·산업 전망 자료', '주식 공부 소통방', '카카오톡 연동 템플릿', '보조지표 보는 법', 'AI 보조지표 해설 자료', '반도체·ETF 산업 공부', '반도체 업종 뉴스·공시 알림', '내 종목 차트 직접 보기'];
 const last4 = phone => String(phone || '').replace(/\D/g, '').slice(-4);
+const MEMBER_DAYS = Number(process.env.MEMBER_DAYS ?? 30); // 가입 후 이 기간이 지나면 다시 가입 (환경변수 MEMBER_DAYS 로 조정)
+const memberStart = m => Date.parse(m.membershipStart || m.createdAt);
+const memberExpired = m => m && Number.isFinite(memberStart(m)) && Date.now() - memberStart(m) > MEMBER_DAYS * 864e5;
 const digits = v => String(v || '').replace(/\D/g, '');
 const cleanInterests = v => (Array.isArray(v) ? v : []).filter(x => INTERESTS.includes(x));
 const cleanNote = v => String(v || '').trim().slice(0, 300);
@@ -40,11 +43,13 @@ async function sessionPayload(req) {
   let guest = S.guestId(req); const cookies = [];
   if (!guest) { guest = S.newGuestId(); cookies.push(S.guestCookie(guest)); }
   const id = S.currentMemberId(req);
-  const member = id ? await store.getJSON('member:' + id) : null;
-  if (member) { const fresh = S.renewSessionCookie(req); if (fresh) cookies.push(fresh); }  // 활동하면 1시간 타이머 연장(30일 상한은 유지)
+  let member = id ? await store.getJSON('member:' + id) : null;
+  let expired = false;
+  if (member && memberExpired(member)) { member = null; expired = true; cookies.push(S.clearSessionCookie()); }
+  if (member) { const fresh = S.renewSessionCookie(req); if (fresh) cookies.push(fresh); }  // 활동하면 1시간 타이머 연장
   return { cookies, guest, data: member
     ? { authenticated: true, csrf: S.csrfFor(guest), provider: member.provider, member: publicMember(member) }
-    : { authenticated: false, csrf: S.csrfFor(guest) } };
+    : { authenticated: false, expired, csrf: S.csrfFor(guest) } };
 }
 function checkCSRF(req) {
   const guest = S.guestId(req);
@@ -55,7 +60,8 @@ function referralLabel(slug) {
 }
 async function createMember(fields) {
   const id = S.newGuestId().slice(0, 16);
-  const member = { id, createdAt: new Date().toISOString(), ...fields };
+  const now = new Date().toISOString();
+  const member = { id, createdAt: now, membershipStart: now, ...fields };
   await store.setJSON('member:' + id, member);
   return member;
 }
@@ -151,12 +157,26 @@ export default async function handler(req) {
         if (!PHONE_RE.test(phone)) return json({ error: '휴대폰 번호를 다시 확인해 주세요.' }, 400);
         if (fakePhone(phone)) return json({ error: '실제로 쓰는 휴대폰 번호를 넣어 주세요.' }, 400);
         if (body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해 주세요.' }, 400);
-        if (await store.getJSON('index:login:' + phone)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
-        if (await store.getJSON('index:nick:' + nickname.toLowerCase())) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
+        const existingId = await store.getJSON('index:login:' + phone);
+        const existing = existingId ? await store.getJSON('member:' + existingId) : null;
+        // 가입 후 30일이 지나지 않은 번호는 중복 → 로그인 안내. 지났으면 다시 가입(기존 기록을 새로 고쳐 씀).
+        if (existing && !memberExpired(existing)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
+        const nickOwner = await store.getJSON('index:nick:' + nickname.toLowerCase());
+        if (nickOwner && nickOwner !== existingId) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
-        const member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(last4(phone)), name, phone, nickname,
-          interests: cleanInterests(body.interests), note: cleanNote(body.note),
-          referral: ref, consentAt: new Date().toISOString(), ip: req.headers.get('x-nf-client-connection-ip') || '' });
+        const now2 = new Date().toISOString();
+        let member;
+        if (existing) { // 만료된 기존 회원: 같은 id 로 새 가입 처리(가입일·동의일 갱신)
+          if (existing.nickname && existing.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + existing.nickname.toLowerCase()).catch(() => {});
+          member = { ...existing, loginId: phone, passwordHash: S.hashPassword(last4(phone)), name, phone, nickname,
+            interests: cleanInterests(body.interests), note: cleanNote(body.note), referral: ref,
+            createdAt: now2, membershipStart: now2, consentAt: now2, ip: req.headers.get('x-nf-client-connection-ip') || '', renewedFrom: existing.createdAt };
+          await store.setJSON('member:' + member.id, member);
+        } else {
+          member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(last4(phone)), name, phone, nickname,
+            interests: cleanInterests(body.interests), note: cleanNote(body.note),
+            referral: ref, consentAt: now2, ip: req.headers.get('x-nf-client-connection-ip') || '' });
+        }
         await store.setJSON('index:login:' + phone, member.id);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
@@ -171,6 +191,7 @@ export default async function handler(req) {
         if (!ok) { if (key) { const n = (lock && now - (lock.at || 0) < 36e5 ? lock.n : 0) + 1; await store.setJSON('loginfail:' + key, { n, at: now, until: n >= 10 ? now + 15 * 6e4 : 0 }); }
           await new Promise(r => setTimeout(r, 600)); return json({ error: '휴대폰 번호 또는 비밀번호(뒤 4자리)가 맞지 않아요.' }, 401); }
         if (lock) await store.del('loginfail:' + key).catch(() => {});
+        if (memberExpired(member)) return json({ error: '가입하신 지 30일이 지나서 다시 가입해야 해요. 같은 번호로 다시 가입해 주세요.', expired: true }, 403);
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
       // 가입 뒤 "받고 싶은 자료" 고르기 (관리자 화면·엑셀에 그대로 보임)

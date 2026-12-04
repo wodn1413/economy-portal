@@ -850,3 +850,4 @@ body:not(.is-member) .an-chart{cursor:pointer}
 .adm-chk{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;white-space:nowrap}.adm-chk input{width:20px;height:20px}
 .adm-card.is-sus{border-color:#F0A94B;background:#FFF9F0}
 .foot-copy{display:block;margin-top:8px;color:var(--muted);font-size:12.5px}
+.adm-expired{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#EEF2F7;color:#4B5768;font-size:13.5px;font-weight:700}

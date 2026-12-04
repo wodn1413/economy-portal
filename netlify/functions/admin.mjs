@@ -25,7 +25,7 @@ const suspect = p => { const d = String(p || '').replace(/\D/g, ''); if (!d) ret
 async function members() {
   const keys = await store.listKeys('member:');
   const all = (await Promise.all(keys.map(k => store.getJSON(k).catch(() => null)))).filter(Boolean);
-  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', interestsKST: m.interestsAt ? kst(m.interestsAt) : '', ip: m.ip || '', suspect: suspect(m.phone) || badName(m.name), suspectReason: [suspect(m.phone) && '번호 확인 필요', badName(m.name) && '이름 확인 필요', !m.ip && '가입 IP 기록 없음'].filter(Boolean).join(' · ') }))
+  return all.map(m => ({ id: m.id, name: m.name || '', nickname: m.nickname || '', phone: m.phone || '', interests: m.interests || [], note: m.note || '', referral: m.referral ? referralLabel(m.referral) : '', provider: m.provider, createdAt: m.createdAt, createdKST: kst(m.createdAt), consentKST: m.consentAt ? kst(m.consentAt) : '', interestsKST: m.interestsAt ? kst(m.interestsAt) : '', ip: m.ip || '', expired: (Date.parse(m.membershipStart || m.createdAt) + 30 * 864e5 < Date.now()), suspect: suspect(m.phone) || badName(m.name), suspectReason: [suspect(m.phone) && '번호 확인 필요', badName(m.name) && '이름 확인 필요', !m.ip && '가입 IP 기록 없음'].filter(Boolean).join(' · ') }))
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 const phoneFmt = p => p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
