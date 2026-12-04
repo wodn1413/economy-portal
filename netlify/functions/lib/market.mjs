@@ -31,8 +31,9 @@ export async function cached(key, ttlOpen, ttlClosed, fn) {
 }
 export const validCode = c => /^[0-9A-Z]{6}$/.test(c || '');
 async function fetchNaver(code) {
-  const [candles, investors, quotes] = await Promise.all([naverCandles(code), naverInvestors(code).catch(() => []), naverQuotes([code]).catch(() => [])]);
-  if (!candles?.length) { const e = new Error('종목을 찾을 수 없어요.'); e.notFound = true; throw e; }
+  const [candles, investors, quotes] = await Promise.all([naverCandles(code).catch(e => e), naverInvestors(code).catch(() => []), naverQuotes([code]).catch(() => null)]);
+  // 차트 자료가 없고 시세 조회에서도 이름이 안 나오면 '없는 종목'으로 봄 (일시 장애와 구분)
+  if (candles instanceof Error || !candles?.length) { const e = new Error('종목을 찾을 수 없어요.'); e.notFound = Array.isArray(quotes) && !quotes.some(q => q?.name); throw e; }
   const q = quotes[0], last = candles.at(-1);
   const meta = WATCHLIST.find(w => w.code === code) || { code, name: q?.name || code };
   // 장중이면 현재가로 마지막 봉을 맞춤

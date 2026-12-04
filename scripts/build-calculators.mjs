@@ -31,13 +31,13 @@ const tail = `<script src="/js/stock-search.js"></script><script src="/js/layout
 <script src="/js/ticker-live.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/calc.js"></script>
 </body></html>
 `;
-const others = cur => `<nav class="calc-others" aria-label="다른 계산기"><h2>다른 계산기</h2><ul>${CALCS.filter(c => c.slug !== cur).map(c => `<li><a href="/calculator/${c.slug}">${c.name}<small>${c.short}</small></a></li>`).join('')}</ul></nav>`;
+const others = cur => `<nav class="calc-others" aria-label="다른 계산기"><h2>다른 계산기</h2><ul>${CALCS.filter(c => c.slug !== cur).map(c => `<li><a href="/calculator/${c.slug}/">${c.name}<small>${c.short}</small></a></li>`).join('')}</ul></nav>`;
 for (const c of CALCS) {
-  const path = `/calculator/${c.slug}`;
+  const path = `/calculator/${c.slug}/`;
   const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: c.name, applicationCategory: 'FinanceApplication', operatingSystem: 'Web', url: SITE + path, inLanguage: 'ko-KR', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } };
   const html = head(c.title, c.desc, path).replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n</head>`) + `<body data-page="calc">
 <main id="main" class="wrap">
-<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/calculator">투자 계산기</a> › <span>${c.name}</span></nav>
+<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/calculator/">투자 계산기</a> › <span>${c.name}</span></nav>
 <section class="section calc-page"><div class="sec-head"><div><h1 class="page-h1">${c.name}</h1><p>${c.desc}</p></div></div>
 <div class="calc-wrap" data-calc="${c.slug}"><noscript><p class="empty">계산기를 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript></div>
 ${others(c.slug)}
@@ -48,10 +48,10 @@ ${tail}`;
   mkdirSync(`public/calculator/${c.slug}`, { recursive: true }); writeFileSync(`public/calculator/${c.slug}/index.html`, html);
 }
 // 계산기 모음 페이지
-const hub = head('주식 투자 계산기 모음 - 평균단가·수익률·배당금·복리 | 주식인사이트', '물타기 평균단가, 수수료·세금 반영 수익률, 배당금, 복리, 원금 회복률, 손익분기점, 환율 계산기를 무료로 쓰세요. 회원가입 없이 바로 쓸 수 있어요.', '/calculator') + `<body data-page="calc">
+const hub = head('주식 투자 계산기 모음 - 평균단가·수익률·배당금·복리 | 주식인사이트', '물타기 평균단가, 수수료·세금 반영 수익률, 배당금, 복리, 원금 회복률, 손익분기점, 환율 계산기를 무료로 쓰세요. 회원가입 없이 바로 쓸 수 있어요.', '/calculator/') + `<body data-page="calc">
 <main id="main" class="wrap">
 <section class="section calc-page"><div class="sec-head"><div><h1 class="page-h1">투자 계산기</h1><p>회원가입 없이 누구나 쓸 수 있어요. 숫자만 넣으면 바로 계산돼요.</p></div></div>
-<ul class="calc-hub">${CALCS.map(c => `<li><a href="/calculator/${c.slug}"><b>${c.name}</b><span>${c.desc}</span></a></li>`).join('')}</ul>
+<ul class="calc-hub">${CALCS.map(c => `<li><a href="/calculator/${c.slug}/"><b>${c.name}</b><span>${c.desc}</span></a></li>`).join('')}</ul>
 <p class="calc-note">모든 계산은 입력하신 숫자로만 하는 참고용이에요. 실제 수수료·세금은 증권사와 거래 조건에 따라 다를 수 있어요.</p>
 </section>
 </main>
