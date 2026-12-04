@@ -23,9 +23,9 @@
   function dayNav(host, sel, today, min, info, onPick) {
     const prev = addDays(sel, -1), next = addDays(sel, 1);
     host.innerHTML = `<div class="day-nav">
-        <button type="button" class="day-step" data-go="${prev}" ${prev < min ? 'disabled' : ''} aria-label="전날 보기, ${short(prev)}"><span class="arw">◀</span><span><b>전날</b><small>${short(prev)}</small></span></button>
+        <button type="button" class="day-step" data-go="${prev}" ${prev < min ? 'disabled' : ''}><span class="arw">◀</span><span><b>전날</b><small>${short(prev)}</small></span></button>
         <div class="day-now"><b>${longLabel(sel)}</b><small>${sel === today ? '<em>오늘</em>' : ''}${info ? info.trading ? ` 코스피 <span class="${tone(info.kospi)}">${pct(info.kospi)}</span>` : ' 휴장일' : ''}</small></div>
-        <button type="button" class="day-step next" data-go="${next}" ${next > today ? 'disabled' : ''} aria-label="다음날 보기, ${next > today ? '아직 없어요' : short(next)}"><span><b>다음날</b><small>${next > today ? '아직 없어요' : short(next)}</small></span><span class="arw">▶</span></button>
+        <button type="button" class="day-step next" data-go="${next}" ${next > today ? 'disabled' : ''}><span><b>다음날</b><small>${next > today ? '아직 없어요' : short(next)}</small></span><span class="arw">▶</span></button>
       </div>
       <div class="day-tools"><label class="day-find"><span>📅 다른 날짜 찾기</span><input type="date" min="${min}" max="${today}" value="${sel}"></label>${sel !== today ? `<button type="button" class="btn btn-ghost btn-sm" data-go="${today}">오늘로 돌아가기</button>` : ''}</div>`;
     host.onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) onPick(b.dataset.go); };

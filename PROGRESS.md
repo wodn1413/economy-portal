@@ -152,3 +152,9 @@
   안 고른 회원은 홈에서 다시 한 번 보여 줌('나중에 고를게요' 누르면 7일 동안 안 보임). 마이페이지에 '다시 고르기'.
 - 관리자: '받고 싶은 자료' + 고른 시각, 엑셀 '받고 싶은 자료'·'자료 고른 일시' 칸.
 - 비회원이 흐린 값·잠긴 표·잠긴 해설·차트를 누르면 부드러운 안내 창(`layout.js` gate): 무료 회원가입하고 바로 보기 / 로그인 / 다음에 볼게요.
+
+## 2026-12-04 · 전면 개선 1단계 (지시서 기준) — 미리보기만, 운영 반영은 승인 대기
+- 체크리스트: `docs/IMPROVEMENT_CHECKLIST.md` · 보고서: `docs/OVERHAUL_REPORT_PHASE1.md` · 복구 지점 브랜치 `backup/before-overhaul-2026-12-04`
+- 미리보기 주소: https://overhaul-phase1--econ-plus.netlify.app (`netlify deploy --alias overhaul-phase1 ...` — 크레딧 0, 회원 저장소는 운영과 공유하므로 미리보기에서 가입 테스트 금지)
+- 이번에 한 것: 가짜(샘플) 시세 제거, 회원 탈퇴, 세션 비밀값 강제, robots/sitemap/404/canonical/OG/h1/구조화 데이터, 색 대비·aria, 홈 차트 지연 로딩, 투자 계산기 8종(`scripts/build-calculators.mjs` 로 생성, 주소는 끝에 / )
+- 다음(2단계): 메뉴 재정비, 종목 상세 페이지 `/stocks/코드`, 수급 페이지(데이터 권한 결정 후), 홈 재배치
