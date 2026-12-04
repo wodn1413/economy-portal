@@ -75,12 +75,12 @@
     const mine = new Set([...(state?.member?.interests || []), ...(first ? AUTO : [])]);
     const chooseView = () => {
       pd.innerHTML = `<form method="dialog" class="dialog-box member-form pick-form pick-choose">
-        <button type="button" class="pick-x" aria-label="닫기">✕</button>
+        ${first ? '' : '<button type="button" class="pick-x" aria-label="닫기">✕</button>'}
         <h2 id="pick-title">무엇이 필요하세요?</h2><p class="pick-sub">받고 싶은 자료를 <b>여러 개</b> 골라 주세요. 골라 주시면 맞춰서 준비해 드려요.</p>
         <fieldset class="interest-box ic-grid">${ITEMS.map(x => `<label class="ic-card"><input type="checkbox" name="interests" value="${escH(x.v)}" ${mine.has(x.v) ? 'checked' : ''}>${icon(x)}<span class="ic-t">${escH(x.t)}</span><i class="ic-box" aria-hidden="true"></i></label>`).join('')}</fieldset>
         <p class="pick-msg" role="status"></p>
         <button type="submit" class="btn btn-block">선택 완료</button></form>`;
-      pd.querySelector('.pick-x').onclick = () => pd.close();
+      pd.querySelector('.pick-x')?.addEventListener('click', () => pd.close());
       const form = pd.querySelector('form'), msg = pd.querySelector('.pick-msg');
       form.onsubmit = async e => { e.preventDefault();
         const v = [...new Set([...form.querySelectorAll('input[name=interests]:checked')].map(x => x.value).concat(first ? AUTO : []))];
@@ -91,14 +91,14 @@
     };
     if (first) {
       // 1단계: 작은 안내창
-      pd.innerHTML = `<div class="dialog-box pick-intro"><button type="button" class="pick-x" aria-label="닫기">✕</button>
+      pd.innerHTML = `<div class="dialog-box pick-intro">
         <div class="pick-emoji" aria-hidden="true">🎁</div>
         <h2 id="pick-title">잠깐! 필요한 게 있으신가요?</h2>
         <p class="pick-sub">${escH(state?.member?.nickname || '')}님, 가입을 환영해요!<br>받고 싶은 자료를 고르시면 맞춰서 준비해 드릴게요.<br><small>전자책과 소통방 입장은 이미 신청돼 있어요.</small></p>
         <button type="button" class="btn btn-block pick-go">필요한 자료 고르기 →</button></div>`;
-      pd.querySelector('.pick-x').onclick = () => pd.close();
       pd.querySelector('.pick-go').onclick = chooseView;
     } else chooseView();
+    pd.addEventListener('cancel', e => { if (first) e.preventDefault(); });
     if (!pd.open) pd.showModal();
   }
   window.showPicker = showPicker;
