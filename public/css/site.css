@@ -924,3 +924,7 @@ body.wall-on{overflow:hidden}
 #login-wall .lw-foot{margin:4px 0 0;font-size:13.5px}#login-wall .lw-foot a{color:var(--muted)}
 /* 넷리파이가 자동으로 넣는 'Powered by Netlify' 배지 숨김 */
 #nl-badge-frame,iframe[title="Powered by Netlify"]{display:none!important}
+/* 운영자 사칭 주의 안내(홈 하단) */
+.safe-notice .safe-box{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.safe-notice .safe-ic{font-size:22px;line-height:1.5;flex:0 0 auto}
+.safe-notice .safe-box p{margin:0;font-size:14.5px;line-height:1.75;color:var(--ink)}
