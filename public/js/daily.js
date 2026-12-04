@@ -50,7 +50,7 @@
     const t = (k, fn) => (x) => x.trend?.[k] == null ? '—' : fn(x.trend[k]);
     const hasB = K.breadth || Q.breadth;
     return `<h4>시장 체력 <small>(지수가 오르내린 "폭"과 "속"을 함께 보는 숫자들)</small></h4>
-      <div class="an-scroll"><table class="an-table dm-table dm-health"><thead><tr><th>지표</th><th>코스피</th><th>코스닥</th></tr></thead><tbody>
+      ${window.lockBar ? lockBar('지표 이름은 보이고 <b>코스피·코스닥 수치</b>는 회원에게 보여요.') : ''}<div class="an-scroll"><table class="an-table dm-table dm-health mlock-t"><thead><tr><th>지표</th><th>코스피</th><th>코스닥</th></tr></thead><tbody>
       ${hasB ? row('상승 / 하락 종목 수', '지수 등락이 일부 대형주 때문인지, 시장 전반인지', b) : ''}
       ${hasB ? row('거래대금', '그날 사고판 전체 금액', x => x.breadth ? jo(x.breadth.value).replace(/^\+/, '') + '원' : '—') : ''}
       ${hasB ? row('프로그램 순매수', '컴퓨터가 정해진 조건으로 한꺼번에 하는 매매 (차익+비차익)', x => x.breadth?.program ? `<b class="${tone(x.breadth.program.total)}">${jo(x.breadth.program.total)}</b><small>차익 ${jo(x.breadth.program.arb)} · 비차익 ${jo(x.breadth.program.nonArb)}</small>` : '—') : ''}
@@ -68,7 +68,7 @@
     return `<div class="panel-card dm-card">
       <h3>${esc(d.label)} 시장 정리 <button type="button" class="tts-btn" data-read="#dm-read" aria-pressed="false">🔊 소리로 듣기</button></h3><div id="dm-read" class="sr-only">${esc(spoken(d))}</div>
       <div class="dm-stats">${statCard('코스피', d.kospi)}${statCard('코스닥', d.kosdaq)}${statCard('원/달러 환율', d.fx)}</div>
-      ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4><div class="an-scroll"><table class="an-table dm-table dm-flow"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
+      ${d.flows ? `<h4>투자자별 매매 금액 <small>(순매수, 억 원)</small></h4>${window.lockBar ? lockBar('개인·외국인·기관 순매수 금액은 회원에게 보여요.') : ''}<div class="an-scroll"><table class="an-table dm-table dm-flow mlock-t"><thead><tr><th>시장</th><th>개인</th><th>외국인</th><th>기관</th></tr></thead><tbody>${fr('코스피', F.kospi)}${fr('코스닥', F.kosdaq)}</tbody></table></div>` : ''}
       ${healthHTML(d)}
       ${d.caps?.length ? `<h4>시가총액 상위 10종목 <small>(코스피, 이날 종가)</small></h4><div class="an-scroll"><table class="an-table dm-table"><thead><tr><th>종목</th><th>종가</th><th>등락률</th></tr></thead><tbody>${d.caps.map(c => `<tr><th><a href="${link('/?code=' + c.code)}#analysis">${esc(c.name)}</a></th><td class="num">${won(c.close)}원</td><td class="num ${tone(c.ratio)}">${pct(c.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${kwHTML(d, 6)}

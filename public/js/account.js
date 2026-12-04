@@ -28,6 +28,9 @@
   }
   // 헤더 우측 로그인/회원 메뉴
   function nav() {
+    const was = document.body.classList.contains('is-member'), now = Boolean(state?.authenticated && state.member?.nickname);
+    document.body.classList.toggle('is-member', now); document.body.classList.add('member-known');
+    if (was !== now || !nav.fired) { nav.fired = true; window.dispatchEvent(new CustomEvent('member-change', { detail: state })); }
     window.onMemberChange?.(state);
     document.querySelectorAll('[data-member-save]').forEach(el => { el.hidden = !state?.authenticated; }); document.querySelectorAll('[data-guest-only]').forEach(el => { el.hidden = Boolean(state?.authenticated); });
     const box = document.getElementById('hd-auth'); if (!box) return;

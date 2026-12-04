@@ -273,8 +273,9 @@
   function dash(I, d) {
     const c = last(I.C), m = k => last(I.ma[k]), r = last(I.rsi), pb = last(I.pb), k = last(I.sk), pos = (c - I.lo52) / (I.hi52 - I.lo52) * 100;
     const ord = m(5) > m(20) && m(20) > m(60) && m(60) > m(120) ? '정배열' : m(5) < m(20) && m(20) < m(60) && m(60) < m(120) ? '역배열' : '혼조';
-    const row = (name, val, note, href) => `<tr><th scope="row"><a href="#gx-${href}">${name}</a></th><td>${val}</td><td>${note}</td></tr>`;
-    return `<table class="gx-dash"><thead><tr><th>지표</th><th>현재 값</th><th>사실 서술</th></tr></thead><tbody>
+    const FREE = new Set(G.filter(g => g.free).map(g => g.id)), fc = h => FREE.has(h) ? ' class="free"' : '';
+    const row = (name, val, note, href) => `<tr><th scope="row"><a href="#gx-${href}">${name}</a></th><td${fc(href)}>${val}</td><td${fc(href)}>${note}</td></tr>`;
+    return `${window.lockBar ? lockBar('지표 이름은 보이고 <b>현재 값과 사실 서술</b>은 회원에게 보여요. (이동평균 배열은 누구나 볼 수 있어요)') : ''}<table class="gx-dash mlock-t"><thead><tr><th>지표</th><th>현재 값</th><th>사실 서술</th></tr></thead><tbody>
       ${row('종가 · 52주 위치', `${f0(c)}원 · ${f0(pos)}%`, `52주 범위 ${f0(I.lo52)} ~ ${f0(I.hi52)}원`, 'gap')}
       ${row('이동평균 배열', ord, `20일선 대비 ${sg((c / m(20) - 1) * 100)}, 60일선 대비 ${sg((c / m(60) - 1) * 100)}`, 'ma')}
       ${row('RSI(14)', f1(r), r >= 70 ? '70 이상 영역' : r <= 30 ? '30 이하 영역' : r >= 50 ? '50 이상(상승폭 우위)' : '50 미만(하락폭 우위)', 'rsi')}

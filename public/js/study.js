@@ -44,17 +44,17 @@
       $('th-basis').innerHTML = `${md(T.from)} ~ ${md(T.to)} 네이버 증권 주요 뉴스 <b>${T.total7.toLocaleString('ko-KR')}건</b>의 제목을 테마 낱말로 분류했어요. <b>점유율</b>은 전체 기사 중 그 테마 기사의 비율, <b>관심 변화</b>는 하루 평균 기사 수를 그 전 기간과 비교한 값이에요.`;
       const max = Math.max(1, ...T.themes.flatMap(t => t.daily.filter(v => v != null)));
       const ret = v => `<b class="${tone(v)}">${pct(v)}</b>`;
-      $('th-list').innerHTML = `<div class="tm-head" aria-hidden="true"><span>#</span><span>테마</span><span>최근 7일 기사</span><span>관심 변화</span><span>14일 추이</span><span>대표 종목 5일 평균</span></div>` + T.themes.map((t, i) => {
+      $('th-list').innerHTML = (window.lockBar ? lockBar('테마 이름·기사 수·관련 기사는 보이고 <b>관심 변화와 대표 종목 등락</b>은 회원에게 보여요.') : '') + `<div class="tm-head" aria-hidden="true"><span>#</span><span>테마</span><span>최근 7일 기사</span><span>관심 변화</span><span>14일 추이</span><span>대표 종목 5일 평균</span></div>` + T.themes.map((t, i) => {
         const avg5 = t.stocks?.length ? t.stocks.reduce((s, x) => s + x.d5, 0) / t.stocks.length : null;
         return `<details class="tm-row"${i === 0 ? ' open' : ''}><summary>
           <span class="tm-rank">${i + 1}</span><span class="tm-name">${esc(t.name)}</span>
           <span class="tm-n"><b>${t.now}건</b><small>점유율 ${t.share}%</small></span>
-          <span class="tm-chg">${t.chg == null ? '<small>비교 자료 없음</small>' : `<b class="${tone(t.chg)}">${t.chg > 0 ? '▲' : t.chg < 0 ? '▼' : ''} ${Math.abs(t.chg)}%</b><small>하루 ${t.avgNow}건 ← ${t.avgPrev}건</small>`}</span>
+          <span class="tm-chg mv">${t.chg == null ? '<small>비교 자료 없음</small>' : `<b class="${tone(t.chg)}">${t.chg > 0 ? '▲' : t.chg < 0 ? '▼' : ''} ${Math.abs(t.chg)}%</b><small>하루 ${t.avgNow}건 ← ${t.avgPrev}건</small>`}</span>
           ${spark(t.daily, max)}
-          <span class="tm-ret">${avg5 == null ? '<small>해당 없음</small>' : ret(avg5)}</span>
+          <span class="tm-ret mv">${avg5 == null ? '<small>해당 없음</small>' : ret(avg5)}</span>
           <span class="tm-open" aria-hidden="true"></span></summary>
           <div class="tm-body"><p class="tm-desc">${esc(t.desc)}</p>
-            ${t.stocks?.length ? `<div class="tm-stocks"><h5>대표 종목 등락 <small>(시가총액이 큰 관련 상장사 · ${md(t.stocks[0].at)} 종가 기준 · 추천 아님)</small></h5><table class="an-table tm-table"><thead><tr><th>종목</th><th>종가</th><th>1일</th><th>5일</th><th>20일</th></tr></thead><tbody>${t.stocks.map(x => `<tr><td><a href="/?code=${x.code}#analysis">${esc(x.name)}</a></td><td>${x.close.toLocaleString('ko-KR')}</td><td>${ret(x.d1)}</td><td>${ret(x.d5)}</td><td>${ret(x.d20)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+            ${t.stocks?.length ? `<div class="tm-stocks"><h5>대표 종목 등락 <small>(시가총액이 큰 관련 상장사 · ${md(t.stocks[0].at)} 종가 기준 · 추천 아님)</small></h5><table class="an-table tm-table mlock-t"><thead><tr><th>종목</th><th>종가</th><th>1일</th><th>5일</th><th>20일</th></tr></thead><tbody>${t.stocks.map(x => `<tr><th scope="row"><a href="/?code=${x.code}#analysis">${esc(x.name)}</a></th><td>${x.close.toLocaleString('ko-KR')}</td><td>${ret(x.d1)}</td><td>${ret(x.d5)}</td><td>${ret(x.d20)}</td></tr>`).join('')}</tbody></table></div>` : ''}
             ${t.items.length ? `<h5>최근 관련 기사</h5><ul class="dn-list">${t.items.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${md(n.date)}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul>` : ''}
           </div></details>`; }).join('');
     } catch { $('th-list').innerHTML = '<p class="empty">테마 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; }
@@ -81,24 +81,24 @@
       const IH = { '.INX': '미국 대형주 500개 · 시가총액 가중', '.IXIC': '나스닥 상장 전 종목 · 기술주 비중 큼', '.DJI': '대표 30개 기업 · 주가 가중(가격이 큰 종목 영향 큼)', '.SOX': '반도체 설계·장비·생산 30개 기업', '.VIX': 'S&P 500 지수 옵션 가격으로 계산한 향후 30일 예상 변동성 · 20 위면 불안이 큰 편으로 봄' };
       const MH = { '달러인덱스': '유로·엔·파운드 등 6개 통화 대비 달러 가치', '국제유가(서부텍사스유)': '미국 서부텍사스산 원유 · 달러/배럴', '원/달러 환율': '1달러당 원화 · 오르면 원화 약세', '미국 국채 10년 금리': '' };
       const R = U.rates || {}, RL = Object.fromEntries((R.list || []).map(x => [x.code, x]));
-      const rrow = (code, note) => { const x = RL[code]; return x ? `<tr><th scope="row">${esc(x.name)}</th><td>${x.price.toFixed(3)}%</td><td class="${tone(x.change)}">${bp(x.change)}</td><td>${note}</td></tr>` : ''; };
-      const srow = (name, v, note) => v == null ? '' : `<tr class="us-spread"><th scope="row">${name}</th><td>${v > 0 ? '+' : ''}${v.toFixed(2)}%p</td><td>${v < 0 ? '<b class="down">역전</b>' : '정상'}</td><td>${note}</td></tr>`;
+      const rrow = (code, note) => { const x = RL[code]; return x ? `<tr><th scope="row">${esc(x.name)}</th><td>${x.price.toFixed(3)}%</td><td class="${tone(x.change)}">${bp(x.change)}</td><td class="free">${note}</td></tr>` : ''; };
+      const srow = (name, v, note) => v == null ? '' : `<tr class="us-spread"><th scope="row">${name}</th><td>${v > 0 ? '+' : ''}${v.toFixed(2)}%p</td><td>${v < 0 ? '<b class="down">역전</b>' : '정상'}</td><td class="free">${note}</td></tr>`;
       const linkRows = LINK.map(([code, name, ks, why]) => { const u = IX[code]; if (!u) return '';
-        return `<tr><th scope="row">${name}<small class="${tone(u.ratio)}">${pct(u.ratio)}</small></th><td>${ks.map(([c, n]) => { const q = KR[c]; return `<a href="/?code=${c}#analysis">${n}</a> ${q ? `<b class="${tone(q.ratio)}">${pct(q.ratio)}</b>` : '—'}`; }).join('<br>')}</td><td>${why}</td></tr>`; }).join('');
+        return `<tr><th scope="row">${name}<small class="${tone(u.ratio)}">${pct(u.ratio)}</small></th><td>${ks.map(([c, n]) => { const q = KR[c]; return `<a href="/?code=${c}#analysis">${n}</a> ${q ? `<b class="mv ${tone(q.ratio)}">${pct(q.ratio)}</b>` : '—'}`; }).join('<br>')}</td><td>${why}</td></tr>`; }).join('');
       host.innerHTML = `<p class="us-status"><span class="${open ? 'us-open' : 'us-closed'}">${open ? '● 미국 장 열림' : '미국 장 마감'}</span> ${esc(nyTime(at))} 기준 · 정규장은 한국시간 23:30~06:00(서머타임 22:30~05:00).</p>
         <h3 class="study-h">미국 대표 지수</h3><div class="us-grid">${U.indices.map(x => card(x, IH[x.code])).join('')}</div>
-        <h3 class="study-h">금리 구조 <small>· 국채 금리와 장단기 금리차</small></h3>
-        <div class="panel-card an-scroll"><table class="an-table us-rates"><thead><tr><th>구분</th><th>금리</th><th>변화</th><th>무엇을 보나</th></tr></thead><tbody>
+        <h3 class="study-h">금리 구조 <small>· 국채 금리와 장단기 금리차</small></h3>${window.lockBar ? lockBar('구분과 설명은 보이고 <b>금리 수치와 변화</b>는 회원에게 보여요.') : ''}
+        <div class="panel-card an-scroll"><table class="an-table us-rates mlock-t"><thead><tr><th>구분</th><th>금리</th><th>변화</th><th>무엇을 보나</th></tr></thead><tbody>
           ${rrow('US2YT=RR', '기준금리 전망에 가장 민감한 단기 금리')}
           ${rrow('US10YT=RR', '주택담보대출·회사채 등 장기 자금 비용의 기준. 오르면 성장주의 미래 이익 가치가 낮게 평가되는 경향')}
           ${srow('미국 10년 − 2년', R.us10_2, '음수(역전)는 단기 금리가 장기보다 높은 상태 — 과거 경기 둔화 전에 자주 나타났다는 연구가 있어요(시점은 제각각)')}
           ${rrow('KR3YT=RR', '한국은행 기준금리 전망을 반영하는 대표 단기물')}
           ${rrow('KR10YT=RR', '국내 장기 시장금리의 기준')}
           ${srow('한국 10년 − 3년', R.kr10_3, '한국의 장단기 금리차')}
-          ${R.kr_us10 == null ? '' : `<tr class="us-spread"><th scope="row">한국 10년 − 미국 10년</th><td>${R.kr_us10 > 0 ? '+' : ''}${R.kr_us10.toFixed(2)}%p</td><td>${R.kr_us10 < 0 ? '미국이 높음' : '한국이 높음'}</td><td>금리차가 클수록 달러 자산의 이자 매력이 커져 환율·외국인 자금 흐름과 함께 언급돼요</td></tr>`}
+          ${R.kr_us10 == null ? '' : `<tr class="us-spread"><th scope="row">한국 10년 − 미국 10년</th><td>${R.kr_us10 > 0 ? '+' : ''}${R.kr_us10.toFixed(2)}%p</td><td>${R.kr_us10 < 0 ? '미국이 높음' : '한국이 높음'}</td><td class="free">금리차가 클수록 달러 자산의 이자 매력이 커져 환율·외국인 자금 흐름과 함께 언급돼요</td></tr>`}
         </tbody></table><p class="us-note">bp(베이시스포인트) = 0.01%p. 변화는 직전 거래일 대비.</p></div>
         <h3 class="study-h">달러 · 원자재</h3><div class="us-grid">${U.macro.filter(x => x.name !== '미국 국채 10년 금리').map(x => card(x, MH[x.name])).join('')}</div>
-        <h3 class="study-h">한국 증시와의 연결고리 <small>· 전날 밤 미국 → 오늘 한국</small></h3>
+        <h3 class="study-h">한국 증시와의 연결고리 <small>· 전날 밤 미국 → 오늘 한국</small></h3>${window.lockBar ? lockBar('어떤 종목을 함께 보는지는 보이고 <b>국내 종목 등락률</b>은 회원에게 보여요.') : ''}
         <div class="panel-card an-scroll"><table class="an-table us-link"><thead><tr><th>미국 지수(전일)</th><th>함께 비교되는 국내 종목(오늘)</th><th>왜 함께 보나</th></tr></thead><tbody>${linkRows}</tbody></table>
         <p class="us-note">미국 장이 한국시간 새벽에 끝나므로, 미국의 "어제" 움직임이 한국의 "오늘" 장에 반영되는 시간 순서예요. 같은 방향으로 움직이지 않는 날도 많고, 인과 관계를 뜻하지 않아요.</p></div>
         ${U.stocks.length ? `<h3 class="study-h">미국 대형 기술주 <small>· 달러 기준</small></h3><div class="panel-card an-scroll"><table class="an-table dm-table us-table"><thead><tr><th>기업</th><th>주가($)</th><th>등락률</th></tr></thead><tbody>${U.stocks.map(x => `<tr><td>${esc(x.name)}</td><td>${fmt(x.price)}</td><td class="${tone(x.ratio)}">${arrow(x.ratio)} ${pct(x.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}

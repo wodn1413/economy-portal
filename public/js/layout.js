@@ -6,6 +6,17 @@
   const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
+  // ── 회원 전용 잠금 ──
+  // 비회원에게는 값(.mv, .mlock-t 의 td)을 흐리게 보이고, 화면 글자 속 숫자도 0으로 바꿔 둠(원래 값은 메모리에만 보관).
+  // 제목·항목 이름은 그대로 보여서 무엇이 가려졌는지 알 수 있음. 로그인하면 원래 값으로 되돌림.
+  window.isMember = () => document.body.classList.contains('is-member');
+  window.lockBar = what => `<div class="lock-bar" role="note"><span class="lock-bar-t">🔒 <b>회원 전용</b> · ${what}</span><span class="lock-bar-b"><button type="button" class="btn btn-sm" onclick="showSignIn('signup')">무료 회원가입</button><button type="button" class="btn btn-ghost btn-sm" onclick="showSignIn('login')">로그인</button></span></div>`;
+  const ORIG = new Map(), SEL = '.mv, .mlock-t td';
+  const maskNode = n => { const el = n.parentElement; if (!el || !el.closest(SEL) || el.closest('.free') || window.isMember()) return; const t = n.nodeValue; if (!/\d/.test(t)) return; const o = ORIG.get(n); if (o && o.masked === t) return; const m = t.replace(/\d/g, '0'); ORIG.set(n, { orig: t, masked: m }); n.nodeValue = m; };
+  const maskTree = root => { if (window.isMember()) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) maskNode(n); };
+  new MutationObserver(ms => { if (window.isMember()) return; for (const m of ms) { if (m.type === 'characterData') maskNode(m.target); else m.addedNodes.forEach(n => n.nodeType === 3 ? maskNode(n) : n.nodeType === 1 && maskTree(n)); } })
+    .observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+  window.addEventListener('member-change', () => { if (window.isMember()) { ORIG.forEach((v, n) => { if (n.nodeValue === v.masked) n.nodeValue = v.orig; }); ORIG.clear(); } else maskTree(document.body); });
   const brand = `<a class="brand" href="/" aria-label="${C.siteName} 홈"><img class="brand-logo" src="/assets/logo.svg" alt="" width="40" height="40"><span>주식<b class="brand-accent">인사이트</b></span></a>`;
   const links = cls => NAV.map(([href, label, key]) => `<a href="${href}" ${key === page ? 'aria-current="page"' : ''}>${label}</a>`).join('');
   const top = `

@@ -123,7 +123,7 @@ dialog{border:0;padding:0;background:transparent;color:inherit;max-width:min(560
 .ind-note{font-size:11px;color:var(--muted);margin:10px 0 0}
 /* 좁은 화면 헤더: 버튼 한 줄 유지 (로그인은 회원가입 창 안에서도 가능) */
 .header-actions{flex-wrap:nowrap}.header-actions .btn{white-space:nowrap}#hd-auth{display:flex;gap:6px;align-items:center}
-@media(max-width:430px){.header-inner{gap:8px}#member-nav-login{display:none}.header-actions .btn-sm{padding:7px 11px}}
+@media(max-width:430px){.header-inner{gap:8px}.header-actions .btn-sm{padding:7px 11px}}
 /* 종목 분석판 */
 .an-tag{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--accent);white-space:nowrap}.an-sample{background:#fff4d6;color:#8a5a00}:root[data-theme=dark] .an-sample{background:#3a2e10;color:#f5c451}
 .an-summary{display:grid;gap:14px;padding:18px;grid-template-columns:1fr;align-items:center;margin-bottom:12px}@media(min-width:820px){.an-summary{grid-template-columns:auto auto 1fr}}
@@ -709,3 +709,18 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .consent-box .consent{display:flex;gap:10px;align-items:flex-start}.consent-box .consent>span{flex:1;min-width:0;line-height:1.5}
 .consent-box .consent input{flex:none;margin-top:2px}
 .member-form .privacy summary{font-size:14.5px;color:var(--ink)}.member-form .privacy p{font-size:14px;line-height:1.7}
+/* ── 회원 전용 잠금: 값만 흐리게, 제목·항목 이름은 보이게 ── */
+body:not(.is-member) .mv,body:not(.is-member) .mlock-t td:not(.free){filter:blur(5px);user-select:none;-webkit-user-select:none;pointer-events:none}
+body:not(.is-member) .mlock-t td a{pointer-events:none}
+.lock-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--brand) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);font-size:15px}
+.lock-bar-b{display:flex;gap:6px}.lock-bar .btn-sm{min-height:38px}
+body.is-member .lock-bar{display:none}
+.lg-btn.locked{opacity:.75}.lg-btn.locked::after{content:" 🔒";font-size:.85em}
+/* 휴대폰 상단: 로그인·회원가입 둘 다 보이게 */
+@media(max-width:430px){
+  #member-nav-login{display:inline-flex!important}
+  .header-actions{gap:5px}.header-actions .btn-sm{padding:6px 9px;font-size:13.5px;min-height:36px}
+  .brand span{font-size:19px}.brand-logo{width:32px;height:32px}
+}
+@media(max-width:370px){.brand span{font-size:17px}.header-actions .btn-sm{padding:6px 7px;font-size:13px}}
+.an-table tr.is-both th[scope=row]{color:#7c3aed;font-weight:800}.an-table tbody th[scope=row]{font-size:inherit;color:var(--ink);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
