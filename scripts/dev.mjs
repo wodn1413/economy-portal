@@ -28,8 +28,9 @@ http.createServer(async (req, res) => {
     res.writeHead(r.status, out); res.end(Buffer.from(await r.arrayBuffer())); return;
   }
   let p = redirects[url.pathname] || url.pathname; if (p.endsWith('/')) p += 'index.html';
+  else if (!path.extname(p)) { try { if ((await fs.stat(path.join(PUBLIC, path.normalize(p)))).isDirectory()) p += '/index.html'; } catch {} }
   const file = path.join(PUBLIC, path.normalize(p));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); res.end(); return; }
   try { const data = await fs.readFile(file); res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); res.end(data); }
-  catch { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Not found'); }
+  catch { const nf = await fs.readFile(path.join(PUBLIC, '404.html')).catch(() => 'Not found'); res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); res.end(nf); }
 }).listen(Number(process.env.PORT) || 8888, () => console.log('dev server → ' + process.env.SITE_URL));

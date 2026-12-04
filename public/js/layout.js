@@ -3,7 +3,7 @@
   'use strict';
   const C = window.SITE_CONFIG || {};
   const page = document.body.dataset.page || 'home';
-  const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar']];
+  const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar'], ['/calculator', '계산기', 'calc']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
   // 누가 봐도 가짜인 휴대폰 번호 (서버 account.mjs 의 같은 규칙과 맞출 것)

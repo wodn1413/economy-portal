@@ -5,3 +5,5 @@
 /calendar     /calendar.html     200
 /stocks       /stocks.html       200
 /admin        /admin.html        200
+/calculator   /calculator/index.html   200
+/calculator/*   /calculator/:splat/index.html   200
