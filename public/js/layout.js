@@ -75,7 +75,7 @@
         <button type="submit" class="hd-search-btn">검색</button>
         <ul id="hd-results" class="an-results" role="listbox" aria-label="종목 검색 결과" hidden></ul>
       </form>
-      <div class="header-actions"><button id="size-toggle" class="hd-btn size-toggle" aria-pressed="false" title="글자 크게 보기"><span class="sz-big">가</span><span class="sz-txt">글자 크게</span></button><button id="dark-toggle" class="hd-btn" aria-label="어두운 화면 전환" title="화면 밝기">◐</button><div id="hd-auth"></div></div>
+      <div class="header-actions"><button id="size-toggle" class="hd-btn size-toggle" aria-pressed="false" title="글자 크게 보기"><span class="sz-big">가</span><span class="sz-txt">글자 크게</span></button><button id="dark-toggle" class="hd-btn" aria-label="어두운 화면 전환" title="화면 밝기">◐</button><div id="hd-auth"></div><button type="button" class="hd-btn hd-menu" data-open-menu aria-haspopup="dialog" aria-controls="all-menu" aria-label="전체 메뉴" title="전체 메뉴"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     </div>
     <nav class="tab-nav" aria-label="주요 메뉴"><div class="tab-inner">${links()}</div></nav>
     <div class="index-strip" aria-label="오늘의 시장 지수"><div class="index-inner" id="market-ticker"><span class="index-wait">시장 지수를 불러오는 중…</span></div></div>
@@ -87,7 +87,7 @@
   <nav class="bottom-nav" aria-label="아래 바로가기">${[['/', '🏠', '홈', 'home'], ['#search', '🔍', '종목 찾기', ''], ['/hot-topics', '🔥', '오늘 이슈', 'hot'], ['/research', '📊', '시장 정리', 'research'], ['#menu', '☰', '전체 메뉴', '']].map(([h, i, l, k]) => h === '#search' ? `<button type="button" data-focus-search><span>${i}</span>${l}</button>` : h === '#menu' ? `<button type="button" id="all-menu-btn" aria-haspopup="dialog" aria-controls="all-menu"><span>${i}</span>${l}</button>` : `<a href="${h}" ${k === page ? 'aria-current="page"' : ''}><span>${i}</span>${l}</a>`).join('')}</nav>
   <dialog id="all-menu" class="all-menu" aria-labelledby="all-menu-title"><div class="am-box"><div class="am-head"><h2 id="all-menu-title">전체 메뉴</h2><button type="button" class="am-close" aria-label="닫기">✕</button></div>
     <ul class="am-list">${[['/', '🏠', '홈'], ['/stocks', '📋', '전체 종목'], ['/?code=005930#analysis', '📈', '종목 차트·수급'], ['/research', '📊', '시장 정리'], ['/hot-topics', '🔥', '오늘의 이슈'], ['/news', '📰', '뉴스'], ['/calendar', '📅', '경제 달력'], ['/library', '📘', '공부방'], ['/calculator/', '🧮', '투자 계산기']].map(([h, i, l]) => `<li><a href="${h}"><span aria-hidden="true">${i}</span>${l}</a></li>`).join('')}</ul>
-    <div class="am-tools"><button type="button" class="am-size">가 글자 크게 / 보통</button><button type="button" class="am-my">👤 로그인 · 마이페이지</button></div></div></dialog>
+    <div class="am-tools"><button type="button" class="am-size">가 글자 크게 / 보통</button><button type="button" class="am-my">👤 로그인 · 마이페이지</button></div><button type="button" id="am-install" class="am-install" hidden>📲 홈 화면에 앱으로 추가</button></div></dialog>
   <button id="kakao-fab" class="kakao-fab" type="button" hidden>${KAKAO_ICON} 카카오톡 문의</button>
   <dialog id="news-reader" aria-labelledby="rd-title"><div class="dialog-box">
     <div class="dialog-head"><span id="rd-tag" class="rd-tag"></span><button type="button" class="tts-btn" data-read="#rd-title,#rd-body" aria-pressed="false">🔊 소리로 듣기</button><button class="hd-btn" onclick="closeNews()" aria-label="닫기">✕</button></div>
@@ -111,10 +111,22 @@
   const sizeBtn = document.getElementById('size-toggle');
   // 휴대폰 아래 '전체 메뉴': 모든 페이지·글자 크기·로그인을 한곳에서
   const am = document.getElementById('all-menu');
-  document.getElementById('all-menu-btn')?.addEventListener('click', () => am.showModal());
+  document.querySelectorAll('[data-open-menu], #all-menu-btn').forEach(btn => btn.addEventListener('click', () => am?.showModal()));
   am?.addEventListener('click', e => { if (e.target === am || e.target.closest('.am-close')) am.close(); });
   am?.querySelector('.am-size')?.addEventListener('click', () => { document.getElementById('size-toggle')?.click(); });
   am?.querySelector('.am-my')?.addEventListener('click', () => { am.close(); window.showSignIn?.(document.body.classList.contains('is-member') ? 'account' : 'login'); });
+  // 홈 화면에 앱으로 추가(PWA 설치)
+  let installEvent = null; const installBtn = document.getElementById('am-install');
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (installBtn) installBtn.hidden = false; });
+  if (installBtn && iOS && !standalone) installBtn.hidden = false;
+  installBtn?.addEventListener('click', async () => {
+    if (installEvent) { installEvent.prompt(); await installEvent.userChoice.catch(() => {}); installEvent = null; installBtn.hidden = true; }
+    else if (iOS) alert('아이폰에서는 사파리 아래 공유 버튼(□↑)을 누른 뒤 "홈 화면에 추가"를 선택하면 앱처럼 쓸 수 있어요.');
+    else alert('브라우저 메뉴에서 "홈 화면에 추가" 또는 "앱 설치"를 누르면 앱처럼 쓸 수 있어요.');
+  });
+  window.addEventListener('appinstalled', () => { if (installBtn) installBtn.hidden = true; });
   const syncSize = () => sizeBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.size === 'lg'));
   syncSize(); sizeBtn.onclick = () => { const lg = document.documentElement.dataset.size !== 'lg'; if (lg) document.documentElement.dataset.size = 'lg'; else delete document.documentElement.dataset.size; try { localStorage.setItem('font-size', lg ? 'lg' : ''); } catch {} syncSize(); window.dispatchEvent(new Event('resize')); };
   // 헤더 종목 검색: 홈이면 분석판에 바로 열고, 다른 페이지면 홈으로 이동

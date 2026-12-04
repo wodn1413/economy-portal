@@ -851,3 +851,12 @@ body:not(.is-member) .an-chart{cursor:pointer}
 .adm-card.is-sus{border-color:#F0A94B;background:#FFF9F0}
 .foot-copy{display:block;margin-top:8px;color:var(--muted);font-size:12.5px}
 .adm-expired{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:#EEF2F7;color:#4B5768;font-size:13.5px;font-weight:700}
+/* 오른쪽 위 전체 메뉴 버튼 */
+.hd-menu{display:inline-flex;align-items:center;justify-content:center}
+/* 전체 메뉴: 휴대폰은 아래에서 올라오는 시트, PC는 가운데 카드 */
+@media(min-width:721px){
+  .all-menu{margin:auto;max-width:520px;border-radius:20px}
+  .all-menu .am-box{padding:22px}
+  .all-menu .am-list{grid-template-columns:1fr 1fr 1fr}
+}
+.am-install{display:block;width:100%;margin-top:8px;min-height:52px;border-radius:12px;border:0;background:var(--btn);color:#fff;font-size:16px;font-weight:800}

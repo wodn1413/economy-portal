@@ -10,7 +10,7 @@ process.env.SITE_URL ||= 'http://localhost:8888';
 try { for (const line of (await fs.readFile('.env', 'utf8')).split('\n')) { const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, ''); } } catch {}
 
 const PUBLIC = path.resolve('public'), FN = path.resolve('netlify/functions');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.pdf': 'application/pdf', '.webp': 'image/webp', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.pdf': 'application/pdf', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 const redirects = Object.fromEntries((await fs.readFile(path.join(PUBLIC, '_redirects'), 'utf8')).split('\n').filter(Boolean).map(l => l.trim().split(/\s+/)));
 const fns = {};
 for (const f of await fs.readdir(FN)) if (f.endsWith('.mjs')) fns[f.replace(/\.mjs$/, '')] = (await import(pathToFileURL(path.join(FN, f)))).default;
