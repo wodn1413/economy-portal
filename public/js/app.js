@@ -33,7 +33,7 @@ function openNews(id) {
 function closeNews() { $('news-reader').close(); openNewsId = null; history.replaceState(null, '', location.pathname + location.search); }
 async function copyNewsLink() { try { await navigator.clipboard.writeText(location.href); showToast('이 뉴스의 링크를 복사했습니다.'); } catch { showToast('주소창의 링크를 복사해주세요.'); } }
 function kakaoShareNews() { const a = findNews(openNewsId); if (a) window.kakaoShare?.({ title: a.title, description: a.summary, url: location.href }); }
-const feedRow = a => { const at = a.publishedAt || Date.parse(a.date); return `<button class="feed-item" onclick="openNews(${a.id})"><span class="feed-time">${a.publishedAt ? timeFmt.format(at) : '해설'}<br><small>${Number.isFinite(at) ? dateFmt.format(at) : ''}</small></span><span><h4>${esc(a.title)}</h4><p>${esc(a.summary)}</p><span class="feed-meta"><b>${esc(a.tag || a.category)}</b>${esc(a.press || a.author || '네이버 뉴스')}</span></span></button>`; };
+const feedRow = a => { const at = a.publishedAt || Date.parse(a.date); return `<button class="feed-item" onclick="openNews(${a.id})"><span class="feed-time">${Number.isFinite(at) ? `<b>${KTime.day(at)}</b><br>${a.publishedAt ? KTime.hm(at) : '해설'}` : '해설'}</span><span><h4>${esc(a.title)}</h4><p>${esc(a.summary)}</p><span class="feed-meta"><b>${esc(a.tag || a.category)}</b>${esc(a.press || a.author || '네이버 뉴스')}</span></span></button>`; };
 
 // ---------- 홈 ----------
 function drawIssueLead() {

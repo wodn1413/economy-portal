@@ -49,8 +49,7 @@
         <div><dt>원/달러</dt><dd>${d.fx ? fmt(d.fx.close) : '—'}<small>${pct(d.fx)}</small></dd></div>
         <div><dt>외국인 · 코스피</dt><dd>${eok(f?.foreign)}</dd></div>
         <div><dt>기관 · 코스피</dt><dd>${eok(f?.institution)}</dd></div>`;
-      const t = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(d.builtAt));
-      $('mk-src').textContent = `출처: 네이버 증권 · ${md(d.date)} ${t} 집계`;
+      $('mk-src').textContent = `출처: 네이버 증권 · ${KTime.full(d.builtAt)} 집계`;
       panel.classList.add('ready');
       if (d.open) setTimeout(() => { if (!document.hidden) load(); }, 3 * 60e3);
     } catch {

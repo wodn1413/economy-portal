@@ -725,3 +725,21 @@ body.is-member .lock-bar{display:none}
 @media(max-width:370px){.brand span{font-size:17px}.header-actions .btn-sm{padding:6px 7px;font-size:13px}}
 .an-table tr.is-both th[scope=row]{color:#7c3aed;font-weight:800}.an-table tbody th[scope=row]{font-size:inherit;color:var(--ink);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
 .lg-btn.locked{text-decoration:none;opacity:.8}
+/* 차트: 왼쪽 위 종목 이름 */
+.an-wm{position:absolute;left:8px;z-index:3;font-size:22px;font-weight:900;letter-spacing:-.02em;color:var(--ink);opacity:.6;pointer-events:none;text-shadow:0 0 3px var(--solid),0 0 3px var(--solid)}
+@media(max-width:600px){.an-wm{font-size:18px}}
+/* 비회원: 고급 표시를 흐리게 */
+.an-pigs.guest{filter:blur(3px);opacity:.9}
+.an-pigs .g-line{position:absolute;left:0;height:0;border-top:2px dashed}.an-pigs .g-line.dot{border-top-style:dotted}
+.an-pigs .g-lbl{position:absolute;font-size:12px;font-weight:800;line-height:1;padding:2px 5px;border-radius:4px;background:var(--solid);white-space:nowrap}
+.an-pigs .g-dot{position:absolute;width:10px;height:10px;border-radius:50%}
+.an-guest-badge{position:absolute;z-index:5;top:6px;right:calc(var(--aw,64px) + 8px);font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--surface);color:var(--accent);border:1.5px solid var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}
+@media(max-width:600px){.an-guest-badge{font-size:11.5px;padding:4px 8px;top:auto;bottom:44px;left:8px;right:auto}}
+/* 시각 표시: "오늘 / 오전 11시 16분" */
+.feed-item{grid-template-columns:84px 1fr}
+.feed-time{font-family:inherit;font-size:13px;line-height:1.45}.feed-time b{color:var(--ink);font-size:13.5px}
+.dn-time{white-space:nowrap}
+@media(max-width:600px){.feed-item{grid-template-columns:72px 1fr;gap:10px}.feed-time{font-size:12.5px}}
+.dn-list a{grid-template-columns:1fr;gap:2px}.dn-time{grid-row:auto;font-size:13px;padding-top:0}
+@media(max-width:600px){.feed-item{grid-template-columns:1fr;gap:4px}.feed-time{padding-top:0}.feed-time br{display:none}.feed-time b{margin-right:5px}}
+@media(max-width:380px){.an-who-item em span{white-space:normal!important}}

@@ -32,7 +32,7 @@
     host.querySelector('input[type=date]').onchange = e => { const v = e.target.value; if (v && v >= min && v <= today) onPick(v); else e.target.value = sel; };
   }
   const statCard = (name, x, digits = 2) => x ? `<div class="dm-stat"><small>${name}</small><b>${digits ? n2(x.close) : won(x.close)}</b><span class="${tone(x.change)}">${arrow(x.change)} ${n2(Math.abs(x.change))} (${pct(x.ratio)})</span></div>` : '';
-  const newsLi = it => `<li><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(it.time)}</span><span class="dn-title">${esc(it.title)}</span><small>${esc(it.press)}</small></a></li>`;
+  const newsLi = it => `<li><a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(KTime.hmStr(it.time))}</span><span class="dn-title">${esc(it.title)}</span><small>${esc(it.press)}</small></a></li>`;
 
   // 소리로 읽을 요약 문장
   const spoken = d => { const p = (n, x) => x ? `${n}는 ${n2(x.close)}, ${x.change > 0 ? '올라서' : x.change < 0 ? '내려서' : '변동 없이'} ${Math.abs(x.ratio).toFixed(2)}퍼센트.` : '';
@@ -88,7 +88,7 @@
     const head = `<div class="di-head"><h3>${esc(d.label)}</h3>${d.trading && d.kospi ? `<span class="di-idx">코스피 <b class="${tone(d.kospi.change)}">${pct(d.kospi.ratio)}</b> · 코스닥 <b class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</b></span>` : '<span class="di-idx">휴장일</span>'}<button type="button" class="tts-btn" data-read="#di-read" aria-pressed="false">🔊 핵심 이슈 듣기</button><div id="di-read" class="sr-only">${esc(d.label + ' 핵심 이슈입니다. ' + top.map((k, i) => `${i + 1}번, ${k.word}. ${k.items[0].title}`).join('. '))}</div></div>`;
     if (!top.length) return head + `<div class="panel-card di-all"><ul class="dn-list">${(d.news || []).slice(0, 5).map(newsLi).join('') || '<li class="empty">이날은 정리할 뉴스가 없어요.</li>'}</ul></div>`;
     const card = (k, i) => `<article class="panel-card key-issue"><div class="ki-top"><span class="ki-no">${i + 1}</span><h4>#${esc(k.word)}</h4><small>관련 기사 ${k.n}건</small></div>
-      <a class="ki-main" href="${esc(k.items[0].link)}" target="_blank" rel="noopener noreferrer">${esc(k.items[0].title)}<small>${esc(k.items[0].press)} · ${esc(k.items[0].time)}</small></a>
+      <a class="ki-main" href="${esc(k.items[0].link)}" target="_blank" rel="noopener noreferrer">${esc(k.items[0].title)}<small>${esc(k.items[0].press)} · ${esc(KTime.hmStr(k.items[0].time))}</small></a>
       ${more('관련 기사 더 보기', k.items.length - 1, `<ul class="dn-list">${k.items.slice(1).map(newsLi).join('')}</ul>`)}</article>`;
     const restHTML = rest.map(k => `<div class="ki-rest"><h5>#${esc(k.word)} <small>${k.n}건</small></h5><ul class="dn-list">${k.items.slice(0, 2).map(newsLi).join('')}</ul></div>`).join('');
     return `${head}<div class="key-issues">${top.map(card).join('')}</div>

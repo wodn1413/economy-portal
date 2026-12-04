@@ -30,7 +30,7 @@
         const t = q.ratio > 0 ? 'up' : q.ratio < 0 ? 'down' : '';
         a.querySelector('.my-price').textContent = Math.round(q.price).toLocaleString('ko-KR') + '원';
         const c = a.querySelector('.my-chg'); c.className = 'my-chg ' + t; c.textContent = `${q.ratio > 0 ? '▲' : q.ratio < 0 ? '▼' : ''} ${Math.abs(q.ratio).toFixed(2)}%`; });
-      const tm = document.getElementById('my-time'); if (tm) tm.textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' 기준';
+      const tm = document.getElementById('my-time'); if (tm) tm.textContent = KTime.hm(new Date()) + ' 기준';
     } catch { const tm = document.getElementById('my-time'); if (tm) tm.textContent = '시세를 잠시 불러오지 못했어요'; }
     clearTimeout(timer); timer = setTimeout(() => { if (!document.hidden) draw(); }, 60e3);
   }

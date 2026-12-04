@@ -136,7 +136,6 @@
     el.innerHTML = '';
     const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight, layout: { background: { color: 'transparent' }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif', fontSize: 13 },
       grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.13, bottom: 0.2 } }, timeScale: { borderVisible: false, tickMarkFormatter: koTick },
-      watermark: { visible: true, text: d.name, fontSize: el.clientWidth < 560 ? 34 : 60, fontStyle: '800', color: 'rgba(120,130,140,0.13)', horzAlign: 'center', vertAlign: 'center' },
       localization: { locale: 'ko-KR', priceFormatter: p => won(p), dateFormat: 'yyyy-MM-dd' }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
     charts.push(ch);
     const days = new Set(d.candles.map(c => c.t)), X = crosses(d, I);
@@ -172,11 +171,14 @@
     if (L.big) { topDays(d, 'foreign').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.frn, shape: 'circle', text: '', size: 1.4 })); topDays(d, 'institution').forEach(x => mk.push({ time: x.t, position: 'aboveBar', color: COL.inst, shape: 'circle', text: '', size: 1.4 })); }
     candle.setMarkers(mk.filter(m => days.has(m.time)).sort((a, b) => a.time.localeCompare(b.time)));
     // 외국인·기관 매수 시작: 캔들 아래 돼지꼬리 화살표 + 겹치지 않을 때만 이름표
-    if (L.start || L.sell) {
-      const ov = document.createElement('div'); ov.className = 'an-pigs'; el.appendChild(ov);
+    // 비회원: 매수·매도 시작, 지지·저항선, 추정 평단, 많이 산 날을 '흐리게' 보여 줌(무엇이 있는지만 알 수 있게)
+    const guest = !window.isMember?.(), O = guest ? { ...layers, start: true, sell: true } : L;
+    if (O.start || O.sell || guest) {
+      const ov = document.createElement('div'); ov.className = 'an-pigs' + (guest ? ' guest' : ''); el.appendChild(ov);
       const byT = new Map(d.candles.map(x => [x.t, x]));
       const mkS = (k, kk, sg) => runs(d, k, sg).map(r => ({ t: r.from, k: kk, dn: sg < 0 }));
-      const starts = [...(L.start ? [...mkS('foreign', 'f', 1), ...mkS('institution', 'i', 1)] : []), ...(L.sell ? [...mkS('foreign', 'f', -1), ...mkS('institution', 'i', -1)] : [])].filter(s => byT.has(s.t));
+      const starts = [...(O.start ? [...mkS('foreign', 'f', 1), ...mkS('institution', 'i', 1)] : []), ...(O.sell ? [...mkS('foreign', 'f', -1), ...mkS('institution', 'i', -1)] : [])].filter(s => byT.has(s.t));
+      const LV = guest ? levels(d) : null, AV = guest ? ['foreign', 'institution'].map(k => [window.InvCost.avg(d, k).cost, k]) : [];
       const both = new Set(starts.filter(s => s.k === 'f').map(s => s.t + s.dn).filter(t => starts.some(s => s.k === 'i' && s.t + s.dn === t)));
       const drawPigs = () => {
         const W = el.clientWidth, H = el.clientHeight - 30, boxes = [], arrows = []; let html = '';
@@ -195,12 +197,22 @@
           if (ly > 24 && ly + 18 < H && !hit(lx, ly, lw, 20)) {
             boxes.push({ x: lx, y: ly, w: lw }); html += `<span class="pig-lbl${s.dn ? ' sell' : ''}" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;color:${c};border-color:${c}">${name} ${s.dn ? '매도' : '매수'} 시작</span>`; }
         }
+        if (guest) { const aw = ch.priceScale('right').width() || 60; el.style.setProperty('--aw', aw + 'px');
+          const lines = [...LV.res.map(c => [c.p, COL.res, '저항', 0]), ...LV.sup.map(c => [c.p, COL.sup, '지지', 0]), ...AV.filter(a => a[0]).map(([p, k]) => [p, k === 'foreign' ? COL.frn : COL.inst, k === 'foreign' ? '외국인 평단' : '기관 평단', 1])];
+          const tops = [];
+          for (const [p, c, nm, dot] of lines.map(l => [...l, candle.priceToCoordinate(l[0])]).filter(l => l[4] != null && l[4] >= 0 && l[4] <= H).sort((a, b) => a[4] - b[4]).map(l => l.slice(0, 4))) { const y = candle.priceToCoordinate(p);
+            let ly = y - 10; while (tops.some(t => Math.abs(t - ly) < 19)) ly += 19; tops.push(ly);
+            html += `<i class="g-line${dot ? ' dot' : ''}" style="top:${y.toFixed(1)}px;right:${aw}px;border-color:${c}"></i><span class="g-lbl mv" style="top:${ly.toFixed(1)}px;right:${aw + 4}px;color:${c}">${nm} ${won(p)}</span>`; }
+          for (const [k, c] of [['foreign', COL.frn], ['institution', COL.inst]]) for (const x0 of topDays(d, k)) { const b = byT.get(x0.t); if (!b) continue; const x = ch.timeScale().timeToCoordinate(x0.t), y = candle.priceToCoordinate(b.h); if (x == null || y == null) continue;
+            html += `<i class="g-dot" style="left:${(x - 5).toFixed(1)}px;top:${(y - 16).toFixed(1)}px;background:${c}"></i>`; } }
         ov.innerHTML = html;
       };
+      if (guest) el.insertAdjacentHTML('beforeend', `<button type="button" class="an-guest-badge" onclick="showSignIn('signup')">🔒 흐린 표시는 회원에게 선명하게 보여요</button>`);
       let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPigs); };
       ch.timeScale().subscribeVisibleLogicalRangeChange(later); ch.timeScale().subscribeSizeChange?.(later); setTimeout(drawPigs, 60);
     }
     // 띠 이름표 + 종목 이름·마우스 올린 날의 정보
+    el.insertAdjacentHTML('beforeend', `<span class="an-wm" style="top:${L.frun || L.irun ? Math.round((el.clientHeight - 28) * 0.095) : 6}px">${esc(d.name)}</span>`);
     el.insertAdjacentHTML('beforeend', `${L.frun ? `<span class="strip-lbl" style="top:${Math.round((el.clientHeight - 28) * 0.005)}px;color:${COL.frn}">외국인 매수 기간</span>` : ''}${L.irun ? `<span class="strip-lbl" style="top:${Math.round((el.clientHeight - 28) * 0.048)}px;color:${COL.inst}">기관 매수 기간</span>` : ''}`);
     const inv = new Map(d.investors.map(x => [x.t, x])), cIdx = new Map(d.candles.map((x, i) => [x.t, i])), xt = new Map(X.map(x => [x.t, x.type]));
     const info = t => { const i = cIdx.get(t); if (i === undefined) return; const c = d.candles[i], p = d.candles[i - 1], f = inv.get(t);
@@ -215,7 +227,7 @@
     ch.timeScale().setVisibleLogicalRange({ from: n - show, to: n + 3 });
     chartNotes(d, I);
   }
-  const kst = iso => { const k = new Date(Date.parse(iso) + 9 * 36e5); return `${k.getUTCMonth() + 1}/${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
+  const kst = iso => KTime.full(iso);
   const md = t => t.slice(5).replace('-', '/');
   // 사실만 적은 문장 (권유·판단 표현 없음)
   function facts(d, I) {

@@ -55,7 +55,7 @@
           <span class="tm-open" aria-hidden="true"></span></summary>
           <div class="tm-body"><p class="tm-desc">${esc(t.desc)}</p>
             ${t.stocks?.length ? `<div class="tm-stocks"><h5>대표 종목 등락 <small>(시가총액이 큰 관련 상장사 · ${md(t.stocks[0].at)} 종가 기준 · 추천 아님)</small></h5><table class="an-table tm-table mlock-t"><thead><tr><th>종목</th><th>종가</th><th>1일</th><th>5일</th><th>20일</th></tr></thead><tbody>${t.stocks.map(x => `<tr><th scope="row"><a href="/?code=${x.code}#analysis">${esc(x.name)}</a></th><td>${x.close.toLocaleString('ko-KR')}</td><td>${ret(x.d1)}</td><td>${ret(x.d5)}</td><td>${ret(x.d20)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-            ${t.items.length ? `<h5>최근 관련 기사</h5><ul class="dn-list">${t.items.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${md(n.date)}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul>` : ''}
+            ${t.items.length ? `<h5>최근 관련 기사</h5><ul class="dn-list">${t.items.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${KTime.mdStr(n.date)}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul>` : ''}
           </div></details>`; }).join('');
     } catch { $('th-list').innerHTML = '<p class="empty">테마 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; }
   }
@@ -67,7 +67,7 @@
     ['.IXIC', '나스닥 종합', [['035420', 'NAVER'], ['035720', '카카오']], '기술·성장주 비중이 커서 금리 변화에 민감한 종목군끼리 비교돼요.'],
     ['.INX', 'S&P 500', [['005380', '현대차'], ['105560', 'KB금융']], '미국 경기 전반 — 수출주·금융주의 투자 심리와 함께 언급돼요.'],
   ];
-  const nyTime = at => { if (!at) return ''; const d = new Date(at); return isNaN(d) ? '' : new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d) + ' (한국시간)'; };
+  const nyTime = at => { if (!at) return ''; const d = new Date(at); return isNaN(d) ? '' : KTime.full(d) + ' (한국 시간)'; };
   const bp = v => v == null ? '—' : `${v > 0 ? '+' : ''}${Math.round(v * 100)}bp`;
   async function loadUS() {
     const host = $('us-body');
@@ -102,7 +102,7 @@
         <div class="panel-card an-scroll"><table class="an-table us-link"><thead><tr><th>미국 지수(전일)</th><th>함께 비교되는 국내 종목(오늘)</th><th>왜 함께 보나</th></tr></thead><tbody>${linkRows}</tbody></table>
         <p class="us-note">미국 장이 한국시간 새벽에 끝나므로, 미국의 "어제" 움직임이 한국의 "오늘" 장에 반영되는 시간 순서예요. 같은 방향으로 움직이지 않는 날도 많고, 인과 관계를 뜻하지 않아요.</p></div>
         ${U.stocks.length ? `<h3 class="study-h">미국 대형 기술주 <small>· 달러 기준</small></h3><div class="panel-card an-scroll"><table class="an-table dm-table us-table"><thead><tr><th>기업</th><th>주가($)</th><th>등락률</th></tr></thead><tbody>${U.stocks.map(x => `<tr><td>${esc(x.name)}</td><td>${fmt(x.price)}</td><td class="${tone(x.ratio)}">${arrow(x.ratio)} ${pct(x.ratio)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-        ${U.news.length ? `<h3 class="study-h">미국 관련 뉴스</h3><div class="panel-card di-all"><ul class="dn-list">${U.news.slice(0, 5).map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(n.when)}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul>${U.news.length > 5 ? `<details class="more-box"><summary>＋ 더 보기 <small>${U.news.length - 5}건</small></summary><ul class="dn-list">${U.news.slice(5).map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(n.when)}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul></details>` : ''}</div>` : ''}
+        ${U.news.length ? `<h3 class="study-h">미국 관련 뉴스</h3><div class="panel-card di-all"><ul class="dn-list">${U.news.slice(0, 5).map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(KTime.mdhmStr(n.when))}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul>${U.news.length > 5 ? `<details class="more-box"><summary>＋ 더 보기 <small>${U.news.length - 5}건</small></summary><ul class="dn-list">${U.news.slice(5).map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"><span class="dn-time">${esc(KTime.mdhmStr(n.when))}</span><span class="dn-title">${esc(n.title)}</span><small>${esc(n.press)}</small></a></li>`).join('')}</ul></details>` : ''}</div>` : ''}
         <p class="legal-note">출처: 네이버 증권 공개 자료. 해외 시세는 지연될 수 있어요. 지표 간 관계는 일반적으로 알려진 설명이며 예측이나 투자 권유가 아니에요.</p>`;
     } catch { host.innerHTML = '<p class="empty">미국 시장 자료를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>'; }
   }

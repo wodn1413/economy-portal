@@ -6,6 +6,18 @@
   const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
+  // ── 날짜·시각을 헷갈리지 않게: "12월 4일", "오전 11시 16분" (11:16 이 11월 16일로 읽히지 않도록) ──
+  const kp = x => { const d = new Date(Date.parse(x instanceof Date ? x.toISOString() : typeof x === 'number' ? new Date(x).toISOString() : x) + 9 * 36e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), H: d.getUTCHours(), M: d.getUTCMinutes() }; };
+  const hmK = (H, M) => `${H < 12 ? '오전' : '오후'} ${H % 12 || 12}시${M ? ` ${M}분` : ''}`;
+  const dayK = p => { const t = kp(Date.now()), y = kp(Date.now() - 864e5); return p.m === t.m && p.d === t.d ? '오늘' : p.m === y.m && p.d === y.d ? '어제' : `${p.m}월 ${p.d}일`; };
+  window.KTime = {
+    hm: x => { const p = kp(x); return hmK(p.H, p.M); },                      // 오전 11시 16분
+    day: x => dayK(kp(x)),                                                     // 오늘 / 어제 / 12월 3일
+    full: x => { const p = kp(x); return `${dayK(p)} ${hmK(p.H, p.M)}`; },     // 오늘 오전 11시 16분
+    hmStr: s => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim()); return m ? hmK(+m[1], +m[2]) : String(s || ''); },          // "11:16" → 오전 11시 16분
+    mdStr: s => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? `${+m[2]}월 ${+m[3]}일` : String(s || ''); },     // "2026-12-03" → 12월 3일
+    mdhmStr: s => { const m = /^(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})$/.exec(String(s || '').trim()); return m ? `${+m[1]}월 ${+m[2]}일 ${hmK(+m[3], +m[4])}` : String(s || ''); } // "12/3 22:10"
+  };
   // ── 회원 전용 잠금 ──
   // 비회원에게는 값(.mv, .mlock-t 의 td)을 흐리게 보이고, 화면 글자 속 숫자도 0으로 바꿔 둠(원래 값은 메모리에만 보관).
   // 제목·항목 이름은 그대로 보여서 무엇이 가려졌는지 알 수 있음. 로그인하면 원래 값으로 되돌림.
