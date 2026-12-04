@@ -73,7 +73,7 @@ function pushToSheet(m, event) {
 // 가입이 새로 생길 때(일반/재가입/카카오)·자료를 고를 때, 운영자 구글 신청 엑셀로 한 줄(GET) 보냄.
 // 기존 가입/로그인 동작은 그대로 두고 "추가로 한 번 더" 보내는 것. 3초 제한·예외 무시 → 실패해도 가입은 성공.
 const APPLY_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzXk6ttUufhJMq3-rTrn-SYMFyspv_I7qhivZj4Q58fQlF0HjIjsxb8j2NYsyVdM5L1/exec';
-const APPLY_ITEMS_ALL = ['주식 공부 전자책', '2027년 시장·산업 전망 자료', '주식 공부 소통방', '카카오톡 연동 템플릿', '보조지표 보는 법', 'AI 보조지표 해설 자료', '반도체·ETF 산업 공부', '반도체 업종 뉴스·공시 알림', '내 종목 차트 직접 보기'];
+const APPLY_ITEMS_ALL = ['주식 공부 전자책', '관심 종목 분석 자료', '2027년 시장·산업 전망 자료', '주식 공부 소통방', '카카오톡 연동 템플릿', '보조지표 보는 법', 'AI 보조지표 해설 자료', '반도체·ETF 산업 공부', '반도체 업종 뉴스·공시 알림', '내 종목 차트 직접 보기'];
 function pushToApplyExcel(m) {
   try {
     const materials = (m.interests || []).filter(Boolean).join(', ') || '주식 공부 전자책, 주식 공부 소통방';
