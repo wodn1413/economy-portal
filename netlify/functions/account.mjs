@@ -58,6 +58,16 @@ function checkCSRF(req) {
 function referralLabel(slug) {
   try { const map = JSON.parse(process.env.REFERRALS || '{}'); return typeof map[slug] === 'string' ? map[slug] : null; } catch { return null; }
 }
+const kstStr = iso => { try { return new Date(Date.parse(iso) + 9 * 36e5).toISOString().replace('T', ' ').slice(0, 16); } catch { return ''; } };
+const phoneFmt2 = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d; };
+// 가입/변경 시 구글 스프레드시트(운영자 계정)로 한 줄 보냄. 환경변수 SHEETS_WEBHOOK_URL 이 있을 때만. 가입을 막지 않도록 await 하지 않음.
+function pushToSheet(m, event) {
+  const url = process.env.SHEETS_WEBHOOK_URL; if (!url) return;
+  const payload = { token: process.env.SHEETS_WEBHOOK_TOKEN || '', event,
+    createdKST: kstStr(m.createdAt), name: m.name || '', nickname: m.nickname || '', phone: phoneFmt2(m.phone),
+    interests: (m.interests || []).join(', '), note: m.note || '', consentKST: kstStr(m.consentAt), ip: m.ip || '', referral: m.referral || '' };
+  fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(5000) }).catch(() => {});
+}
 async function createMember(fields) {
   const id = S.newGuestId().slice(0, 16);
   const now = new Date().toISOString();
@@ -179,6 +189,7 @@ export default async function handler(req) {
         }
         await store.setJSON('index:login:' + phone, member.id);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
+        pushToSheet(member, existing ? '재가입' : '가입');
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
       if (route === '/login') {
@@ -200,6 +211,7 @@ export default async function handler(req) {
         if (!member) return json({ error: '로그인이 필요합니다.' }, 401);
         Object.assign(member, { interests: cleanInterests(body.interests), interestsAt: new Date().toISOString() });
         await store.setJSON('member:' + member.id, member);
+        pushToSheet(member, '자료선택');
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });
       }
       if (route === '/profile') {
