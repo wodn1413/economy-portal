@@ -62,11 +62,13 @@ const kstStr = iso => { try { return new Date(Date.parse(iso) + 9 * 36e5).toISOS
 const phoneFmt2 = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d; };
 // 가입/변경 시 구글 스프레드시트(운영자 계정)로 한 줄 보냄. 환경변수 SHEETS_WEBHOOK_URL 이 있을 때만. 가입을 막지 않도록 await 하지 않음.
 function pushToSheet(m, event) {
-  const url = process.env.SHEETS_WEBHOOK_URL; if (!url) return;
+  // SHEETS_WEBHOOK_URL 에 여러 주소를 쉼표/줄바꿈으로 넣으면 구글 시트·회사 엑셀(파워오토메이트) 등 여러 곳에 동시에 보냄
+  const urls = String(process.env.SHEETS_WEBHOOK_URL || '').split(/[,\s]+/).filter(u => /^https?:\/\//.test(u)); if (!urls.length) return;
   const payload = { token: process.env.SHEETS_WEBHOOK_TOKEN || '', event,
     createdKST: kstStr(m.createdAt), name: m.name || '', nickname: m.nickname || '', phone: phoneFmt2(m.phone),
     interests: (m.interests || []).join(', '), note: m.note || '', consentKST: kstStr(m.consentAt), ip: m.ip || '', referral: m.referral || '' };
-  fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(5000) }).catch(() => {});
+  const body = JSON.stringify(payload);
+  for (const url of urls) fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(5000) }).catch(() => {});
 }
 async function createMember(fields) {
   const id = S.newGuestId().slice(0, 16);
