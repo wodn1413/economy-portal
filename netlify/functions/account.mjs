@@ -8,6 +8,8 @@
 //  GET  /materials        회원 전용 자료 목록(비회원 401)
 import * as store from './lib/store.mjs';
 import * as S from './lib/session.mjs';
+import { fakePhone } from './lib/phone.mjs';
+export { fakePhone };
 import { FULL_MATERIALS } from './lib/materials.mjs';
 
 const json = (data, status = 200, headers = []) => {
@@ -24,7 +26,8 @@ const siteURL = () => (process.env.SITE_URL || process.env.URL || 'http://localh
 const normNick = v => String(v || '').normalize('NFKC').trim();
 const normId = v => String(v || '').normalize('NFKC').trim().toLowerCase();
 const NICK_RE = /^[\w가-힣]{2,20}$/u, ID_RE = /^[a-z0-9_]{2,20}$/, PHONE_RE = /^01[016789]\d{7,8}$/;
-export const INTERESTS = ['보조지표 보는 법', '주식 공부 전자책', '반도체·ETF 산업 공부', '내 종목 차트 직접 보기', '2027년 시장·산업 전망 자료'];
+export const INTERESTS = ['주식 공부 전자책', '2027년 시장·산업 전망 자료', '주식 공부 소통방', '카카오톡 연동 템플릿', '보조지표 보는 법', 'AI 보조지표 해설 자료', '반도체·ETF 산업 공부', '반도체 업종 뉴스·공시 알림', '내 종목 차트 직접 보기'];
+const last4 = phone => String(phone || '').replace(/\D/g, '').slice(-4);
 const digits = v => String(v || '').replace(/\D/g, '');
 const cleanInterests = v => (Array.isArray(v) ? v : []).filter(x => INTERESTS.includes(x));
 const cleanNote = v => String(v || '').trim().slice(0, 300);
@@ -132,16 +135,14 @@ export default async function handler(req) {
         if (!name) return json({ error: '이름을 입력해 주세요.' }, 400);
         if (!NICK_RE.test(nickname)) return json({ error: '닉네임은 한글·영문·숫자 2~20자로 적어 주세요.' }, 400);
         if (!PHONE_RE.test(phone)) return json({ error: '휴대폰 번호를 다시 확인해 주세요.' }, 400);
-        if (String(body.password || '').length < 6) return json({ error: '비밀번호는 6자 이상으로 정해 주세요.' }, 400);
-        if (body.password !== body.passwordConfirm) return json({ error: '비밀번호 두 칸이 서로 달라요.' }, 400);
+        if (fakePhone(phone)) return json({ error: '실제로 쓰는 휴대폰 번호를 넣어 주세요.' }, 400);
         if (body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해 주세요.' }, 400);
-        if (body.age14 !== true) return json({ error: '만 14세 이상만 가입할 수 있어요.' }, 400);
         if (await store.getJSON('index:login:' + phone)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
         if (await store.getJSON('index:nick:' + nickname.toLowerCase())) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
-        const member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(body.password), name, phone, nickname,
+        const member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(last4(phone)), name, phone, nickname,
           interests: cleanInterests(body.interests), note: cleanNote(body.note),
-          referral: ref, consentAt: new Date().toISOString(), age14At: new Date().toISOString(), marketing: body.marketing === true, marketingAt: new Date().toISOString(), ip: req.headers.get('x-nf-client-connection-ip') || '' });
+          referral: ref, consentAt: new Date().toISOString(), ip: req.headers.get('x-nf-client-connection-ip') || '' });
         await store.setJSON('index:login:' + phone, member.id);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
@@ -149,7 +150,13 @@ export default async function handler(req) {
       if (route === '/login') {
         const key = body.phone ? digits(body.phone) : normId(body.loginId);
         const id = key ? await store.getJSON('index:login:' + key) : null, member = id ? await store.getJSON('member:' + id) : null;
-        if (!member || !S.checkPassword(String(body.password || ''), member.passwordHash)) { await new Promise(r => setTimeout(r, 600)); return json({ error: '휴대폰 번호 또는 비밀번호가 맞지 않아요.' }, 401); }
+        // 비밀번호 = 휴대폰 번호 뒤 4자리. 숫자 4자리는 맞혀 보기 쉬워서 10번 틀리면 15분 동안 막음
+        const lock = key ? await store.getJSON('loginfail:' + key).catch(() => null) : null, now = Date.now();
+        if (lock?.until > now) return json({ error: `비밀번호를 여러 번 틀려서 잠시 막혔어요. ${Math.ceil((lock.until - now) / 60000)}분 뒤에 다시 해 주세요.` }, 429);
+        const pw = String(body.password || ''), ok = member && ((member.phone && pw === last4(member.phone)) || S.checkPassword(pw, member.passwordHash));
+        if (!ok) { if (key) { const n = (lock && now - (lock.at || 0) < 36e5 ? lock.n : 0) + 1; await store.setJSON('loginfail:' + key, { n, at: now, until: n >= 10 ? now + 15 * 6e4 : 0 }); }
+          await new Promise(r => setTimeout(r, 600)); return json({ error: '휴대폰 번호 또는 비밀번호(뒤 4자리)가 맞지 않아요.' }, 401); }
+        if (lock) await store.del('loginfail:' + key).catch(() => {});
         return json({ authenticated: true, provider: 'local', member: publicMember(member) }, 200, [S.sessionCookie(member.id)]);
       }
       if (route === '/profile') {
@@ -163,7 +170,6 @@ export default async function handler(req) {
         if (owner && owner !== member.id) return json({ error: '이미 사용 중인 닉네임입니다.' }, 409);
         if (member.nickname && member.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + member.nickname.toLowerCase());
         Object.assign(member, { name, phone, nickname, interests: cleanInterests(body.interests), note: cleanNote(body.note), consentAt: member.consentAt || new Date().toISOString() });
-        if (typeof body.marketing === 'boolean' && body.marketing !== !!member.marketing) Object.assign(member, { marketing: body.marketing, marketingAt: new Date().toISOString() });
         await store.setJSON('member:' + member.id, member);
         await store.setJSON('index:nick:' + nickname.toLowerCase(), member.id);
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });

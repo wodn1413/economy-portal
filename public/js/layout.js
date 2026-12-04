@@ -6,6 +6,11 @@
   const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
+  // 누가 봐도 가짜인 휴대폰 번호 (서버 account.mjs 의 같은 규칙과 맞출 것)
+  window.fakePhone = d => { d = String(d || '').replace(/\D/g, ''); if (!/^01[016789]\d{7,8}$/.test(d)) return true; const b = d.slice(3);
+    if (d.startsWith('010') && (d.length !== 11 || !/[2-9]/.test(b[0]))) return true;
+    if (/^(\d)\1+$/.test(b) || ['12345678', '23456789', '87654321', '98765432', '12341234', '56785678', '11112222', '12121212'].includes(b)) return true;
+    return false; };
   // ── 날짜·시각을 헷갈리지 않게: "12월 4일", "오전 11시 16분" (11:16 이 11월 16일로 읽히지 않도록) ──
   const kp = x => { const d = new Date(Date.parse(x instanceof Date ? x.toISOString() : typeof x === 'number' ? new Date(x).toISOString() : x) + 9 * 36e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), H: d.getUTCHours(), M: d.getUTCMinutes() }; };
   const hmK = (H, M) => `${H < 12 ? '오전' : '오후'} ${H % 12 || 12}시${M ? ` ${M}분` : ''}`;
