@@ -16,4 +16,5 @@
   <url><loc>https://econ-plus.netlify.app/calculator/break-even/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://econ-plus.netlify.app/calculator/target/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://econ-plus.netlify.app/calculator/fx/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://econ-plus.netlify.app/policy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>
