@@ -103,6 +103,30 @@
   document.body.insertAdjacentHTML('afterbegin', top);
   document.body.insertAdjacentHTML('beforeend', bottom); // layout.js 는 </main> 뒤에서 로드됨
 
+  // ── 로그인 벽: 회원이 아니면 내용을 못 보게 (약관/관리자 제외) ──
+  const GATED = document.body.dataset.page !== 'policy';
+  if (GATED) {
+    const wall = document.createElement('div'); wall.id = 'login-wall'; wall.setAttribute('role', 'dialog'); wall.setAttribute('aria-modal', 'true'); wall.setAttribute('aria-label', '회원 전용');
+    wall.innerHTML = `<div class="lw-box"><a class="brand lw-brand" href="/"><img src="/assets/logo.svg" alt="" width="44" height="44"><span>주식<b class="brand-accent">인사이트</b></span></a>
+      <h2>회원 전용 서비스예요</h2>
+      <p>코스피·코스닥 시세와 차트, 외국인·기관 수급, 경제 뉴스까지 — <b>무료 회원가입</b> 후 모두 보실 수 있어요. 가입은 1분이면 끝나요.</p>
+      <div class="lw-btns"><button type="button" class="btn btn-lg" id="lw-signup">무료 회원가입</button><button type="button" class="btn btn-lg btn-ghost" id="lw-login">로그인</button></div>
+      <ul class="lw-pts"><li>✔ 가입비·이용료 없어요</li><li>✔ 비밀번호는 휴대폰 번호 뒤 4자리</li></ul>
+      <p class="lw-foot"><a href="/policy">이용약관·개인정보처리방침</a></p></div>`;
+    document.body.appendChild(wall);
+    const toggleWall = () => { const show = GATED && !window.isMember(); wall.classList.toggle('on', show); document.body.classList.toggle('wall-on', show);
+      try { localStorage.setItem('si-wall-skip', window.isMember() ? '1' : '0'); } catch {} };
+    // 처음엔(세션 확인 전) 회원일 수도 있으면 깜빡임 방지, 아니면 바로 가림
+    let skip = '0'; try { skip = localStorage.getItem('si-wall-skip') || '0'; } catch {}
+    if (skip !== '1') { wall.classList.add('on'); document.body.classList.add('wall-on'); }
+    wall.querySelector('#lw-signup').onclick = () => window.showSignIn?.('signup');
+    wall.querySelector('#lw-login').onclick = () => window.showSignIn?.('login');
+    window.addEventListener('member-change', toggleWall);
+    document.addEventListener('DOMContentLoaded', toggleWall);
+    setTimeout(toggleWall, 50);
+  }
+
+
   document.getElementById('doc-close').onclick = () => document.getElementById('doc-dialog').close();
   // 테마
   const themeBtn = document.getElementById('dark-toggle');
