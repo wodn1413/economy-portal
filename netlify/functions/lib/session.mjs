@@ -1,14 +1,15 @@
 // 서명 쿠키 세션 + CSRF 토큰 + 비밀번호 해시
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
-const SECRET = process.env.SESSION_SECRET || 'dev-only-secret-change-me';
+// 운영에서는 SESSION_SECRET 이 꼭 있어야 함(없으면 누구나 로그인 쿠키를 위조할 수 있음) → 없으면 서명을 거부
+const SECRET = process.env.SESSION_SECRET || (process.env.LOCAL_DEV ? 'dev-only-secret-change-me' : '');
 const SESSION_COOKIE = '__Host-si-session';
 const GUEST_COOKIE = '__Host-si-guest';
 const STATE_COOKIE = '__Host-si-state';
 const SESSION_DAYS = 30;
 
 const b64 = buf => Buffer.from(buf).toString('base64url');
-const sign = text => b64(createHmac('sha256', SECRET).update(text).digest());
+const sign = text => { if (!SECRET) throw new Error('SESSION_SECRET 환경변수가 없습니다.'); return b64(createHmac('sha256', SECRET).update(text).digest()); };
 
 export function parseCookies(req) {
   const out = {};

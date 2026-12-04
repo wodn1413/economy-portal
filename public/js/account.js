@@ -51,12 +51,20 @@
       <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px"><span>내 프로필</span><button id="account-profile" style="font-size:12px;color:var(--accent)">회원정보 수정 ↗</button></div>
       <dl class="account-info"><dt>이름</dt><dd>${escH(m.name) || '-'}</dd><dt>휴대폰 번호</dt><dd>${(m.phone || '').replace(/^(\d{3})\d+(\d{4})$/, '$1-****-$2') || '-'}</dd><dt>받고 싶은 자료</dt><dd>${(m.interests || []).map(v => escH(ITEMS.find(x => x.v === v)?.t || v)).join(', ') || '아직 안 골랐어요'} <button id="account-pick" class="link-btn">다시 고르기 ›</button></dd></dl>
       <div class="account-actions"><button id="account-scraps"><i>☆</i><strong>내 스크랩</strong><span>이 브라우저에 저장한 기사</span></button><button id="account-materials"><i>▤</i><strong>나의 자료실</strong><span>날짜별 시황 · 전자책 · 고정 자료</span></button></div>
-      <div class="account-bottom"><span>${window.SITE_CONFIG.siteName}</span><button id="account-logout">로그아웃</button></div>`;
+      <div class="account-bottom"><span>${window.SITE_CONFIG.siteName}</span><button id="account-logout">로그아웃</button></div>
+      <details class="withdraw"><summary>회원 탈퇴</summary><p>탈퇴하면 이름·닉네임·휴대폰 번호·고른 자료 등 회원 정보가 <b>바로 지워지고 되돌릴 수 없어요.</b> 이 기기에 저장된 관심 종목·스크랩은 그대로 남아요.</p>
+        <label for="wd-pw">본인 확인: 휴대폰 번호 뒤 4자리</label><input id="wd-pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="뒤 4자리">
+        <button type="button" id="account-withdraw" class="btn btn-ghost btn-block wd-btn">회원 탈퇴하기</button></details>`;
     content.querySelector('#account-profile').onclick = () => { mode = 'profile'; render(); };
     content.querySelector('#account-pick').onclick = () => { dialog.close(); showPicker(false); };
     content.querySelector('#account-scraps').onclick = () => { location.href = pageURL('/news', { category: '스크랩' }); };
     content.querySelector('#account-materials').onclick = () => { dialog.close(); goStudy(); };
     content.querySelector('#account-logout').onclick = logout;
+    content.querySelector('#account-withdraw').onclick = async () => {
+      const pw = content.querySelector('#wd-pw').value.trim(); if (!/^\d{4}$/.test(pw)) { notice('휴대폰 번호 뒤 4자리를 넣어 주세요.', 'error'); return; }
+      if (!confirm('정말 탈퇴할까요? 회원 정보가 바로 지워지고 되돌릴 수 없어요.')) return;
+      try { await request('/withdraw', { password: pw }); state = await request('/session'); mode = 'signup'; nav(); render(); notice('탈퇴가 끝났어요. 그동안 이용해 주셔서 감사합니다.', 'success'); }
+      catch (e) { notice(e.message, 'error'); } };
   }
   // ── 가입 직후(홈 화면) "잠깐! 받고 싶은 자료를 골라 주세요" 창 ──
   function showPicker(first) {

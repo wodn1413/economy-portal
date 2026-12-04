@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오늘의 이슈 · 주식인사이트</title>
+<title>오늘의 증시 이슈 · 뉴스 키워드로 본 핵심 이슈 | 주식인사이트</title>
 <meta name="description" content="그날 증권 뉴스 제목에 가장 많이 나온 키워드로 이슈를 묶어 보여 드려요. 하루씩 넘겨 보거나 날짜를 골라 지난 이슈도 볼 수 있어요.">
-<meta property="og:title" content="핫토픽 · 주식인사이트"><meta property="og:image" content="/assets/og-image.png">
+
+<link rel="canonical" href="https://econ-plus.netlify.app/hot-topics">
+<meta property="og:type" content="website"><meta property="og:site_name" content="주식인사이트"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://econ-plus.netlify.app/hot-topics"><meta property="og:title" content="오늘의 증시 이슈 · 뉴스 키워드로 본 핵심 이슈 | 주식인사이트"><meta property="og:description" content="그날 증권 뉴스 제목에 가장 많이 나온 키워드로 이슈를 묶어 보여 드려요. 하루씩 넘겨 보거나 날짜를 골라 지난 이슈도 볼 수 있어요."><meta property="og:image" content="https://econ-plus.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#00883F">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
@@ -12,7 +15,7 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="hot">
 <main id="main" class="wrap">
-<section class="section"><div class="sec-head"><div><h2>오늘의 이슈</h2><p>중요한 것만 먼저 보여 드려요. 더 보고 싶을 때만 <b>＋ 더 보기</b>를 누르세요.</p></div></div><div id="issue-lead" class="panel-card lead"></div><p id="issue-src" class="status-line"></p></section>
+<section class="section"><div class="sec-head"><div><h1 class="page-h1">오늘의 이슈</h1><p>중요한 것만 먼저 보여 드려요. 더 보고 싶을 때만 <b>＋ 더 보기</b>를 누르세요.</p></div></div><div id="issue-lead" class="panel-card lead"></div><p id="issue-src" class="status-line"></p></section>
 <section class="section" id="by-date"><div class="sec-head"><div><h2>핵심 이슈 3가지</h2><p>그날 증권 뉴스 제목에 가장 많이 나온 이슈 순서예요. ◀ 전날을 누르면 지난 날도 볼 수 있어요.</p></div></div>
 <div id="di-days" class="day-box" aria-label="날짜 선택"></div><div id="di-body"></div></section>
 <section class="section" id="most-read"><div class="sec-head"><div><h2>많이 본 뉴스</h2><p>지금 사람들이 가장 많이 읽는 기사 5개예요.</p></div></div><div id="hot-list" class="panel-card hot-rank"></div></section>

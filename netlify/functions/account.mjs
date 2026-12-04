@@ -128,6 +128,19 @@ export default async function handler(req) {
       const body = await req.json().catch(() => ({}));
 
       if (route === '/logout') return json({ ok: true }, 200, [S.clearSessionCookie()]);
+      // 회원 탈퇴: 본인 확인(휴대폰 뒤 4자리) 후 회원 정보와 색인을 바로 지움
+      if (route === '/withdraw') {
+        const id = S.currentMemberId(req), member = id ? await store.getJSON('member:' + id) : null;
+        if (!member) return json({ error: '로그인이 필요합니다.' }, 401);
+        const pw = String(body.password || '');
+        if (!((member.phone && pw === last4(member.phone)) || S.checkPassword(pw, member.passwordHash))) return json({ error: '휴대폰 번호 뒤 4자리가 맞지 않아요.' }, 401);
+        if (member.loginId) await store.del('index:login:' + member.loginId).catch(() => {});
+        if (member.phone && member.phone !== member.loginId) await store.del('index:login:' + member.phone).catch(() => {});
+        if (member.nickname) await store.del('index:nick:' + member.nickname.toLowerCase()).catch(() => {});
+        if (member.provider === 'kakao' && member.providerId) await store.del('index:kakao:' + member.providerId).catch(() => {});
+        await store.del('member:' + member.id);
+        return json({ ok: true, authenticated: false }, 200, [S.clearSessionCookie()]);
+      }
 
       if (route === '/register') {
         // 휴대폰 번호가 로그인 아이디 역할

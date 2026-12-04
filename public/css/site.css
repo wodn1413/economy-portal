@@ -1,4 +1,4 @@
-:root{--paper:#F4F6F8;--surface:#FFFFFF;--solid:#fff;--ink:#1E2A3A;--muted:#4B5768;--line:#E3E8EE;--accent:#00883F;--accent-ink:#fff;--btn:#00883F;--btn-hover:#007535;--brand:#03C75A;--soft:#EAF8F0;--mint:#E3F8EC;--up:#E5323B;--down:#2E6FE0;--kakao:#fee500;--kakao-ink:#191919;--shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);--radius:16px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
+:root{--paper:#F4F6F8;--surface:#FFFFFF;--solid:#fff;--ink:#1E2A3A;--muted:#4B5768;--line:#E3E8EE;--accent:#007A37;--accent-ink:#fff;--btn:#00883F;--btn-hover:#007535;--brand:#03C75A;--soft:#EAF8F0;--mint:#E3F8EC;--up:#D11F2B;--down:#1D5FD9;--kakao:#fee500;--kakao-ink:#191919;--shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);--radius:16px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
 :root[data-theme=dark]{--paper:#0F1418;--surface:#182028;--solid:#182028;--ink:#E8EDF2;--muted:#A3AFBC;--line:#2A333D;--accent:#2BD47A;--btn:#03A84E;--btn-hover:#049447;--soft:#15301F;--mint:#15301F;--up:#FF6B6B;--down:#5C9BFF;--shadow:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:70px}
@@ -45,7 +45,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0
 /* 필터/피드 */
 .filter-bar{display:flex;gap:6px;overflow-x:auto;padding:10px;scrollbar-width:none}.filter-bar button{flex:none;padding:8px 14px;border-radius:12px;font-size:12px;font-weight:800;color:var(--muted)}.filter-bar button[aria-pressed=true]{background:var(--accent);color:#fff}
 .feed{padding:18px}.feed-item{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}.feed-item:last-child{border:0}
-.feed-time{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);padding-top:3px}.feed-item h4{margin:0 0 4px;font-size:15px;letter-spacing:-.02em}.feed-item p{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed-time{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);padding-top:3px}.feed-item h3{margin:0 0 4px;font-size:15px;letter-spacing:-.02em}.feed-item p{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .feed-meta{font-size:11px;color:var(--muted);margin-top:6px}.feed-meta b{color:var(--accent);margin-right:6px}
 .status-line{font-size:12px;color:var(--muted);margin:8px 0}
 /* 사이드 위젯 */
@@ -187,7 +187,7 @@ body{font-size:17px}
 .an-who p{font-size:16px}.an-who-item small{font-size:14px}.an-who-item b{font-size:19px}.an-who-item em{font-size:13px}
 .an-price small{font-size:14px}.an-chg{font-size:18px}.an-verdict small{font-size:14px}.an-verdict em{font-size:13px}.an-verdict strong{font-size:30px}
 .an-legend{font-size:14px;gap:8px 16px}.an-table{font-size:15px}.an-table th{font-size:13px}.an-more>summary{font-size:18px}.an-more>summary small{font-size:14px}.an-rules{font-size:15px}.ind-note{font-size:14px}
-.feed-item h4{font-size:17px}.feed-item p{font-size:15px}.news-card h3{font-size:17px}.news-card p{font-size:15px}.ind-read{font-size:14px}
+.feed-item h3{font-size:17px}.feed-item p{font-size:15px}.news-card h3{font-size:17px}.news-card p{font-size:15px}.ind-read{font-size:14px}
 @media(max-width:600px){.an-say{font-size:17px}.an-key b{font-size:19px}.an-who-item b{font-size:16px}.an-who-item em{font-size:12px}.an-verdict strong{font-size:26px}}
 /* 글자 크게 (헤더 버튼) */
 html[data-size=lg] body{zoom:1.15}
@@ -228,7 +228,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* 헤더 */
 .page-head{position:sticky;top:0;z-index:40;background:var(--surface);backdrop-filter:none;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .hd-top{max-width:1180px;margin:0 auto;padding:12px 16px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
-.brand{font-size:22px;font-weight:900;gap:8px;color:var(--ink)}.brand-logo{width:40px;height:40px;border-radius:12px}.brand-accent{color:var(--brand)}
+.brand{font-size:22px;font-weight:900;gap:8px;color:var(--ink)}.brand-logo{width:40px;height:40px;border-radius:12px}.brand-accent{color:var(--accent)}
 .hd-search{position:relative;display:flex;align-items:center;max-width:620px;width:100%;margin:0 auto;border:2px solid var(--brand);border-radius:14px;background:var(--solid);height:52px;padding-left:44px}
 .hd-search-icon{position:absolute;left:14px;width:22px;height:22px;color:var(--brand)}
 .hd-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:18px;color:var(--ink);outline:none}
@@ -658,7 +658,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
   .dm-health td b{white-space:nowrap}
 }
 /* ── 화면 폭 점검(2026-12-04): 휴대폰에서 화면 밖으로 밀리던 곳 ── */
-.feed-item>span{min-width:0}.feed-item h4,.feed-item p{overflow-wrap:anywhere}
+.feed-item>span{min-width:0}.feed-item h3,.feed-item p{overflow-wrap:anywhere}
 .an-legend>span{min-width:0}
 @media(max-width:600px){.an-legend{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 /* 지표 한눈에 보기: 좁은 화면에서는 지표마다 한 덩어리로 */
@@ -793,3 +793,9 @@ body:not(.is-member) .an-chart{cursor:pointer}
 .gate-close{display:block;width:100%;margin-top:6px;padding:10px;font-size:15px;color:var(--muted);font-weight:700}
 .gate-what{display:inline-block;margin:0 0 10px!important;padding:5px 12px;border-radius:999px;background:var(--paper);font-size:14px!important;font-weight:800;color:var(--muted)!important}
 .gate-dialog{background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(15,23,42,.3)}.gate-dialog[open]{display:block}
+.withdraw{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}.withdraw summary{cursor:pointer;font-weight:700}
+.withdraw p{margin:8px 0;line-height:1.6}.withdraw label{display:block;margin:8px 0 4px;font-weight:700;color:var(--ink)}.withdraw input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.wd-btn{margin-top:10px;color:#C92A2A!important;border-color:#F1B5B5!important}
+/* 페이지 제목(h1): 기존 섹션 제목과 같은 모양 */
+.sec-head h1{margin:0;font-size:clamp(24px,4.6vw,30px);letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.sec-head h1::before{content:"";width:8px;height:24px;border-radius:4px;background:var(--brand);flex:none}

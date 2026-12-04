@@ -245,8 +245,7 @@
     const q = d.quote, open = q?.status === 'OPEN';
     const chgWon = q ? q.change : last.c - prev.c, chg = q ? q.ratio : pct(last.c, prev.c), tone = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     const when = q?.at ? kst(q.at) : md(last.t);
-    $('an-source').innerHTML = d.source === 'sample' ? '<span class="an-tag an-sample">샘플 데이터 · 실제 시세 아님</span>'
-      : `<span class="an-tag">${d.source === 'kis' ? '한국투자증권' : '네이버 증권'} · ${esc(when)} 기준${open ? ' · <i class="an-live"></i>장중' : ''}${d.stale ? ' · 갱신 지연' : ''}</span>`;
+    $('an-source').innerHTML = `<span class="an-tag">${d.source === 'kis' ? '한국투자증권' : '네이버 증권'} · ${esc(when)} 기준${open ? ' · <i class="an-live"></i>장중' : ''}${d.stale ? ' · 갱신 지연' : ''}</span>`;
     const F = d.investors, lastF = F.at(-1), five = k => F.slice(-5).reduce((s, x) => s + x[k], 0);
     const who = (label, k) => `<div class="an-who-item"><small>${label}</small><b class="mv ${lastF[k] >= 0 ? 'up' : 'down'}">${shares(lastF[k])}</b><em><span class="mv">${lastF[k] >= 0 ? '순매수' : '순매도'}</span><br><span style="white-space:nowrap">5일 <span class="mv">${shares(five(k))}</span></span></em></div>`;
     const box = (cls, label, v, sub) => `<div class="an-key ${cls}"><small>${label}</small><b>${v}</b><em>${sub}</em></div>`;
@@ -285,6 +284,8 @@
     const btn = x => `<button aria-pressed="${x.code === current}" data-code="${x.code}" data-name="${esc(x.name)}">${esc(x.name)}</button>`;
     $('an-tabs').innerHTML = (r.length ? `<span class="an-qlabel">최근 본 종목</span>${r.map(btn).join('')}<span class="an-qlabel">인기 종목</span>` : '<span class="an-qlabel">인기 종목</span>') + POPULAR.map(btn).join('');
   }
+  // 차트 라이브러리는 처음 그릴 때 한 번만 불러옴 (홈 첫 화면을 빠르게)
+  let lcP = null; const ensureLC = () => window.LightweightCharts ? Promise.resolve() : (lcP ||= new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/vendor/lightweight-charts-4.2.3.js'; sc.onload = ok; sc.onerror = () => { lcP = null; no(new Error('chart')); }; document.head.appendChild(sc); }));
   async function load(code, name, quiet) {
     current = code; if (!quiet) drawTabs();
     try {
@@ -294,7 +295,7 @@
         if (!res.ok || !Array.isArray(d.candles) || d.candles.length < 30) throw new Error(d.error || 'load');
         cache[code] = d;
       }
-      if (current !== code) return;
+      await ensureLC(); if (current !== code) return;
       $('an-status').textContent = ''; root.classList.remove('is-loading'); render(cache[code]);
       if (!quiet) { remember(cache[code]); drawTabs(); const u = new URL(location.href); if (code === '005930') u.searchParams.delete('code'); else u.searchParams.set('code', code); history.replaceState(null, '', u); }
       clearTimeout(timer); if (cache[code].quote?.status === 'OPEN') timer = setTimeout(() => !document.hidden && current === code && load(code, name, true), 60e3);
@@ -306,6 +307,8 @@
   if (window.StockSearch && $('an-q')) { const ss = StockSearch.attach($('an-q'), $('an-results'), pick); $('an-q-btn')?.addEventListener('click', async () => { await StockSearch.load().catch(() => {}); if (!ss.pickFirst()) $('an-q').focus(); }); }
   document.getElementById('dark-toggle')?.addEventListener('click', () => setTimeout(() => cache[current] && render(cache[current]), 50));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => { const el = c.chartElement().parentElement; c.applyOptions({ width: el.clientWidth }); }), 150); });
-  const start = new URL(location.href).searchParams.get('code');
-  load(/^[0-9A-Z]{6}$/.test(start || '') ? start : '005930');
+  // 주소에 종목이 있거나 #analysis 로 들어오면 바로, 아니면 화면이 종목 분석 근처에 오면 불러옴
+  const start = new URL(location.href).searchParams.get('code'), first = /^[0-9A-Z]{6}$/.test(start || '') ? start : '005930';
+  if (start || location.hash === '#analysis' || !('IntersectionObserver' in window)) load(first);
+  else { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!cache[current]) load(first); } }, { rootMargin: '900px 0px' }); io.observe(root); }
 })();

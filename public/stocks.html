@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전체 종목 · 주식인사이트</title>
+<title>전체 종목 시세 · 코스피·코스닥 시가총액 순위 | 주식인사이트</title>
 <meta name="description" content="코스피·코스닥 전체 종목을 시가총액 순으로 보고, 이름이나 초성으로 검색하세요.">
-<meta property="og:title" content="전체 종목 · 주식인사이트"><meta property="og:image" content="/assets/og-image.png">
+
+<link rel="canonical" href="https://econ-plus.netlify.app/stocks">
+<meta property="og:type" content="website"><meta property="og:site_name" content="주식인사이트"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://econ-plus.netlify.app/stocks"><meta property="og:title" content="전체 종목 시세 · 코스피·코스닥 시가총액 순위 | 주식인사이트"><meta property="og:description" content="코스피·코스닥 전체 종목을 시가총액 순으로 보고, 이름이나 초성으로 검색하세요."><meta property="og:image" content="https://econ-plus.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#00883F">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
@@ -12,7 +15,7 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="stocks">
 <main id="main" class="wrap">
-<section class="section" id="stock-list"><div class="sec-head"><div><h2>전체 종목</h2><p>종목을 누르면 차트와 외국인·기관 매매 기록을 쉽게 보여드려요.</p></div></div>
+<section class="section" id="stock-list"><div class="sec-head"><div><h1 class="page-h1">전체 종목</h1><p>종목을 누르면 차트와 외국인·기관 매매 기록을 쉽게 보여드려요.</p></div></div>
 <div class="panel-card an-search"><label for="sl-q">🔍 종목 찾기</label>
 <div class="an-search-box"><input id="sl-q" type="search" inputmode="search" placeholder="종목 이름 또는 번호" autocomplete="off"><button id="sl-q-btn" class="btn" type="button">검색</button><ul id="sl-results" class="an-results" role="listbox" aria-label="검색 결과" hidden></ul></div>
 <p class="an-search-tip">초성으로도 찾을 수 있어요 (예: ㅎㄷㅊ)</p></div>

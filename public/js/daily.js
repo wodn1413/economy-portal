@@ -23,9 +23,9 @@
   function dayNav(host, sel, today, min, info, onPick) {
     const prev = addDays(sel, -1), next = addDays(sel, 1);
     host.innerHTML = `<div class="day-nav">
-        <button type="button" class="day-step" data-go="${prev}" ${prev < min ? 'disabled' : ''} aria-label="전날 보기"><span class="arw">◀</span><span><b>전날</b><small>${short(prev)}</small></span></button>
+        <button type="button" class="day-step" data-go="${prev}" ${prev < min ? 'disabled' : ''} aria-label="전날 보기, ${short(prev)}"><span class="arw">◀</span><span><b>전날</b><small>${short(prev)}</small></span></button>
         <div class="day-now"><b>${longLabel(sel)}</b><small>${sel === today ? '<em>오늘</em>' : ''}${info ? info.trading ? ` 코스피 <span class="${tone(info.kospi)}">${pct(info.kospi)}</span>` : ' 휴장일' : ''}</small></div>
-        <button type="button" class="day-step next" data-go="${next}" ${next > today ? 'disabled' : ''} aria-label="다음날 보기"><span><b>다음날</b><small>${next > today ? '아직 없어요' : short(next)}</small></span><span class="arw">▶</span></button>
+        <button type="button" class="day-step next" data-go="${next}" ${next > today ? 'disabled' : ''} aria-label="다음날 보기, ${next > today ? '아직 없어요' : short(next)}"><span><b>다음날</b><small>${next > today ? '아직 없어요' : short(next)}</small></span><span class="arw">▶</span></button>
       </div>
       <div class="day-tools"><label class="day-find"><span>📅 다른 날짜 찾기</span><input type="date" min="${min}" max="${today}" value="${sel}"></label>${sel !== today ? `<button type="button" class="btn btn-ghost btn-sm" data-go="${today}">오늘로 돌아가기</button>` : ''}</div>`;
     host.onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) onPick(b.dataset.go); };
@@ -113,7 +113,7 @@
     const host = $('home-market-list'); if (!host) return;
     try { const L = await list(), dates = L.days.filter(d => d.trading).slice(0, 2);
       const ds = await Promise.all(dates.map(d => day(d.date)));
-      host.innerHTML = ds.map((d, i) => `<a class="panel-card research-highlight" href="${link('/research?date=' + d.date)}"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" loading="lazy"><b>${short(d.date)}</b></span><span class="research-copy"><small>${esc(d.label)}${i ? '' : ' · 가장 최근'}</small><strong>코스피 <span class="${tone(d.kospi?.change)}">${pct(d.kospi?.ratio)}</span> · 코스닥 <span class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</span></strong><span>${d.keywords?.slice(0, 4).map(k => '#' + esc(k.word)).join(' ') || ''}</span><em>시장 정리 보기 ›</em></span></a>`).join('');
+      host.innerHTML = ds.map((d, i) => `<a class="panel-card research-highlight" href="${link('/research?date=' + d.date)}"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" width="160" height="100" loading="lazy"><b>${short(d.date)}</b></span><span class="research-copy"><small>${esc(d.label)}${i ? '' : ' · 가장 최근'}</small><strong>코스피 <span class="${tone(d.kospi?.change)}">${pct(d.kospi?.ratio)}</span> · 코스닥 <span class="${tone(d.kosdaq?.change)}">${pct(d.kosdaq?.ratio)}</span></strong><span>${d.keywords?.slice(0, 4).map(k => '#' + esc(k.word)).join(' ') || ''}</span><em>시장 정리 보기 ›</em></span></a>`).join('');
     } catch { host.innerHTML = '<p class="empty">시장 정리를 불러오지 못했어요.</p>'; }
   }
   document.addEventListener('DOMContentLoaded', () => {

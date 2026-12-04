@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>뉴스 · 주식인사이트</title>
+<title>증시 뉴스 · 주요 뉴스·실시간 속보 모음 | 주식인사이트</title>
 <meta name="description" content="주요 뉴스·실시간 속보·많이 본 뉴스를 제목과 짧은 요약으로 모았어요. 원문은 언론사 기사로 연결됩니다.">
-<meta property="og:title" content="주요 뉴스 · 주식인사이트"><meta property="og:image" content="/assets/og-image.png">
+
+<link rel="canonical" href="https://econ-plus.netlify.app/news">
+<meta property="og:type" content="website"><meta property="og:site_name" content="주식인사이트"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://econ-plus.netlify.app/news"><meta property="og:title" content="증시 뉴스 · 주요 뉴스·실시간 속보 모음 | 주식인사이트"><meta property="og:description" content="주요 뉴스·실시간 속보·많이 본 뉴스를 제목과 짧은 요약으로 모았어요. 원문은 언론사 기사로 연결됩니다."><meta property="og:image" content="https://econ-plus.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#00883F">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
@@ -12,7 +15,7 @@
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
 </head><body data-page="news">
 <main id="main" class="wrap">
-<section class="section" id="news-stream"><div class="sec-head"><div><h2>뉴스</h2><p>네이버 증권의 주요 뉴스·실시간 속보·많이 본 뉴스를 모았어요. 제목을 누르면 원문 기사로 갈 수 있어요.</p></div></div>
+<section class="section" id="news-stream"><div class="sec-head"><div><h1 class="page-h1">뉴스</h1><p>네이버 증권의 주요 뉴스·실시간 속보·많이 본 뉴스를 모았어요. 제목을 누르면 원문 기사로 갈 수 있어요.</p></div></div>
 <div class="search-row"><input id="feed-search-input" type="search" placeholder="뉴스·종목 검색" aria-label="뉴스 검색"></div>
 <div class="panel-card filter-bar"><button data-nc="전체" onclick="setNewsTab(&#39;전체&#39;)">전체</button><button data-nc="주요 뉴스" onclick="setNewsTab(&#39;주요 뉴스&#39;)">주요 뉴스</button><button data-nc="실시간 속보" onclick="setNewsTab(&#39;실시간 속보&#39;)">실시간 속보</button><button data-nc="많이 본 뉴스" onclick="setNewsTab(&#39;많이 본 뉴스&#39;)">많이 본 뉴스</button><button data-nc="반도체" onclick="setNewsTab(&#39;반도체&#39;)">반도체</button><button data-nc="스크랩" onclick="setNewsTab(&#39;스크랩&#39;)">★ 스크랩</button></div>
 <p id="news-status" class="status-line"></p><div class="panel-card feed" id="news-container"></div></section>

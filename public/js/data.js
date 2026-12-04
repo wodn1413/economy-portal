@@ -2,20 +2,7 @@
 window.SITE_DATA = {
   checkedAt: '2026-11-17T12:10:00+09:00',
   basis: '11/17 12:10 편집 | KRX 장중 | 미국 16일 마감',
-  quotes: [
-    { name: '코스피', value: '5,050.70', change: '-0.98%', tone: 'down', asOf: '11/17 12:00 기준' },
-    { name: '코스닥', value: '659.93', change: '-0.86%', tone: 'down', asOf: '11/17 11:59 기준' },
-    { name: '삼성전자', value: '192,800', change: '-2.03%', tone: 'down', asOf: '11/17 12:00 기준' },
-    { name: 'SK하이닉스', value: '1,137,500', change: '-1.52%', tone: 'down', asOf: '11/17 12:00 기준' },
-    { name: '원/달러', value: '1,339.30', change: '+0.21%', tone: 'up', asOf: '11/17 11:59 기준' },
-    { name: 'S&P 500', value: '6,710.12', change: '+0.35%', tone: 'up', asOf: '11/16 마감' },
-    { name: 'VIX', value: '22.91', change: '-1.80%', tone: 'down', asOf: '11/16 마감' }
-  ],
   // 종목 리모컨
-  radar: [
-    { name: '삼성전자', code: '005930', price: '192,800', change: '-2.03%', tone: 'down', rows: [['전일 종가', '196,800'], ['외국인 순매수', '-5,854억'], ['20일선', '188,420'], ['52주 고가', '201,500']] },
-    { name: 'SK하이닉스', code: '000660', price: '1,137,500', change: '-1.52%', tone: 'down', rows: [['전일 종가', '1,155,000'], ['외국인 순매수', '-2,310억'], ['20일선', '1,092,000'], ['52주 고가', '1,188,000']] }
-  ],
   leadId: 1,
   topIds: [1, 2, 3, 4, 5],
   leadFacts: [

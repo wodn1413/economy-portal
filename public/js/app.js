@@ -33,7 +33,7 @@ function openNews(id) {
 function closeNews() { $('news-reader').close(); openNewsId = null; history.replaceState(null, '', location.pathname + location.search); }
 async function copyNewsLink() { try { await navigator.clipboard.writeText(location.href); showToast('이 뉴스의 링크를 복사했습니다.'); } catch { showToast('주소창의 링크를 복사해주세요.'); } }
 function kakaoShareNews() { const a = findNews(openNewsId); if (a) window.kakaoShare?.({ title: a.title, description: a.summary, url: location.href }); }
-const feedRow = a => { const at = a.publishedAt || Date.parse(a.date); return `<button class="feed-item" onclick="openNews(${a.id})"><span class="feed-time">${Number.isFinite(at) ? `<b>${KTime.day(at)}</b><br>${a.publishedAt ? KTime.hm(at) : '해설'}` : '해설'}</span><span><h4>${esc(a.title)}</h4><p>${esc(a.summary)}</p><span class="feed-meta"><b>${esc(a.tag || a.category)}</b>${esc(a.press || a.author || '네이버 뉴스')}</span></span></button>`; };
+const feedRow = a => { const at = a.publishedAt || Date.parse(a.date); return `<button class="feed-item" onclick="openNews(${a.id})"><span class="feed-time">${Number.isFinite(at) ? `<b>${KTime.day(at)}</b><br>${a.publishedAt ? KTime.hm(at) : '해설'}` : '해설'}</span><span><h3 class="feed-h">${esc(a.title)}</h3><p>${esc(a.summary)}</p><span class="feed-meta"><b>${esc(a.tag || a.category)}</b>${esc(a.press || a.author || '네이버 뉴스')}</span></span></button>`; };
 
 // ---------- 홈 ----------
 function drawIssueLead() {
@@ -57,25 +57,12 @@ function drawHomeFeed() {
   $('home-feed-more').hidden = rows.length <= homeLimit;
 }
 function drawIssueRank() { const host = $('issue-rank'); if (!host) return; const list = byTag('많이 본 뉴스').slice(0, 5); host.innerHTML = list.map((a, i) => `<button onclick="openNews(${a.id})"><i>${i + 1}</i><span>${esc(a.title)}</span></button>`).join('') || '<p class="empty">불러오는 중…</p>'; }
-let quoteIndex = 0;
-function pickQuote(i) { quoteIndex = i; drawQuote(); }
-function drawQuote() {
-  const host = $('quote-cards'); if (!host) return;
-  document.querySelectorAll('[data-stock]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stock) === quoteIndex)));
-  const s = D.radar[quoteIndex];
-  host.innerHTML = `<div class="radar"><small style="color:var(--muted)">${esc(s.code)} · ${esc(D.quotes.find(q => q.name === s.name)?.asOf || '')}</small><div><span class="price">${esc(s.price)}</span><span class="chg ${s.tone}">${esc(s.change)}</span></div><dl>${s.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
-}
-function drawHomeNewsCards() {
-  const host = $('home-news-grid'); if (!host) return;
-  const cats = ['경제·증시', '글로벌', '정치', '사회이슈'];
-  host.innerHTML = cats.map(c => { const a = allNews().filter(x => x.category === c || x.categories?.includes(c)).sort((a, b) => (b.publishedAt || Date.parse(b.date) || 0) - (a.publishedAt || Date.parse(a.date) || 0))[0]; return a ? `<button class="panel-card news-card" onclick="openNews(${a.id})"><small>${esc(c)}</small><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></button>` : ''; }).join('');
-}
 
 // ---------- 자료실 ----------
 const materialEdition = d => `${d.pages || ''}쪽 · ${d.tag}`;
 function drawHomeMarket() {
   const host = $('home-market-list'); if (!host || window.DAILY_HOME) return; const day = R.days.find(d => d.date === selectedDate) || R.days.at(-1); if (!day) return;
-  host.innerHTML = day.docs.slice(0, 2).map((d, i) => `<button class="panel-card research-highlight" onclick="location.href=pageURL('/research',{date:'${day.date}'})"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" loading="lazy"><b>${i ? '공부 노트' : '시장 정리'}</b></span><span class="research-copy"><small>${esc(day.label)} · ${esc(materialEdition(d))}</small><strong>${esc(d.title)}</strong><span>${esc(d.description)}</span><em>${studyUnlocked ? '전체 열람' : '상단 미리보기'} ↗</em></span></button>`).join('');
+  host.innerHTML = day.docs.slice(0, 2).map((d, i) => `<button class="panel-card research-highlight" onclick="location.href=pageURL('/research',{date:'${day.date}'})"><span class="research-cover"><img src="/assets/img/study-${i ? 'notes' : 'brief'}.svg" alt="" width="160" height="100" loading="lazy"><b>${i ? '공부 노트' : '시장 정리'}</b></span><span class="research-copy"><small>${esc(day.label)} · ${esc(materialEdition(d))}</small><strong>${esc(d.title)}</strong><span>${esc(d.description)}</span><em>${studyUnlocked ? '전체 열람' : '상단 미리보기'} ↗</em></span></button>`).join('');
 }
 function drawHomeStudy() {
   const host = $('home-study-list'); if (!host) return;
@@ -158,9 +145,9 @@ function drawHotList() {
 }
 
 // 라이브 뉴스가 갱신될 때 다시 그리기
-window.onNewsUpdate = () => { drawIssueLead(); drawIssueRank(); drawHotList(); drawHomeFeed(); drawHomeNewsCards(); renderNews(); };
+window.onNewsUpdate = () => { drawIssueLead(); drawIssueRank(); drawHotList(); drawHomeFeed(); renderNews(); };
 document.addEventListener('DOMContentLoaded', () => {
-  drawIssueLead(); drawHomeFeed(); drawIssueRank(); drawQuote(); drawHomeNewsCards(); drawHomeStudy(); drawHomeMarket(); drawStudyGrid(); drawMiniCal(); drawFullCal(); renderNews(); drawHotList();
+  drawIssueLead(); drawHomeFeed(); drawIssueRank(); drawHomeStudy(); drawHomeMarket(); drawStudyGrid(); drawMiniCal(); drawFullCal(); renderNews(); drawHotList();
   const search = $('feed-search-input'); if (search) { search.oninput = () => { newsSearch = search.value; renderNews(); }; const u = new URL(location.href); if (u.searchParams.get('category')) setNewsTab(u.searchParams.get('category')); if (u.searchParams.get('search')) search.focus(); }
   const a = location.hash.match(/^#news-(\d+)$/); if (a) openNews(Number(a[1]));
 });

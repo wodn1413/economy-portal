@@ -43,7 +43,7 @@
         : `<li class="none">${index ? '찾는 종목이 없어요. 이름을 다시 확인해 주세요.' : '종목 목록을 불러오는 중…'}</li>`;
       list.hidden = false; input.setAttribute('aria-expanded', 'true');
     };
-    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', list.id);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', list.id);
     input.addEventListener('focus', () => load().then(draw).catch(() => {}), { once: true });
     input.addEventListener('input', () => { active = -1; if (index) draw(); else (draw(), load()).then(draw).catch(() => { list.innerHTML = '<li class="none">목록을 불러오지 못했어요.</li>'; list.hidden = false; }); });
     input.addEventListener('keydown', e => {
