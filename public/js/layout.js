@@ -30,6 +30,14 @@
   // 깜빡임 방지: 이전에 로그인한 적이 있으면 세션 확인 전에도 '회원'으로 간주해
   // 숫자가 0 → 실제값으로 깜빡이지 않게 함. 세션 확인(account.js nav) 후 정확히 보정됨.
   try { if (sessionStorage.getItem('si-auth') === '1' || localStorage.getItem('si-member') === '1') document.body.classList.add('is-member'); } catch {}
+  // 녹화·시연용: 주소 뒤에 ?preview=jusik2026 을 붙여 열면 이 브라우저에서만 잠금(블러·가입 안내)을 모두 풀어 전부 보이게 함.
+  // 해제하려면 ?preview=off 로 한 번 열면 됨. (공개 시세 데이터만 풀리고, 회원정보·관리자와는 무관)
+  try {
+    const pv = new URLSearchParams(location.search).get('preview');
+    if (pv === 'jusik2026') localStorage.setItem('si-preview', '1');
+    else if (pv === 'off') localStorage.removeItem('si-preview');
+    if (localStorage.getItem('si-preview') === '1') document.body.classList.add('is-member');
+  } catch {}
   window.lockBar = what => `<div class="lock-bar" role="note"><span class="lock-bar-t">🔒 <b>회원 전용</b> · ${what}</span><span class="lock-bar-b"><button type="button" class="btn btn-sm" onclick="showSignIn('signup')">무료 회원가입</button><button type="button" class="btn btn-ghost btn-sm" onclick="showSignIn('login')">로그인</button></span></div>`;
   const ORIG = new Map(), SEL = '.mv, .mlock-t td';
   const maskNode = n => { const el = n.parentElement; if (!el || !el.closest(SEL) || el.closest('.free') || window.isMember()) return; const t = n.nodeValue; if (!/\d/.test(t)) return; const o = ORIG.get(n); if (o && o.masked === t) return; const m = t.replace(/\d/g, '0'); ORIG.set(n, { orig: t, masked: m }); n.nodeValue = m; };

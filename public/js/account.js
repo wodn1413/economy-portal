@@ -28,7 +28,8 @@
   }
   // 헤더 우측 로그인/회원 메뉴
   function nav() {
-    const was = document.body.classList.contains('is-member'), now = Boolean(state?.authenticated && state.member?.nickname);
+    let preview = false; try { preview = localStorage.getItem('si-preview') === '1'; } catch {}
+    const was = document.body.classList.contains('is-member'), now = Boolean(state?.authenticated && state.member?.nickname) || preview;
     document.body.classList.toggle('is-member', now); document.body.classList.add('member-known');
     try { if (now) { sessionStorage.setItem('si-auth', '1'); localStorage.setItem('si-member', '1'); } else { sessionStorage.removeItem('si-auth'); localStorage.setItem('si-member', '0'); } } catch {}
     if (was !== now || !nav.fired) { nav.fired = true; window.dispatchEvent(new CustomEvent('member-change', { detail: state })); }
