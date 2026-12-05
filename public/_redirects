@@ -4,6 +4,7 @@
 /news         /news.html         200
 /library      /library.html      200
 /calendar     /calendar.html     200
+/dividend     /dividend.html     200
 /stocks       /stocks.html       200
 /admin        /admin.html        200
 /policy        /policy.html        200

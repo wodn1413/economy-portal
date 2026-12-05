@@ -3,7 +3,7 @@
   'use strict';
   const C = window.SITE_CONFIG || {};
   const page = document.body.dataset.page || 'home';
-  const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar'], ['/calculator/', '계산기', 'calc']];
+  const NAV = [['/', '홈', 'home'], ['/stocks', '전체 종목', 'stocks'], ['/hot-topics', '오늘의 이슈', 'hot'], ['/research', '시장 정리', 'research'], ['/news', '뉴스', 'news'], ['/library', '공부방', 'library'], ['/calendar', '경제 달력', 'calendar'], ['/dividend', '배당', 'dividend'], ['/calculator/', '계산기', 'calc']];
   const KAKAO_ICON = '<svg class="kakao-icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.8 6.7l-1 3.5c-.1.4.3.7.6.4l4.1-2.8 1.5.1c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z"/></svg>';
   window.KAKAO_ICON = KAKAO_ICON;
   // 누가 봐도 가짜인 휴대폰 번호 (서버 account.mjs 의 같은 규칙과 맞출 것)
@@ -116,7 +116,7 @@
     <small class="legal-note">${C.siteName}는 공개된 시세·뉴스·공시를 정리한 정보·교육 사이트입니다. 특정 종목의 매수·매도를 권유하지 않고 투자 판단을 대신하지 않으며, 1:1 투자 상담이나 유료 종목 추천을 하지 않습니다. 주식 투자는 원금 손실이 생길 수 있고, 투자 판단과 책임은 본인에게 있습니다.</small><small>시세 출처: 네이버 증권. 화면의 숫자는 각 항목 옆에 적힌 시각 기준이라 실제 시세와 차이가 날 수 있어요.</small><small class="foot-copy">© ${new Date().getFullYear()} ${C.siteName}. 이 사이트의 구성·문구·화면은 ${C.siteName}의 저작물입니다. 무단 복제·배포를 금합니다.</small><small>© 2026 ${C.siteName}</small></footer>
   <nav class="bottom-nav" aria-label="아래 바로가기">${[['/', '🏠', '홈', 'home'], ['#search', '🔍', '종목 찾기', ''], ['/hot-topics', '🔥', '오늘 이슈', 'hot'], ['/research', '📊', '시장 정리', 'research'], ['#menu', '☰', '전체 메뉴', '']].map(([h, i, l, k]) => h === '#search' ? `<button type="button" data-focus-search><span>${i}</span>${l}</button>` : h === '#menu' ? `<button type="button" id="all-menu-btn" aria-haspopup="dialog" aria-controls="all-menu"><span>${i}</span>${l}</button>` : `<a href="${h}" ${k === page ? 'aria-current="page"' : ''}><span>${i}</span>${l}</a>`).join('')}</nav>
   <dialog id="all-menu" class="all-menu" aria-labelledby="all-menu-title"><div class="am-box"><div class="am-head"><h2 id="all-menu-title">전체 메뉴</h2><button type="button" class="am-close" aria-label="닫기">✕</button></div>
-    <ul class="am-list">${[['/', '🏠', '홈'], ['/stocks', '📋', '전체 종목'], ['/stocks/005930', '📈', '종목 차트·수급'], ['/research', '📊', '시장 정리'], ['/hot-topics', '🔥', '오늘의 이슈'], ['/news', '📰', '뉴스'], ['/calendar', '📅', '경제 달력'], ['/library', '📘', '공부방'], ['/calculator/', '🧮', '투자 계산기']].map(([h, i, l]) => `<li><a href="${h}"><span aria-hidden="true">${i}</span>${l}</a></li>`).join('')}</ul>
+    <ul class="am-list">${[['/', '🏠', '홈'], ['/stocks', '📋', '전체 종목'], ['/stocks/005930', '📈', '종목 차트·수급'], ['/research', '📊', '시장 정리'], ['/hot-topics', '🔥', '오늘의 이슈'], ['/news', '📰', '뉴스'], ['/calendar', '📅', '경제 달력'], ['/dividend', '💰', '배당 달력'], ['/library', '📘', '공부방'], ['/calculator/', '🧮', '투자 계산기']].map(([h, i, l]) => `<li><a href="${h}"><span aria-hidden="true">${i}</span>${l}</a></li>`).join('')}</ul>
     <div class="am-tools"><button type="button" class="am-size">가 글자 크게 / 보통</button><button type="button" class="am-my">👤 로그인 · 마이페이지</button></div><button type="button" id="am-install" class="am-install" hidden>📲 홈 화면에 앱으로 추가</button></div></dialog>
   <button id="kakao-fab" class="kakao-fab" type="button" hidden>${KAKAO_ICON} 카카오톡 문의</button>
   <dialog id="news-reader" aria-labelledby="rd-title"><div class="dialog-box">

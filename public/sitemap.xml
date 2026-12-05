@@ -6,6 +6,7 @@
   <url><loc>https://econ-plus.netlify.app/hot-topics</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://econ-plus.netlify.app/news</loc><changefreq>hourly</changefreq><priority>0.7</priority></url>
   <url><loc>https://econ-plus.netlify.app/calendar</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://econ-plus.netlify.app/dividend</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://econ-plus.netlify.app/library</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://econ-plus.netlify.app/calculator/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://econ-plus.netlify.app/calculator/average-price/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
