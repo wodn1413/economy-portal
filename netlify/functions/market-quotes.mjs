@@ -2,7 +2,7 @@
 // GET ?codes=005930,000660 → 내 관심 종목 시세 (최대 12개)
 import { getMarket, getQuotes, validCode } from './lib/market.mjs';
 export default async function handler(req) {
-  const h = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' };
+  const h = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'netlify-cdn-cache-control': 'public, durable, s-maxage=60, stale-while-revalidate=120' };
   try {
     const raw = new URL(req.url).searchParams.get('codes');
     if (raw !== null) {

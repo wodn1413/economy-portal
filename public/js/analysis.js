@@ -292,7 +292,7 @@
     try {
       if (!cache[code] || quiet) {
         if (!quiet) { $('an-status').textContent = `${name || code} 불러오는 중…`; root.classList.add('is-loading'); }
-        const res = await fetch('/.netlify/functions/stock-data?code=' + encodeURIComponent(code), { cache: 'no-store' }); const d = await res.json();
+        const res = await fetch('/.netlify/functions/stock-data?code=' + encodeURIComponent(code)); const d = await res.json();
         if (!res.ok || !Array.isArray(d.candles) || d.candles.length < 30) throw new Error(d.error || 'load');
         cache[code] = d;
       }
