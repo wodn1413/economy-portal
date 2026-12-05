@@ -98,7 +98,7 @@ async function onMemberChange(session) {
   if (allowed && !studyUnlocked) {
     try { const res = await fetch('/.netlify/functions/account/materials', { credentials: 'same-origin', cache: 'no-store' }); if (!res.ok) throw 0; const full = await res.json(); if (!Array.isArray(full.days)) throw 0; R = full; studyUnlocked = true; }
     catch { R = publicStudy; studyUnlocked = false; showToast('전체 자료를 불러오지 못했습니다. 다시 로그인해주세요.'); }
-  } else if (!allowed) { R = publicStudy; studyUnlocked = false; }
+  } else if (!allowed) { let pv = false; try { pv = localStorage.getItem('si-preview') === '1'; } catch {} R = publicStudy; studyUnlocked = pv; } // 시연(preview) 주소면 공부방 잠금 표시도 해제(내용은 공개 미리보기 기준)
   if (!R.days.some(d => d.date === selectedDate)) selectedDate = R.days.at(-1)?.date;
   drawStudyGrid(); drawHomeMarket(); drawHomeStudy();
 }

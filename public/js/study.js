@@ -16,7 +16,7 @@
   }
   // 회원이면 5~10번 설명 열기 (account.js 가 로그인 상태를 알려줌)
   const prevHook = window.onMemberChange;
-  window.onMemberChange = s => { prevHook?.(s); document.body.classList.toggle('is-member', Boolean(s?.authenticated && s.member?.nickname)); };
+  window.onMemberChange = s => { prevHook?.(s); let pv = false; try { pv = localStorage.getItem('si-preview') === '1'; } catch {} document.body.classList.toggle('is-member', Boolean(s?.authenticated && s.member?.nickname) || pv); };
 
   // ---------- 앞으로 있을 테마 ----------
   // 일정별 "시장이 보는 포인트" (사실 설명, 방향 예측 없음)
