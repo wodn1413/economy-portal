@@ -945,3 +945,7 @@ body.wall-on{overflow:hidden}
 .div-rank .dr-y{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .div-rank .dr-dps{flex:0 0 auto;font-size:12.5px;color:var(--muted);min-width:98px;text-align:right}
 @media (max-width:420px){.div-rank .dr-dps{display:none}}
+/* 가입 후 자료 고르기: 실제 신청 확인 체크란 */
+.pick-confirm{display:flex;gap:9px;align-items:flex-start;margin:4px 2px 12px;padding:11px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
+.pick-confirm input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:0 0 auto}
+.pick-confirm span{font-size:13px;line-height:1.6;color:var(--muted)}

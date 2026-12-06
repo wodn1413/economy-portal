@@ -80,12 +80,14 @@
         <h2 id="pick-title">무엇이 필요하세요?</h2><p class="pick-sub">받고 싶은 자료를 <b>여러 개</b> 골라 주세요. 골라 주시면 맞춰서 준비해 드려요.</p>
         <fieldset class="interest-box ic-grid">${ITEMS.map(x => `<label class="ic-card"><input type="checkbox" name="interests" value="${escH(x.v)}" ${mine.has(x.v) ? 'checked' : ''}>${icon(x)}<span class="ic-t">${escH(x.t)}</span><i class="ic-box" aria-hidden="true"></i></label>`).join('')}</fieldset>
         <p class="pick-msg" role="status"></p>
+        <label class="pick-confirm"><input type="checkbox" id="pick-ok"><span>실제로 자료를 받아보실 분만 신청해 주세요. 연락이 닿지 않거나 확인되지 않은 번호, 중복·허위 신청은 부득이 취소될 수 있어요. 이해했어요 🙂</span></label>
         <button type="submit" class="btn btn-block">선택 완료</button></form>`;
       pd.querySelector('.pick-x')?.addEventListener('click', () => pd.close());
       const form = pd.querySelector('form'), msg = pd.querySelector('.pick-msg');
       form.onsubmit = async e => { e.preventDefault();
         const v = [...new Set([...form.querySelectorAll('input[name=interests]:checked')].map(x => x.value).concat(first ? AUTO : []))];
         if (!v.length) { msg.textContent = '하나 이상 골라 주세요.'; msg.dataset.state = 'error'; return; }
+        if (!form.querySelector('#pick-ok')?.checked) { msg.textContent = '아래 안내에 체크해 주세요 🙂'; msg.dataset.state = 'error'; return; }
         const btn = form.querySelector('[type=submit]'); btn.disabled = true; msg.textContent = '저장 중…'; msg.dataset.state = '';
         try { const r = await request('/interests', { interests: v }); state = { ...state, ...r }; pd.close(); window.showToast?.('받고 싶은 자료를 저장했어요. 감사합니다!'); }
         catch (e2) { msg.textContent = e2.message; msg.dataset.state = 'error'; btn.disabled = false; } };
