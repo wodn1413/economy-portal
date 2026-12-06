@@ -949,3 +949,19 @@ body.wall-on{overflow:hidden}
 .pick-confirm{display:flex;gap:9px;align-items:flex-start;margin:4px 2px 12px;padding:11px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
 .pick-confirm input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:0 0 auto}
 .pick-confirm span{font-size:13px;line-height:1.6;color:var(--muted)}
+/* 홈 환영 팝업(빵빠레) */
+.welcome-ov{position:fixed;inset:0;z-index:4500;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--paper) 42%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.welcome-card{position:relative;width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 24px 26px;text-align:center;box-shadow:0 24px 70px rgba(15,23,42,.22);animation:welcome-pop .45s cubic-bezier(.2,1.1,.35,1) both}
+@keyframes welcome-pop{from{transform:scale(.8) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.welcome-emoji{font-size:40px;letter-spacing:4px;margin-bottom:4px}
+.welcome-card h2{font-size:24px;line-height:1.35;margin:6px 0 12px;letter-spacing:-.02em}
+.welcome-card>p{font-size:16px;line-height:1.7;color:var(--ink);margin:0 0 18px}
+.welcome-card>p b{color:var(--accent)}
+.welcome-signup{width:100%;min-height:54px;font-size:18px;font-weight:800}
+.welcome-login{font-size:14px;color:var(--muted);margin:14px 0 0}
+.welcome-login-btn{background:none;border:0;color:var(--accent);font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;padding:0}
+.welcome-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--muted);font-size:16px;cursor:pointer}
+.welcome-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.confetti-piece{position:absolute;top:-14px;width:9px;height:14px;opacity:.92;will-change:transform;animation:confetti-fall linear forwards}
+@keyframes confetti-fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.confetti-piece{display:none}.welcome-card{animation:none}}
