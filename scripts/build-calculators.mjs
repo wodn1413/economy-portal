@@ -2,7 +2,7 @@
 // 계산기마다 자기 주소·제목·설명(검색엔진용)을 가진 정적 HTML을 public/calculator/<slug>/index.html 로 만듭니다.
 // 계산 로직은 public/js/calc.js (페이지의 data-calc 값으로 어떤 계산기인지 고름)
 import { mkdirSync, writeFileSync } from 'node:fs';
-const SITE = 'https://econ-plus.netlify.app';
+const SITE = 'https://jusik-insight.netlify.app';
 export const CALCS = [
   { slug: 'average-price', name: '평균단가 계산기', short: '물타기·불타기 평균단가', title: '주식 물타기 계산기 - 평균단가 자동 계산 | 주식인사이트', desc: '기존 평균단가와 보유 수량, 추가로 산 가격과 수량을 넣으면 바뀐 평균단가와 총 매입금액을 바로 계산해 드려요.' },
   { slug: 'profit', name: '주식 수익률 계산기', short: '수수료·세금까지 반영한 손익', title: '주식 수익률 계산기 - 수수료·세금 반영 손익 계산 | 주식인사이트', desc: '산 가격, 판 가격, 수량과 수수료·세율을 넣으면 실제로 남는 손익과 수익률을 계산해 드려요.' },

@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /.netlify/
 
-Sitemap: https://econ-plus.netlify.app/sitemap.xml
+Sitemap: https://jusik-insight.netlify.app/sitemap.xml
