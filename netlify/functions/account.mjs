@@ -194,16 +194,18 @@ export default async function handler(req) {
         if (nickOwner && nickOwner !== existingId) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
         const now2 = new Date().toISOString();
+        // 가입만 해도 전자책·소통방은 자동 신청(브라우저 상관없이 서버에서 확실히 등록)
+        const interests = (() => { const c = cleanInterests(body.interests); return c.length ? c : ['주식 공부 전자책', '주식 공부 소통방']; })();
         let member;
         if (existing) { // 만료된 기존 회원: 같은 id 로 새 가입 처리(가입일·동의일 갱신)
           if (existing.nickname && existing.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + existing.nickname.toLowerCase()).catch(() => {});
           member = { ...existing, loginId: phone, passwordHash: S.hashPassword(last4(phone)), name, phone, nickname,
-            interests: cleanInterests(body.interests), note: cleanNote(body.note), referral: ref,
+            interests, interestsAt: now2, note: cleanNote(body.note), referral: ref,
             createdAt: now2, membershipStart: now2, consentAt: now2, ip: req.headers.get('x-nf-client-connection-ip') || '', renewedFrom: existing.createdAt };
           await store.setJSON('member:' + member.id, member);
         } else {
           member = await createMember({ provider: 'local', loginId: phone, passwordHash: S.hashPassword(last4(phone)), name, phone, nickname,
-            interests: cleanInterests(body.interests), note: cleanNote(body.note),
+            interests, interestsAt: now2, note: cleanNote(body.note),
             referral: ref, consentAt: now2, ip: req.headers.get('x-nf-client-connection-ip') || '' });
         }
         await store.setJSON('index:login:' + phone, member.id);
