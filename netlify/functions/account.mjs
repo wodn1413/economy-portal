@@ -234,7 +234,7 @@ export default async function handler(req) {
         Object.assign(member, { interests: cleanInterests(body.interests), interestsAt: new Date().toISOString() });
         await store.setJSON('member:' + member.id, member);
         pushToSheet(member, '자료선택');
-        pushToApplyExcel(member); // 고른 자료(materials)로 한 줄 더
+        // 구글 시트 중복 방지: 자료 선택 때는 시트로 다시 보내지 않음(가입 시 한 번만 전송)
         return json({ authenticated: true, provider: member.provider, member: publicMember(member) });
       }
       if (route === '/profile') {
