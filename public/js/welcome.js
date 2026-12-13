@@ -39,6 +39,13 @@
     ov.querySelector('.welcome-signup').onclick = () => { close(); window.showSignIn ? window.showSignIn('signup') : 0; };
     ov.querySelector('.welcome-login-btn').onclick = () => { close(); window.showSignIn ? window.showSignIn('login') : 0; };
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(show, 500));
-  else setTimeout(show, 500);
+  // 들어오자마자 말고, 좀 둘러본 뒤에(스크롤 내리거나 ~20초) 띄움
+  let shown = false;
+  function cleanup() { clearTimeout(timer); window.removeEventListener('scroll', onScroll); }
+  function trigger() { if (shown) return; shown = true; cleanup(); show(); }
+  function onScroll() { if (window.scrollY > 500) trigger(); }
+  const timer = setTimeout(trigger, 20000);
+  function start() { window.addEventListener('scroll', onScroll, { passive: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
