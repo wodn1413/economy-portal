@@ -180,9 +180,8 @@ export default async function handler(req) {
 
       if (route === '/register') {
         // 휴대폰 번호가 로그인 아이디 역할
-        const phone = digits(body.phone), nickname = normNick(body.nickname), name = String(body.name || '').trim().slice(0, 40);
+        const phone = digits(body.phone), name = String(body.name || '').trim().slice(0, 40), nickname = normNick(body.nickname) || name.slice(0, 20);
         if (!name) return json({ error: '이름을 입력해 주세요.' }, 400);
-        if (!NICK_RE.test(nickname)) return json({ error: '닉네임은 한글·영문·숫자 2~20자로 적어 주세요.' }, 400);
         if (!PHONE_RE.test(phone)) return json({ error: '휴대폰 번호를 다시 확인해 주세요.' }, 400);
         if (fakePhone(phone)) return json({ error: '실제로 쓰는 휴대폰 번호를 넣어 주세요.' }, 400);
         if (body.consent !== true) return json({ error: '개인정보 수집·이용에 동의해 주세요.' }, 400);
@@ -190,8 +189,6 @@ export default async function handler(req) {
         const existing = existingId ? await store.getJSON('member:' + existingId) : null;
         // 가입 후 30일이 지나지 않은 번호는 중복 → 로그인 안내. 지났으면 다시 가입(기존 기록을 새로 고쳐 씀).
         if (existing && !memberExpired(existing)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
-        const nickOwner = await store.getJSON('index:nick:' + nickname.toLowerCase());
-        if (nickOwner && nickOwner !== existingId) return json({ error: '이미 다른 분이 쓰는 닉네임이에요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
         const now2 = new Date().toISOString();
         // 가입만 해도 전자책·소통방은 자동 신청(브라우저 상관없이 서버에서 확실히 등록)

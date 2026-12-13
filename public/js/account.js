@@ -156,14 +156,13 @@
       ${login ? `<label for="m-phone">휴대폰 번호</label><input id="m-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="13" placeholder="010-0000-0000">
         <label for="m-pw">비밀번호 <small>휴대폰 번호 뒤 4자리</small></label><input type="password" id="m-pw" name="password" inputmode="numeric" autocomplete="current-password" required maxlength="4" placeholder="예: 010-1234-5678 이면 5678">`
       : `<label for="m-name">이름</label><input id="m-name" name="name" autocomplete="name" required maxlength="40" placeholder="예: 홍길동">
-        <label for="m-nick">닉네임 <small>사이트에서 보이는 이름</small></label><input id="m-nick" name="nickname" autocomplete="nickname" required minlength="2" maxlength="20" placeholder="한글·영문·숫자 2~20자"><p id="nick-status" class="field-note" role="status"></p>
         ${signup ? `<label for="m-phone">휴대폰 번호 <small>로그인할 때 써요</small></label><input id="m-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="13" placeholder="010-0000-0000">
         <p class="field-note pw-note">🔑 비밀번호는 따로 정하지 않아요. 로그인할 때 <b>휴대폰 번호 뒤 4자리</b>를 넣으면 돼요.</p>` : `<p class="field-note">휴대폰 번호: ${escH(phoneFmt(m.phone))} (로그인 번호는 바꿀 수 없어요)</p>`}
-        ${signup ? `<details class="privacy"><summary>개인정보 수집·이용 안내 (눌러서 보기)</summary><p><b>수집 항목</b>: 이름, 닉네임, 휴대폰 번호, 관심 항목, 남기신 말, 가입 일시, 가입 시 IP 주소, 로그인용 휴대폰 번호 뒤 4자리(암호화 저장)<br><b>이용 목적</b>: 회원 확인, 자료 제공과 이용 안내, 부정 가입 방지<br><b>보유 기간</b>: 회원 탈퇴 시까지 (탈퇴하면 바로 지웁니다)<br><b>동의 거부</b>: 동의하지 않을 수 있으며, 이 경우 회원가입이 제한됩니다.</p></details><label class="consent consent-one"><input type="checkbox" id="m-consent" required><span><b class="req">[필수]</b> 개인정보 수집·이용 동의</span></label>` : ''}`}
+        ${signup ? `<details class="privacy"><summary>개인정보 수집·이용 안내 (눌러서 보기)</summary><p><b>수집 항목</b>: 이름, 휴대폰 번호, 관심 항목, 남기신 말, 가입 일시, 가입 시 IP 주소, 로그인용 휴대폰 번호 뒤 4자리(암호화 저장)<br><b>이용 목적</b>: 회원 확인, 자료 제공과 이용 안내, 부정 가입 방지<br><b>보유 기간</b>: 회원 탈퇴 시까지 (탈퇴하면 바로 지웁니다)<br><b>동의 거부</b>: 동의하지 않을 수 있으며, 이 경우 회원가입이 제한됩니다.</p></details><label class="consent consent-one"><input type="checkbox" id="m-consent" required><span><b class="req">[필수]</b> 개인정보 수집·이용 동의</span></label>` : ''}`}
       <button type="submit" class="btn btn-block">${login ? '로그인' : auth ? '저장하기' : '가입하기'}</button></form>
       <div class="member-options">${login ? '<span>아직 회원이 아니신가요?</span><button type="button" id="member-back">회원가입</button>' : auth ? '<button type="button" id="member-logout">로그아웃</button>' : '<span>이미 회원이신가요?</span><button type="button" id="member-login">로그인</button>'}</div>`;
     const form = content.querySelector('#member-form'), nick = form.querySelector('#m-nick'), nickStatus = form.querySelector('#nick-status'), phone = form.querySelector('#m-phone');
-    if (!login) { form.querySelector('#m-name').value = m.name || ''; nick.value = m.nickname || ''; }
+    if (!login) { form.querySelector('#m-name').value = m.name || ''; }
     if (phone) phone.addEventListener('input', () => { const c = phone.selectionStart === phone.value.length; phone.value = phoneFmt(phone.value); if (c) phone.selectionStart = phone.selectionEnd = phone.value.length; });
     if (nick) nick.addEventListener('blur', async () => { const v = nick.value.normalize('NFKC').trim(); if (!v || v === m.nickname) { nickStatus.textContent = ''; return; } try { const r = await request(`/nickname?value=${encodeURIComponent(v)}`); nickStatus.textContent = r.available ? '사용할 수 있는 닉네임이에요.' : '이미 다른 분이 쓰는 닉네임이에요.'; nickStatus.dataset.state = r.available ? 'success' : 'error'; } catch (e) { nickStatus.textContent = e.message; nickStatus.dataset.state = 'error'; } });
     form.onsubmit = async e => {
@@ -172,7 +171,6 @@
       const fail = (msg, el) => { notice(msg, 'error'); el?.focus(); message.scrollIntoView({ block: 'nearest' }); };
       if (!login) {
         if (!body.name?.trim()) return fail('이름을 입력해 주세요.', form.querySelector('#m-name'));
-        if (!/^[\w가-힣]{2,20}$/u.test(nick.value.normalize('NFKC').trim())) return fail('닉네임은 한글·영문·숫자 2~20자로 적어 주세요.', nick);
       }
       const pd = String(body.phone || '').replace(/\D/g, '');
       if (phone && !/^01[016789]\d{7,8}$/.test(pd)) return fail('휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)', phone);
