@@ -2,16 +2,25 @@
 (function () {
   var stage = document.getElementById('hr-stage'), ring = document.getElementById('hr-ring');
   if (!stage || !ring) return;
-  var angle = 0, speed = 0.07, dragging = false, visible = true, startX = 0, startAngle = 0, moved = 0;
+  var angle = 0, speed = 0.07, dragging = false, visible = true, startX = 0, startAngle = 0, moved = 0, target = null;
   var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function frame() {
-    if (!dragging && !reduce && visible && !document.hidden) angle += speed;
+    if (target !== null) {
+      var d = target - angle;
+      if (Math.abs(d) < 0.4) { angle = target; target = null; }
+      else angle += d * 0.14;
+    } else if (!dragging && !reduce && visible && !document.hidden) angle += speed;
     ring.style.transform = 'rotateY(' + angle + 'deg)';
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  // 한 칸(45도)씩 부드럽게 넘기기 — 양옆 화살표
+  function step(dir) { var base = (target !== null) ? target : angle; target = Math.round(base / 45) * 45 + dir * 45; }
+  var prev = document.getElementById('hr-prev'), next = document.getElementById('hr-next');
+  if (prev) prev.addEventListener('click', function () { step(1); });
+  if (next) next.addEventListener('click', function () { step(-1); });
   try { new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(stage); } catch (e) {}
-  stage.addEventListener('pointerdown', function (e) { dragging = true; moved = 0; startX = e.clientX; startAngle = angle; try { stage.setPointerCapture(e.pointerId); } catch (_) {} stage.classList.add('dragging'); });
+  stage.addEventListener('pointerdown', function (e) { dragging = true; target = null; moved = 0; startX = e.clientX; startAngle = angle; try { stage.setPointerCapture(e.pointerId); } catch (_) {} stage.classList.add('dragging'); });
   stage.addEventListener('pointermove', function (e) { if (!dragging) return; var dx = e.clientX - startX; if (Math.abs(dx) > moved) moved = Math.abs(dx); angle = startAngle + dx * 0.35; });
   function end() { dragging = false; stage.classList.remove('dragging'); }
   stage.addEventListener('pointerup', end);
