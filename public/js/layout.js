@@ -213,3 +213,41 @@
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.addEventListener('resize', check); document.addEventListener('DOMContentLoaded', find);
 })();
+
+// ── 캔들(봉) 마우스 커서 (PC 전용) ──────────────────────────────
+(function () {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return; // 모바일·터치 제외
+  var mint = '#2fe6a3';
+  var el = document.createElement('div');
+  el.id = 'rocket-cursor'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg width="26" height="40" viewBox="0 0 26 40">'
+    + '<line x1="13" y1="2" x2="13" y2="38" stroke="' + mint + '" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<rect x="4" y="12" width="18" height="18" rx="3.5" fill="' + mint + '" stroke="#06231a" stroke-width="1.3"/></svg>';
+  var css = document.createElement('style');
+  css.textContent = '@media (hover:hover) and (pointer:fine){'
+    + 'html.rk-on,html.rk-on *{cursor:none !important}'
+    + 'html.rk-on input,html.rk-on textarea,html.rk-on select,html.rk-on [contenteditable="true"]{cursor:auto !important}'
+    + '#rocket-cursor{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform}'
+    + '#rocket-cursor.show{opacity:1}'
+    + '#rocket-cursor svg{display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4));transition:transform .12s}'
+    + '#rocket-cursor.hot svg{transform:scale(1.28)}'
+    + '}';
+  function init() {
+    document.head.appendChild(css);
+    document.body.appendChild(el);
+    document.documentElement.classList.add('rk-on');
+  }
+  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+  var shown = false;
+  addEventListener('pointermove', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    el.style.transform = 'translate(' + (e.clientX - 13) + 'px,' + (e.clientY - 20) + 'px)';
+    if (!shown) { shown = true; el.classList.add('show'); }
+    var t = e.target, hot = t && t.closest && t.closest('a,button,[role="link"],input,textarea,select,summary,label,.hr-card,.hr-nav');
+    el.classList.toggle('hot', !!hot);
+  }, { passive: true });
+  addEventListener('pointerdown', function (e) { if (!e.pointerType || e.pointerType === 'mouse') el.classList.add('hot'); }, { passive: true });
+  addEventListener('pointerup', function () { setTimeout(function () { el.classList.remove('hot'); }, 90); }, { passive: true });
+  document.addEventListener('mouseleave', function () { el.classList.remove('show'); shown = false; });
+  window.addEventListener('blur', function () { el.classList.remove('show'); shown = false; });
+})();
