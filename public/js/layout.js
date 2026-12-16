@@ -238,14 +238,27 @@
     document.documentElement.classList.add('rk-on');
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
-  var shown = false;
+  var shown = false, lastX = 0, lastY = 0;
+  // 모달(회원가입 등)은 화면 최상위에 떠서, 커서를 그 다이얼로그 안으로 옮겨야 창 위에 보인다.
+  function placeHost() {
+    var dlgs = document.querySelectorAll('dialog[open]');
+    var host = dlgs.length ? dlgs[dlgs.length - 1] : document.body;
+    if (host && el.parentNode !== host) host.appendChild(el);
+  }
+  function move() { el.style.transform = 'translate(' + (lastX - 13) + 'px,' + (lastY - 20) + 'px)'; }
   addEventListener('pointermove', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse') return;
-    el.style.transform = 'translate(' + (e.clientX - 13) + 'px,' + (e.clientY - 20) + 'px)';
+    lastX = e.clientX; lastY = e.clientY;
+    placeHost(); move();
     if (!shown) { shown = true; el.classList.add('show'); }
     var t = e.target, hot = t && t.closest && t.closest('a,button,[role="link"],input,textarea,select,summary,label,.hr-card,.hr-nav');
     el.classList.toggle('hot', !!hot);
   }, { passive: true });
+  try {
+    var mo = new MutationObserver(function () { placeHost(); move(); });
+    var startObs = function () { mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] }); };
+    if (document.body) startObs(); else document.addEventListener('DOMContentLoaded', startObs);
+  } catch (e) {}
   addEventListener('pointerdown', function (e) { if (!e.pointerType || e.pointerType === 'mouse') el.classList.add('hot'); }, { passive: true });
   addEventListener('pointerup', function () { setTimeout(function () { el.classList.remove('hot'); }, 90); }, { passive: true });
   document.addEventListener('mouseleave', function () { el.classList.remove('show'); shown = false; });
