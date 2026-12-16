@@ -970,7 +970,7 @@ body.wall-on{overflow:hidden}
 .hr-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1250px;cursor:grab;touch-action:pan-y}
 .hr-stage.dragging{cursor:grabbing}
 .hr-ring{position:relative;width:var(--hr-cw,176px);height:var(--hr-ch,298px);transform-style:preserve-3d;will-change:transform;--hr-r:345px}
-.hr-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#0f1815;border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 60px rgba(0,0,0,.55);-webkit-backface-visibility:hidden;backface-visibility:hidden;color:#fff}
+.hr-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#1e2d27,#121c18);border:1px solid rgba(120,210,175,.24);box-shadow:0 22px 52px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07);-webkit-backface-visibility:hidden;backface-visibility:hidden;color:#fff}
 .hr-thumb{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:13px}
 .hr-chip{position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;color:#fff}
 .hr-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px}
@@ -978,7 +978,8 @@ body.wall-on{overflow:hidden}
 .hr-cap{position:relative;z-index:2}
 .hr-cap b{display:block;font-size:14px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 .hr-cap span{display:block;margin-top:3px;font-size:12px;color:#9fb3a9}
-.hr-card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.02) 42%,rgba(7,13,10,.94))}
+.hr-card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,0) 40%,rgba(8,14,11,.82))}
+body.is-member .hr-cta,body.is-member .hr-free{display:none}
 .hr-go{position:absolute;z-index:2;right:12px;bottom:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2fe6a3;color:#05231a;font-weight:900}
 .hr-copy{position:relative;z-index:10;text-align:center;max-width:720px;pointer-events:none}
 .hr-copy .hr-pill,.hr-copy .hr-cta{pointer-events:auto}
