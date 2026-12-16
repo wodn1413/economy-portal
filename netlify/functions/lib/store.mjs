@@ -13,6 +13,17 @@ async function blobStore() {
   return blobs;
 }
 
+// Blobs 는 가끔 순간적으로 실패할 수 있어 몇 번 다시 시도한다(가입이 서버 오류로 끊기지 않게).
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function withRetry(fn, tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try { return await fn(); }
+    catch (e) { last = e; if (i < tries - 1) await sleep(120 * (i + 1)); }
+  }
+  throw last;
+}
+
 const localFile = path.resolve(process.env.LOCAL_STORE_FILE || '.data/store.json');
 async function readLocal() {
   try { return JSON.parse(await fs.readFile(localFile, 'utf8')); } catch { return {}; }
@@ -23,20 +34,20 @@ async function writeLocal(data) {
 }
 
 export async function getJSON(key) {
-  if (onNetlify) return (await (await blobStore()).get(key, { type: 'json' })) ?? null;
+  if (onNetlify) return await withRetry(async () => (await (await blobStore()).get(key, { type: 'json' })) ?? null);
   return (await readLocal())[key] ?? null;
 }
 export async function setJSON(key, value) {
-  if (onNetlify) return (await blobStore()).setJSON(key, value);
+  if (onNetlify) return await withRetry(async () => (await blobStore()).setJSON(key, value));
   const data = await readLocal(); data[key] = value; await writeLocal(data);
 }
 export async function del(key) {
-  if (onNetlify) return (await blobStore()).delete(key);
+  if (onNetlify) return await withRetry(async () => (await blobStore()).delete(key));
   const data = await readLocal(); delete data[key]; await writeLocal(data);
 }
 export async function listKeys(prefix) {
   if (onNetlify) {
-    const { blobs: items } = await (await blobStore()).list({ prefix });
+    const { blobs: items } = await withRetry(async () => (await blobStore()).list({ prefix }));
     return items.map(b => b.key);
   }
   return Object.keys(await readLocal()).filter(k => k.startsWith(prefix));

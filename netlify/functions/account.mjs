@@ -261,6 +261,8 @@ export default async function handler(req) {
     return json({ error: 'not found' }, 404);
   } catch (error) {
     console.error('[account]', error);
+    // 원인 추적용: 오류를 저장소에 남겨 둔다(관리자가 읽어 원인 확인). 실패해도 무시.
+    try { await store.setJSON('errlog:' + Date.now(), { route, method, msg: String(error?.message || error), stack: String(error?.stack || '').slice(0, 1800), at: new Date().toISOString() }); } catch {}
     return json({ error: '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' }, 500);
   }
 }
