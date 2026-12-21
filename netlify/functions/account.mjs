@@ -76,7 +76,7 @@ const APPLY_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzXk6ttUufhJMq3
 const APPLY_ITEMS_ALL = ['주식 공부 전자책', '관심 종목 분석 자료', '2027년 시장·산업 전망 자료', '주식 공부 소통방', '카카오톡 연동 템플릿', '보조지표 보는 법', 'AI 보조지표 해설 자료', '반도체·ETF 산업 공부', '반도체 업종 뉴스·공시 알림', '내 종목 차트 직접 보기'];
 function pushToApplyExcel(m) {
   try {
-    const materials = (m.interests || []).filter(Boolean).join(', ') || '주식 공부 전자책, 주식 공부 소통방';
+    const materials = (m.interests || []).filter(Boolean).join(', ') || '주식 공부 소통방, 반도체 업종 뉴스·공시 알림';
     const q = new URLSearchParams({
       key: 'tjmr-2026', page: '1204_주식인사이트_하도윤', from: '1204_주식인사이트_하도윤',
       kind: '주식인사이트', day: '20261204',
@@ -191,8 +191,8 @@ export default async function handler(req) {
         if (existing && !memberExpired(existing)) return json({ error: '이미 가입된 휴대폰 번호예요. 로그인해 주세요.' }, 409);
         const ref = body.ref && referralLabel(body.ref) ? body.ref : null;
         const now2 = new Date().toISOString();
-        // 가입만 해도 전자책·소통방은 자동 신청(브라우저 상관없이 서버에서 확실히 등록)
-        const interests = (() => { const c = cleanInterests(body.interests); return c.length ? c : ['주식 공부 전자책', '주식 공부 소통방']; })();
+        // 가입만 해도 소통방·반도체 알림은 자동 신청(브라우저 상관없이 서버에서 확실히 등록)
+        const interests = (() => { const c = cleanInterests(body.interests); return c.length ? c : ['주식 공부 소통방', '반도체 업종 뉴스·공시 알림']; })();
         let member;
         if (existing) { // 만료된 기존 회원: 같은 id 로 새 가입 처리(가입일·동의일 갱신)
           if (existing.nickname && existing.nickname.toLowerCase() !== nickname.toLowerCase()) await store.del('index:nick:' + existing.nickname.toLowerCase()).catch(() => {});

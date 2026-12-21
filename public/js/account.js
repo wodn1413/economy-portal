@@ -108,7 +108,7 @@
   function success(result, joined) {
     state = { ...state, ...result }; nav();
     if (joined) { dialog.close();
-      // 가입하면 전자책·소통방은 자동 신청(고르는 창에서 나가도 기록에 남게)
+      // 가입하면 소통방·반도체 알림은 자동 신청(고르는 창에서 나가도 기록에 남게)
       const base = [...new Set([...(state?.member?.interests || []), ...AUTO])];
       request('/interests', { interests: base }).then(r => { state = { ...state, ...r }; }).catch(() => {});
       showPicker(true); return; }
@@ -141,7 +141,7 @@
     { v: '내 종목 차트 직접 보기', t: '내 종목 차트·수급 직접 보기', c: '#0C9488', i: 'search' }
   ];
   const INTERESTS = ITEMS.map(x => x.v);
-  const AUTO = ['주식 공부 전자책', '주식 공부 소통방']; // 가입하면 자동으로 신청되는 자료
+  const AUTO = ['주식 공부 소통방', '반도체 업종 뉴스·공시 알림']; // 가입하면 자동으로 신청되는 자료
   const icon = x => `<svg class="ic-ico" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="${x.c}"/>${IC[x.i]}</svg>`;
   const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const phoneFmt = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`; };
