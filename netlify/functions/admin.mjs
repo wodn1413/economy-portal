@@ -72,6 +72,8 @@ export default async function handler(req) {
       return json({ ok: true });
     }
     return json({ error: 'not found' }, 404);
-  } catch (e) { console.error('[admin]', e); return json({ error: '서버 오류가 발생했어요.' }, 500); }
+  } catch (e) { console.error('[admin]', e);
+    try { await store.setJSON('errlog:admin:' + Date.now(), { route, method, msg: String(e?.message || e), stack: String(e?.stack || '').slice(0, 1800), at: new Date().toISOString() }); } catch {}
+    return json({ error: '서버 오류가 발생했어요.' }, 500); }
 }
 export const config = { path: '/.netlify/functions/admin/*' };
