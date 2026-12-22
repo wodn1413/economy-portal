@@ -1135,3 +1135,10 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 .chk-dirbtn[data-dir="up"][aria-pressed="true"]{background:#e03131}
 .chk-dirbtn[data-dir="down"][aria-pressed="true"]{background:#1971c2}
 .chk-dirbtn[data-dir="side"][aria-pressed="true"]{background:#868e96}
+
+/* 예상 방향 캡션 + 신호집계/시나리오 보강 */
+.chk-dir-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chk-dir-cap{margin:6px 0 0;font-size:.82rem;line-height:1.5;color:var(--muted);background:rgba(120,130,140,.08);border-radius:8px;padding:7px 10px}
+.chk-scn-sum{font-size:.9rem;line-height:1.5;background:rgba(120,130,140,.1);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px}
+.chk-scn.is-lean{box-shadow:0 0 0 2px rgba(73,80,87,.18)}
+.chk-scn-why-h{margin:6px 0 2px;font-size:.78rem;font-weight:700;color:var(--muted)}
