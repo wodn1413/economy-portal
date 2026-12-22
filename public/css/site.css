@@ -1112,3 +1112,16 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 .legal-banner{margin:12px 0 2px;padding:11px 15px;border-radius:11px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--muted)}
 .legal-banner b{color:var(--ink)}
 .diag-verdict .diag-dis{display:block;margin-top:8px;font-size:11.5px;font-weight:500;color:var(--muted)}
+
+/* 주식검사기 예상 경로 — 방향별 시나리오(근거 포함) */
+.chk-scn{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--surface)}
+.chk-scn.up{border-left:3px solid #2f9e44}
+.chk-scn.side{border-left:3px solid #868e96}
+.chk-scn.down{border-left:3px solid #1971c2}
+.chk-scn-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chk-scn-h b{font-size:.98rem}
+.chk-scn-h span{font-size:.86rem;font-weight:700}
+.chk-scn-cond{margin:5px 0 6px;font-size:.84rem;color:var(--muted)}
+.chk-scn-why{margin:0;padding-left:18px}
+.chk-scn-why li{font-size:.9rem;margin:3px 0;line-height:1.45}
+.chk-scn-why li.muted{color:var(--muted)}

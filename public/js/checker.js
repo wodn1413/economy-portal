@@ -108,31 +108,29 @@
     const vol = ch.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     ch.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     vol.setData(recent.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? 'rgba(224,49,49,.35)' : 'rgba(25,113,194,.35)') })));
-    // 예상 경로(참고용 예시): 켰을 때만. 목표 점선(지지·저항·손절)은 정적으로, 예시 캔들이 오른쪽으로 쭉 나타났다가 몇 번 깜빡이고 멈춤.
+    // 예상 경로(참고용 예시): 켰을 때만. 방향을 셋(상승·횡보·하락)으로 나눠 부채꼴 경로선으로 제시.
+    // 각 경로가 오른쪽으로 쭉 그려진 뒤 몇 번 깜빡이고 멈춤. 어디로 갈지는 단정하지 않음(근거는 아래 패널).
     if (fcOn()) {
       const stop = boxBot * 0.975;
-      // ① 목표 점선(정적): 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지
-      const line = (target, rgb) => { const ls = ch.addLineSeries({ color: `rgba(${rgb},0.65)`, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); };
-      line(boxTop, '47,158,68');
-      line(stop, '232,89,12');
+      const scen = [
+        { target: boxTop, color: '#2f9e44' }, // 상승 → 저항
+        { target: price, color: '#868e96' },  // 횡보 → 현재가 유지
+        { target: stop, color: '#1971c2' }    // 하락 → 손절선
+      ];
+      const S = scen.map(s => ({
+        full: [{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (s.target - price) * ((i + 1) / F) }))],
+        ls: ch.addLineSeries({ color: s.color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false })
+      }));
       candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
-      // ② 예시 캔들: 최근 추세를 완만히 이어가는 예시를 한국식(빨강↑/파랑↓) 반투명 캔들로. 박스권 안으로 제한.
-      const base = price, look = Math.min(5, recent.length - 1);
-      const slope = look > 0 ? (base - recent[recent.length - 1 - look].c) / look : 0;
-      const amp = Math.max(base * 0.006, 1), loB = boxBot ? boxBot * 0.985 : base * 0.9, hiB = boxTop ? boxTop * 1.015 : base * 1.1;
-      let prev = base; const fc = [];
-      for (let i = 0; i < F; i++) { const damp = 1 - i / (F * 1.4); let c = prev + slope * damp * 0.6 + amp * Math.sin(i * 0.9) * 0.5; c = Math.max(loB, Math.min(hiB, c)); const o = prev, hh = Math.max(o, c) + amp * 0.6, ll = Math.min(o, c) - amp * 0.6; fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c; }
-      const fser = ch.addCandlestickSeries({ upColor: 'rgba(224,49,49,0.55)', downColor: 'rgba(25,113,194,0.55)', borderUpColor: 'rgba(224,49,49,0.75)', borderDownColor: 'rgba(25,113,194,0.75)', wickUpColor: 'rgba(224,49,49,0.6)', wickDownColor: 'rgba(25,113,194,0.6)', priceLineVisible: false, lastValueVisible: false });
-      // ③ 애니메이션: 캔들이 왼→오른쪽으로 쭉 나타남 → 몇 번 깜빡 → 멈춤(정적). 모션 최소화면 바로 전체 표시.
+      // 애니메이션: 경로가 왼→오른쪽으로 쭉 그려짐 → 몇 번 깜빡 → 멈춤. 모션 최소화면 바로 전체 표시.
       const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-      if (reduce) { try { fser.setData(fc); } catch {} }
+      if (reduce) { S.forEach(o => { try { o.ls.setData(o.full); } catch {} }); }
       else {
-        let i = 0, phase = 'reveal', on = true, cyc = 0, bt = 0;
+        let i = 1, phase = 'reveal', on = true, cyc = 0, bt = 0;
         fcTimer = setInterval(() => {
-          if (phase === 'reveal') { i++; try { fser.setData(fc.slice(0, i)); } catch {} if (i >= fc.length) phase = 'blink'; }
-          else { bt++; if (bt % 3 === 0) { on = !on; try { fser.applyOptions({ visible: on }); } catch {} if (on) cyc++; if (cyc >= 3) { try { fser.applyOptions({ visible: true }); } catch {} clearInterval(fcTimer); fcTimer = 0; } } }
-        }, 120);
+          if (phase === 'reveal') { i++; S.forEach(o => { try { o.ls.setData(o.full.slice(0, Math.min(i, o.full.length))); } catch {} }); if (i >= F + 1) phase = 'blink'; }
+          else { bt++; if (bt % 3 === 0) { on = !on; S.forEach(o => { try { o.ls.applyOptions({ visible: on }); } catch {} }); if (on) cyc++; if (cyc >= 3) { S.forEach(o => { try { o.ls.applyOptions({ visible: true }); } catch {} }); clearInterval(fcTimer); fcTimer = 0; } } }
+        }, 110);
       }
     }
     const total = recent.length + F;
@@ -145,7 +143,7 @@
     const lastT2 = recent.at(-1).t; if (hv) hv.innerHTML = hoverHTML(lastT2);
     ch.subscribeCrosshairMove(prm => { if (!hv) return; const t = typeof prm.time === 'string' ? prm.time : null; hv.innerHTML = (t && closeMap.has(t)) ? hoverHTML(t) : hoverHTML(lastT2); });
     // 범례
-    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로·예시 캔들</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
+    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dash" style="border-color:#2f9e44"></i>상승 경로</span><span><i class="dash" style="border-color:#868e96"></i>횡보</span><span><i class="dash" style="border-color:#1971c2"></i>하락 경로</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
     return { L, price, boxTop, boxBot };
   }
 
@@ -169,12 +167,37 @@
     $('chk-flow').innerHTML = `<div class="chk-flow-row"><span>최근 5일 외국인</span>${badge(f5.f)}</div>
       <div class="chk-flow-row"><span>최근 5일 기관</span>${badge(f5.i)}</div>
       <div class="chk-flow-row"><span>최근 20일 합계</span><b class="${(f20.f + f20.i) >= 0 ? 'up' : 'down'}">${(f20.f + f20.i) >= 0 ? '순매수 우세' : '순매도 우세'}</b></div>`;
-    // 예상 경로 설명
+    // 예상 경로: 방향을 셋(상승·횡보·하락)으로 나눠 '근거'와 함께 제시(단정 아님)
     const stop = boxB * 0.975;
-    $('chk-scenario').innerHTML = `<div class="chk-flow-row"><span>상승 시나리오</span><b class="up">저항 ${won(boxT)}원 부근 (${sgn(pct(boxT, price))})</b></div>
-      <div class="chk-flow-row"><span>하락 시나리오</span><b class="down">지지 ${won(boxB)}원 (${sgn(pct(boxB, price))})</b></div>
-      <div class="chk-flow-row"><span>참고 손절선(예시)</span><b class="down">${won(stop)}원 (${sgn(pct(stop, price))})</b></div>
-      <p class="chk-note">⚠️ 둘 중 어디로 갈지는 <b>아무도 알 수 없어요.</b> 위 경로는 과거 지지·저항으로 그린 <b>참고용 예시</b>일 뿐, 매수·매도 권유가 아닙니다.</p>`;
+    const closes = d.candles.map(c => c.c), rsi = rsi14(closes);
+    const maN = n => closes.length >= n ? closes.slice(-n).reduce((a, b) => a + b, 0) / n : null;
+    const ma20 = maN(20), ma60 = maN(60), su5 = f5.f + f5.i, su20 = f20.f + f20.i;
+    const distRes = pct(boxT, price), distSup = pct(boxB, price);
+    const up20 = ma20 && ma60 && price > ma20 && ma20 > ma60, dn20 = ma20 && ma60 && price < ma20 && ma20 < ma60;
+    const li = arr => arr.length ? arr.map(x => `<li>${x}</li>`).join('') : '<li class="muted">지금은 이 방향을 뒷받침할 뚜렷한 신호가 약해요.</li>';
+    const upWhy = [];
+    if (su5 > 0 || su20 > 0) upWhy.push('외국인·기관 <b class="up">순매수</b> 유입');
+    if (rsi != null && rsi < 65) upWhy.push(`RSI ${Math.round(rsi)} — 과열 아님(상승 여력)`);
+    if (distSup > -4) upWhy.push('지지선 부근에서 <b>반등 시도</b> 가능');
+    if (up20) upWhy.push('단기 이동평균 <b class="up">정배열</b>');
+    const dnWhy = [];
+    if (su5 < 0 || su20 < 0) dnWhy.push('외국인·기관 <b class="down">순매도</b>');
+    if (dn20) dnWhy.push('이동평균 <b class="down">역배열</b>(약세 흐름)');
+    if (rsi != null && rsi > 70) dnWhy.push(`RSI ${Math.round(rsi)} — 과열(차익 매물 가능)`);
+    if (distRes < 4) dnWhy.push('저항선이 머리 위(상단 부담)');
+    const sideWhy = [`박스권 <b>${won(boxB)}~${won(boxT)}원</b> 안에서 오르내릴 수 있어요`, '뚜렷한 돌파·이탈 전까지는 방향성이 제한적'];
+    if (rsi != null && rsi >= 45 && rsi <= 60) sideWhy.push(`RSI ${Math.round(rsi)} — 중립권`);
+    $('chk-scenario').innerHTML = `
+      <div class="chk-scn up"><div class="chk-scn-h"><b>📈 상승 시나리오</b><span class="up">저항 ${won(boxT)}원 (${sgn(distRes)})</span></div>
+        <p class="chk-scn-cond">조건 · 저항 <b>${won(boxT)}원</b> 돌파 + 매수세 유지</p>
+        <ul class="chk-scn-why">${li(upWhy)}</ul></div>
+      <div class="chk-scn side"><div class="chk-scn-h"><b>➡️ 횡보 시나리오</b><span>박스권 유지</span></div>
+        <p class="chk-scn-cond">조건 · 지지~저항 사이에서 등락</p>
+        <ul class="chk-scn-why">${li(sideWhy)}</ul></div>
+      <div class="chk-scn down"><div class="chk-scn-h"><b>📉 하락 시나리오</b><span class="down">지지 ${won(boxB)}원 (${sgn(distSup)})</span></div>
+        <p class="chk-scn-cond">조건 · 지지 <b>${won(boxB)}원</b> 이탈 (참고 손절선 ${won(stop)}원)</p>
+        <ul class="chk-scn-why">${li(dnWhy)}</ul></div>
+      <p class="chk-note">⚠️ 세 방향 모두 <b>가능성</b>일 뿐, 어디로 갈지는 <b>단정할 수 없어요.</b> 위 근거는 과거 지지·저항·수급·추세로 자동 정리한 <b>참고 자료</b>이며 매수·매도 권유가 아닙니다. <b>최종 투자 판단과 책임은 본인</b>에게 있어요.</p>`;
     // 내 매수가
     const buy = $('chk-buy'), out = $('chk-buy-out');
     if (buy) { buy.oninput = () => { const v = Number(buy.value); if (!v || v <= 0) { out.textContent = ''; return; } const r = pct(price, v); out.innerHTML = `현재가는 내 가격보다 <b class="${r >= 0 ? 'up' : 'down'}">${sgn(r)}</b>`; }; }
