@@ -108,17 +108,32 @@
     const vol = ch.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     ch.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     vol.setData(recent.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? 'rgba(224,49,49,.35)' : 'rgba(25,113,194,.35)') })));
-    // 예상 경로(참고용 예시): 켰을 때만. 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지, 점선
+    // 예상 경로(참고용 예시): 켰을 때만. 목표 점선(지지·저항·손절)은 정적으로, 예시 캔들이 오른쪽으로 쭉 나타났다가 몇 번 깜빡이고 멈춤.
     if (fcOn()) {
-      const stop = boxBot * 0.975, made = [];
-      const path = (target, rgb) => { const ls = ch.addLineSeries({ color: `rgb(${rgb})`, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); made.push({ ls, rgb }); };
-      path(boxTop, '47,158,68');   // 상승 경로(초록)
-      path(stop, '232,89,12');     // 하락 경로(주황)
+      const stop = boxBot * 0.975;
+      // ① 목표 점선(정적): 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지
+      const line = (target, rgb) => { const ls = ch.addLineSeries({ color: `rgba(${rgb},0.65)`, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); };
+      line(boxTop, '47,158,68');
+      line(stop, '232,89,12');
       candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
-      // 예상 경로 점선 깜빡임: 선을 보였다 숨겼다 반복(확실히 다시 그려짐). 모션 최소화 설정이면 켜둠.
+      // ② 예시 캔들: 최근 추세를 완만히 이어가는 예시를 한국식(빨강↑/파랑↓) 반투명 캔들로. 박스권 안으로 제한.
+      const base = price, look = Math.min(5, recent.length - 1);
+      const slope = look > 0 ? (base - recent[recent.length - 1 - look].c) / look : 0;
+      const amp = Math.max(base * 0.006, 1), loB = boxBot ? boxBot * 0.985 : base * 0.9, hiB = boxTop ? boxTop * 1.015 : base * 1.1;
+      let prev = base; const fc = [];
+      for (let i = 0; i < F; i++) { const damp = 1 - i / (F * 1.4); let c = prev + slope * damp * 0.6 + amp * Math.sin(i * 0.9) * 0.5; c = Math.max(loB, Math.min(hiB, c)); const o = prev, hh = Math.max(o, c) + amp * 0.6, ll = Math.min(o, c) - amp * 0.6; fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c; }
+      const fser = ch.addCandlestickSeries({ upColor: 'rgba(224,49,49,0.55)', downColor: 'rgba(25,113,194,0.55)', borderUpColor: 'rgba(224,49,49,0.75)', borderDownColor: 'rgba(25,113,194,0.75)', wickUpColor: 'rgba(224,49,49,0.6)', wickDownColor: 'rgba(25,113,194,0.6)', priceLineVisible: false, lastValueVisible: false });
+      // ③ 애니메이션: 캔들이 왼→오른쪽으로 쭉 나타남 → 몇 번 깜빡 → 멈춤(정적). 모션 최소화면 바로 전체 표시.
       const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-      if (!reduce) { let on = true; fcTimer = setInterval(() => { on = !on; made.forEach(m => { try { m.ls.applyOptions({ visible: on, color: on ? `rgb(${m.rgb})` : `rgba(${m.rgb},0.15)` }); } catch {} }); }, 620); }
+      if (reduce) { try { fser.setData(fc); } catch {} }
+      else {
+        let i = 0, phase = 'reveal', on = true, cyc = 0, bt = 0;
+        fcTimer = setInterval(() => {
+          if (phase === 'reveal') { i++; try { fser.setData(fc.slice(0, i)); } catch {} if (i >= fc.length) phase = 'blink'; }
+          else { bt++; if (bt % 3 === 0) { on = !on; try { fser.applyOptions({ visible: on }); } catch {} if (on) cyc++; if (cyc >= 3) { try { fser.applyOptions({ visible: true }); } catch {} clearInterval(fcTimer); fcTimer = 0; } } }
+        }, 120);
+      }
     }
     const total = recent.length + F;
     try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
@@ -130,7 +145,7 @@
     const lastT2 = recent.at(-1).t; if (hv) hv.innerHTML = hoverHTML(lastT2);
     ch.subscribeCrosshairMove(prm => { if (!hv) return; const t = typeof prm.time === 'string' ? prm.time : null; hv.innerHTML = (t && closeMap.has(t)) ? hoverHTML(t) : hoverHTML(lastT2); });
     // 범례
-    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로(예시)</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
+    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로·예시 캔들</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
     return { L, price, boxTop, boxBot };
   }
 
