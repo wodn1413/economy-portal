@@ -124,14 +124,15 @@
       // 선택 방향으로 향하는 예시 캔들(한국식 빨강↑/파랑↓, 반투명=예시). 박스권 안으로 제한.
       const target = effDir === 'up' ? boxTop : effDir === 'down' ? stop : price;
       // 자연스러운 경로: 추세(drift)에 변동(noise)을 섞어 되돌림(눌림·반등)이 나오게. 종목·가격으로 시드 고정(새로고침해도 같은 모양).
-      const drift = (target - price) / F, vol = Math.max(price * 0.011, 1), loB = boxBot * 0.965, hiB = boxTop * 1.035;
+      // 변동폭(vol)을 추세(drift)보다 크게 둬야 상승 중에도 음봉, 하락 중에도 양봉이 섞임.
+      const drift = (target - price) / F, vol = Math.max(Math.abs(drift) * 1.9, price * 0.013), loB = boxBot * 0.955, hiB = boxTop * 1.045;
       let seed = 0; const sk = (current || '0') + Math.round(price); for (let k = 0; k < sk.length; k++) seed = (seed * 31 + sk.charCodeAt(k)) >>> 0; seed = (seed % 9973) + 1;
       const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
       let prev = price; const fc = [];
       for (let i = 0; i < F; i++) {
-        let c = prev + drift * 1.2 + (rnd() * 2 - 1) * vol;
+        let c = prev + drift + (rnd() * 2 - 1) * vol;
         c = Math.max(loB, Math.min(hiB, c));
-        const o = prev, hh = Math.max(o, c) + rnd() * vol * 0.7, ll = Math.min(o, c) - rnd() * vol * 0.7;
+        const o = prev, hh = Math.max(o, c) + rnd() * vol * 0.8, ll = Math.min(o, c) - rnd() * vol * 0.8;
         fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c;
       }
       if (effDir === 'down') candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: false, title: '손절(예시)' });
