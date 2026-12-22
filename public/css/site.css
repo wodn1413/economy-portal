@@ -1069,3 +1069,9 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 .chk-hover b{color:var(--ink);font-weight:800}
 .chk-hover .up{color:var(--up)} .chk-hover .down{color:var(--down)}
 .chk-legend .ln{display:inline-block;width:18px;height:3px;border-radius:2px}
+.chk-explain-card{margin:14px 0;padding:18px}
+.chk-explain-card h3{font-size:15px;font-weight:800;margin:0 0 12px;color:var(--ink)}
+.chk-ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px}
+.chk-ul li{font-size:14px;line-height:1.7;color:var(--ink)}
+.chk-ul li .up{color:var(--up)} .chk-ul li .down{color:var(--down)}
+.chk-ul li .chk-note{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}

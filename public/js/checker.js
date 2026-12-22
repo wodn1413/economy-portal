@@ -27,6 +27,36 @@
     return { res, sup, price };
   }
   function flows(inv, days) { const F = inv.slice(-days); return { f: F.reduce((s, x) => s + (x.foreign || 0), 0), i: F.reduce((s, x) => s + (x.institution || 0), 0) }; }
+  function rsi14(c, n = 14) { if (c.length < n + 1) return null; let g = 0, l = 0; for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; } g /= n; l /= n; let r = 100 - 100 / (1 + (l === 0 ? 100 : g / l)); for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + (d > 0 ? d : 0)) / n; l = (l * (n - 1) + (d < 0 ? -d : 0)) / n; r = 100 - 100 / (1 + (l === 0 ? 100 : g / l)); } return r; }
+  // 현재 상황을 교육용 문장으로 풀어줌(권유 아님 — '~로 보기도 해요' 식)
+  function explain(d, price, boxTop, boxBot, L) {
+    const C = d.candles, cl = C.map(x => x.c), out = [];
+    const ma = n => cl.length < n ? null : cl.slice(-n).reduce((a, b) => a + b, 0) / n;
+    const ma20 = ma(20), ma60 = ma(60), r = rsi14(cl);
+    // 1) 현재가 위치
+    if (price <= boxTop && price >= boxBot) out.push(`지금 <b>${won(price)}원</b>은 <b>박스권(${won(boxBot)}~${won(boxTop)}원) 안</b>에 있어요. 보통 이 구간에서 오르내려요. 위 <b style="color:var(--down)">저항 ${won(boxTop)}원</b>을 확실히 뚫으면 더 오르는 힘이 생겼다고 보는 사람이 많고, 아래 <b style="color:var(--up)">지지 ${won(boxBot)}원</b>을 깨고 내려가면 약세로 보기도 해요.`);
+    else if (price > boxTop) out.push(`지금은 가까운 <b>저항 ${won(boxTop)}원보다 위</b>에 있어요. 최근 고점들을 넘은 상태라 힘이 세다고 보기도 하고, 반대로 눌림(되돌림)이 올 수 있다고 보기도 해요.`);
+    else out.push(`지금은 가까운 <b>지지 ${won(boxBot)}원보다 아래</b>에 있어요. 지지로 봤던 가격을 내준 상태라 약세로 보는 사람이 많아요. 다시 그 위로 올라서면 회복 신호로 보기도 해요.`);
+    // 2) 추세(이동평균선)
+    if (ma20 && ma60) {
+      if (ma20 >= ma60) out.push(`단기 평균(20일선)이 장기 평균(60일선) <b>위</b>에 있어요(정배열) — 보통 <b class="up">상승·강세 추세</b>로 봐요.`);
+      else out.push(`단기 평균(20일선)이 장기 평균(60일선) <b>아래</b>에 있어요(역배열) — 보통 <b class="down">하락·약세 추세</b>로 봐요. 20일선을 위로 넘어서면 분위기 전환 신호로 보기도 해요.`);
+      out.push(`현재가는 20일선(${won(ma20)}원)보다 ${price >= ma20 ? '<b class="up">위</b>에 있어요' : '<b class="down">아래</b>에 있어요'}.`);
+    }
+    // 3) 수급
+    const f5 = flows(d.investors || [], 5);
+    if (f5.f > 0 && f5.i > 0) out.push(`최근 5일 <b>외국인·기관이 둘 다 사는 중</b>이에요 — 수급이 좋다고 보기도 해요.`);
+    else if (f5.f < 0 && f5.i < 0) out.push(`최근 5일 <b>외국인·기관이 둘 다 파는 중</b>이에요 — 수급이 약하다고 보기도 해요.`);
+    else out.push(`최근 5일 외국인·기관 <b>수급이 엇갈려요</b>(한쪽은 사고 한쪽은 팜). 둘 다 같은 방향이면 힘이 더 실린다고 보기도 해요.`);
+    // 4) RSI
+    if (r != null) {
+      if (r >= 70) out.push(`RSI는 <b>${Math.round(r)}</b>로 <b class="down">70 이상(과매수)</b> 구간이에요 — 단기 과열로 보기도 해요.`);
+      else if (r <= 30) out.push(`RSI는 <b>${Math.round(r)}</b>로 <b class="up">30 이하(과매도)</b> 구간이에요 — 단기 낙폭과대라 반등을 보기도 해요.`);
+      else out.push(`RSI는 <b>${Math.round(r)}</b>로 중간 구간(30~70)이에요.`);
+    }
+    out.push(`<span class="chk-note">위 설명은 <b>과거 기록으로 본 참고</b>일 뿐, 앞으로의 가격을 알려주는 게 아니에요. 매수·매도 권유가 아니며 <b>최종 판단과 책임은 본인</b>에게 있어요.</span>`);
+    return `<ul class="chk-ul">${out.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  }
   function futureDates(lastStr, n) { const out = [], d = new Date(lastStr + 'T00:00:00'); while (out.length < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w === 0 || w === 6) continue; out.push(d.toISOString().slice(0, 10)); } return out; }
 
   let lcP = null; const ensureLC = () => window.LightweightCharts ? Promise.resolve() : (lcP ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/vendor/lightweight-charts-4.2.3.js'; s.onload = ok; s.onerror = () => { lcP = null; no(); }; document.head.appendChild(s); }));
@@ -112,6 +142,8 @@
     $('chk-box').innerHTML = `<p class="chk-big">${won(boxB)} ~ ${won(boxT)}원</p>
       <p class="chk-mini">가까운 <b style="color:var(--down)">저항 ${L.res[0] ? won(L.res[0].p) + '원 (' + sgn(pct(L.res[0].p, price)) + ')' : '없음'}</b> · <b style="color:var(--up)">지지 ${L.sup[0] ? won(L.sup[0].p) + '원 (' + sgn(pct(L.sup[0].p, price)) + ')' : '없음'}</b></p>
       <p class="chk-note">이 구간 안에서 오르내리는 경우가 많았어요(박스권). 위를 뚫으면 강세, 아래를 깨면 약세로 보기도 해요.</p>`;
+    // 쉬운 해설(현재 상황)
+    $('chk-explain').innerHTML = explain(d, price, boxT, boxB, L);
     // 수급
     const f5 = flows(d.investors || [], 5), f20 = flows(d.investors || [], 20);
     const badge = (v) => `<b class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${shares(v)}</b> <small>${v > 0 ? '순매수' : v < 0 ? '순매도' : '-'}</small>`;
