@@ -80,7 +80,7 @@
     chart = ch;
     const recent = d.candles.slice(-110);
     const L = levels(d.candles), price = L.price, lastT = recent.at(-1).t;
-    const F = 22, fut = futureDates(lastT, F);
+    const F = 16, fut = futureDates(lastT, F);
     const boxTop = L.res[0] ? L.res[0].p : price * 1.05, boxBot = L.sup[0] ? L.sup[0].p : price * 0.95;
     const allT = [...recent.map(x => x.t), ...fut];
     const futSet = new Set(fut);
@@ -123,11 +123,11 @@
       effDir = (fcDir === 'up' || fcDir === 'side' || fcDir === 'down') ? fcDir : lean;
       // 선택 방향으로 향하는 예시 캔들(한국식 빨강↑/파랑↓, 반투명=예시). 박스권 안으로 제한.
       const target = effDir === 'up' ? boxTop : effDir === 'down' ? stop : price;
-      const amp = Math.max(price * 0.006, 1), loB = boxBot * 0.985, hiB = boxTop * 1.015;
+      const amp = Math.max(price * 0.009, 1), loB = boxBot * 0.985, hiB = boxTop * 1.015;
       let prev = price; const fc = [];
       for (let i = 0; i < F; i++) { const p = (i + 1) / F; let c = price + (target - price) * p + amp * Math.sin(i * 0.9) * 0.5; c = Math.max(loB, Math.min(hiB, c)); const o = prev, hh = Math.max(o, c) + amp * 0.6, ll = Math.min(o, c) - amp * 0.6; fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c; }
       if (effDir === 'down') candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: false, title: '손절(예시)' });
-      const fser = ch.addCandlestickSeries({ upColor: 'rgba(224,49,49,0.6)', downColor: 'rgba(25,113,194,0.6)', borderUpColor: 'rgba(224,49,49,0.85)', borderDownColor: 'rgba(25,113,194,0.85)', wickUpColor: 'rgba(224,49,49,0.7)', wickDownColor: 'rgba(25,113,194,0.7)', priceLineVisible: false, lastValueVisible: false });
+      const fser = ch.addCandlestickSeries({ upColor: 'rgba(224,49,49,0.72)', downColor: 'rgba(25,113,194,0.72)', borderUpColor: '#e03131', borderDownColor: '#1971c2', wickUpColor: 'rgba(224,49,49,0.8)', wickDownColor: 'rgba(25,113,194,0.8)', priceLineVisible: false, lastValueVisible: false });
       // 애니메이션: 캔들이 왼→오른쪽으로 쭉 나타남 → 몇 번 깜빡 → 멈춤. 모션 최소화면 바로 전체 표시.
       const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
       if (reduce) { try { fser.setData(fc); } catch {} }
