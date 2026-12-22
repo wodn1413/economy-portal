@@ -69,20 +69,20 @@
 
     // 애널리스트 코멘트(흐르는 문장)
     const comment = [
-      `<b>${esc(d.name)}</b>은(는) 현재 20일선 ${ma20 ? won(ma20) + '원' : '-'}·60일선 ${ma60 ? won(ma60) + '원' : '-'}의 <b>${up20 ? '정배열' : '역배열'}</b> 흐름에서 <b>${posPhrase}</b>에 위치해 있습니다.`,
-      `수급은 최근 5일 ${suPhrase} 구간이며${st.n > 1 ? ` (합산 기준 ${st.n}일 연속 ${st.dir > 0 ? '순매수' : '순매도'})` : ''}, 거래량은 20일 평균의 <b>${volRatio.toFixed(1)}배</b>로 ${volPhrase}입니다.`,
-      `모멘텀은 MACD <b>${macdGolden ? '골든(개선)' : '데드(약화)'}</b>, RSI <b>${r != null ? Math.round(r) : '-'}(${rsiState})</b>, 20일선 이격도 <b>${dis ? dis.toFixed(1) : '-'}%</b>, 52주 가격위치 <b>${Math.round(pos52)}%</b>로 요약됩니다.`,
-      `기술적으로는 ${boxTop ? `저항 <b>${won(boxTop)}원</b> 돌파` : '최근 고점 회복'}와 ${boxBot ? `지지 <b>${won(boxBot)}원</b> 유지` : '최근 저점 방어'} 여부가 방향의 1차 분수령으로 판단됩니다.`,
-      `종합하면 현재 데이터는 <b>${lean}</b> 쪽에 가깝습니다(강세 ${bull} · 약세 ${bear}). 다만 이는 과거 자료 기준 참고 판단일 뿐, 향후 가격을 보장하지 않습니다.`
+      `<b>${esc(d.name)}</b>은(는) 지금 20일 평균선 ${ma20 ? won(ma20) + '원' : '-'}·60일 평균선 ${ma60 ? won(ma60) + '원' : '-'}이 만든 <b>${up20 ? '정배열(짧은 평균이 위 → 상승 흐름)' : '역배열(짧은 평균이 아래 → 약세 흐름)'}</b> 속에서 <b>${posPhrase}</b>에 있습니다.`,
+      `수급(외국인·기관이 사고파는 흐름)은 최근 5일 ${suPhrase} 모습이며${st.n > 1 ? ` (합산 기준 ${st.n}일 연속 ${st.dir > 0 ? '순매수' : '순매도'})` : ''}, 거래량은 평소(20일 평균)의 <b>${volRatio.toFixed(1)}배</b>로 ${volPhrase}입니다.`,
+      `흐름의 힘을 보면, 단기·장기 평균의 힘 차이(MACD)는 <b>${macdGolden ? '좋아지는 쪽' : '약해지는 쪽'}</b>, 과열·침체 정도(RSI)는 <b>${r != null ? Math.round(r) : '-'}</b>로 <b>${rsiState}</b>이고, 현재가는 20일 평균 대비 <b>${dis ? sgn(dis - 100) : '-'}</b> 수준, 최근 1년 가격 범위에서는 <b>${Math.round(pos52)}% 지점</b>에 있습니다.`,
+      `쉽게 말하면, ${boxTop ? `저항선 <b>${won(boxTop)}원</b>을 넘어서는지` : '최근 고점을 다시 넘는지'}와 ${boxBot ? `지지선 <b>${won(boxBot)}원</b>을 지키는지` : '최근 저점을 지키는지'}가 앞으로 방향을 가르는 <b>중요한 갈림길</b>이에요(한쪽을 확실히 넘으면 그쪽으로 분위기가 실린다고 보기도 해요).`,
+      `정리하면 지금 데이터는 <b>${lean}</b> 쪽에 가깝습니다(강세 요인 ${bull}개 · 약세 요인 ${bear}개). 다만 이는 과거 기록으로 본 참고일 뿐, 앞으로의 가격을 보장하지는 않아요.`
     ].join(' ');
 
     // 섹션들
     const tech = [
-      `추세(이평): 20일 ${ma20 ? won(ma20) : '-'} / 60일 ${ma60 ? won(ma60) : '-'} / 120일 ${ma120 ? won(ma120) : '-'}원 → ${up20 ? pill('정배열', 'good') : pill('역배열', 'bad')}`,
-      `모멘텀: MACD ${macdGolden ? pill('골든', 'good') : pill('데드', 'bad')} · RSI <b>${r != null ? Math.round(r) : '-'}</b> ${r == null ? '' : r >= 70 ? pill('과매수', 'bad') : r <= 30 ? pill('과매도', 'good') : pill('중립', 'warn')}`,
-      `이격도(20일선 대비): <b>${dis ? dis.toFixed(1) : '-'}%</b> ${dis && dis >= 110 ? pill('과열권', 'bad') : dis && dis <= 92 ? pill('이격 과대', 'good') : pill('정상', 'warn')}`,
-      `변동성(최근 20일 일평균): <b>${volat.toFixed(1)}%</b> · 52주 위치 <b>${Math.round(pos52)}%</b> (고점 ${won(hi)} / 저점 ${won(lo)})`,
-      `지지·저항: 저항 ${res[0] ? `<b style="color:var(--down)">${won(res[0].p)}원</b> (${sgn(pct(res[0].p, price))})` : '없음'} · 지지 ${sup[0] ? `<b style="color:var(--up)">${won(sup[0].p)}원</b> (${sgn(pct(sup[0].p, price))})` : '없음'}`
+      `추세 <small>(평균선 줄세우기)</small>: 20일 ${ma20 ? won(ma20) : '-'} / 60일 ${ma60 ? won(ma60) : '-'} / 120일 ${ma120 ? won(ma120) : '-'}원 → ${up20 ? pill('정배열', 'good') : pill('역배열', 'bad')} <small>(짧은 평균이 긴 평균 ${up20 ? '위=상승 신호' : '아래=약세 신호'})</small>`,
+      `힘(모멘텀): MACD ${macdGolden ? pill('개선', 'good') : pill('약화', 'bad')} <small>(단기·장기 평균 힘 차이)</small> · RSI <b>${r != null ? Math.round(r) : '-'}</b> ${r == null ? '' : r >= 70 ? pill('과매수', 'bad') : r <= 30 ? pill('과매도', 'good') : pill('중립', 'warn')} <small>(과열·침체 정도)</small>`,
+      `이격도 <small>(현재가가 20일 평균에서 떨어진 정도)</small>: <b>${dis ? dis.toFixed(1) : '-'}%</b> ${dis && dis >= 110 ? pill('과열권', 'bad') : dis && dis <= 92 ? pill('바닥권', 'good') : pill('정상', 'warn')}`,
+      `변동성 <small>(하루 평균 등락폭)</small>: <b>${volat.toFixed(1)}%</b> · 1년 중 가격 위치 <b>${Math.round(pos52)}%</b> <small>(고점 ${won(hi)} / 저점 ${won(lo)})</small>`,
+      `지지·저항 <small>(과거에 자주 멈췄던 가격대)</small>: 저항 ${res[0] ? `<b style="color:var(--down)">${won(res[0].p)}원</b> (${sgn(pct(res[0].p, price))})` : '없음'} · 지지 ${sup[0] ? `<b style="color:var(--up)">${won(sup[0].p)}원</b> (${sgn(pct(sup[0].p, price))})` : '없음'}`
     ];
     const lastF = inv.at(-1);
     const supply = [
