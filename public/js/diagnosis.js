@@ -107,7 +107,7 @@
             <div class="diag-price">${won(price)}원 <b class="${chg >= 0 ? 'up' : 'down'}">${sgn(chg)}</b></div></div>
           <div class="diag-spark">${spark(cl.slice(-60))}<small>최근 60일</small></div>
         </div>
-        <div class="diag-verdict ${leanCls}"><b>종합 판정: ${lean}</b> <span>· 강세 요인 ${bull} · 약세 요인 ${bear}</span></div>
+        <div class="diag-verdict ${leanCls}"><b>자동 신호 요약: ${lean}</b> <span>· 강세 요인 ${bull} · 약세 요인 ${bear}</span><small class="diag-dis">※ 지표로 자동 계산한 참고 신호일 뿐, 매수·매도 추천이 아니며 최종 투자 판단과 책임은 본인에게 있습니다.</small></div>
       </div>
       <div class="panel-card diag-comment"><h3>🧑‍💼 애널리스트 코멘트</h3><p>${comment}</p></div>
       <div class="diag-grid">
