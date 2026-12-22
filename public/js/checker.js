@@ -121,7 +121,7 @@
         full: [{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (s.target - price) * ((i + 1) / F) }))],
         ls: ch.addLineSeries({ color: s.color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false })
       }));
-      candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
+      candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: false, title: '손절(예시)' });
       // 애니메이션: 경로가 왼→오른쪽으로 쭉 그려짐 → 몇 번 깜빡 → 멈춤. 모션 최소화면 바로 전체 표시.
       const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
       if (reduce) { S.forEach(o => { try { o.ls.setData(o.full); } catch {} }); }
@@ -134,7 +134,9 @@
       }
     }
     const total = recent.length + F;
-    try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
+    // 화면이 좁으면 최근 봉을 적게 보여 캔들을 더 굵고 선명하게(모바일 가독성)
+    const visBars = el.clientWidth < 420 ? 38 : el.clientWidth < 680 ? 48 : 60;
+    try { ch.timeScale().setVisibleLogicalRange({ from: Math.max(0, recent.length - visBars), to: total + 1 }); } catch {}
     // 마우스(손가락) 올린 날의 종가·등락·외국인/기관
     const closeMap = new Map(recent.map((x, i) => [x.t, i])), invMap = new Map((d.investors || []).map(x => [x.t, x])), hv = $('chk-hover');
     const hoverHTML = t => { const idx = closeMap.get(t); if (idx === undefined) return ''; const c = recent[idx], prev = idx > 0 ? recent[idx - 1].c : c.c, ch2 = pct(c.c, prev), f = invMap.get(t);
