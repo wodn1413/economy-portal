@@ -116,9 +116,9 @@
       path(boxTop, '47,158,68');   // 상승 경로(초록)
       path(stop, '232,89,12');     // 하락 경로(주황)
       candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
-      // 예상 경로 점선 깜빡임(은은하게). 모션 최소화 설정이면 그대로 둠.
+      // 예상 경로 점선 깜빡임: 선을 보였다 숨겼다 반복(확실히 다시 그려짐). 모션 최소화 설정이면 켜둠.
       const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-      if (!reduce) { let on = true; fcTimer = setInterval(() => { on = !on; const a = on ? 1 : 0.18; made.forEach(m => { try { m.ls.applyOptions({ color: `rgba(${m.rgb},${a})` }); } catch {} }); }, 560); }
+      if (!reduce) { let on = true; fcTimer = setInterval(() => { on = !on; made.forEach(m => { try { m.ls.applyOptions({ visible: on, color: on ? `rgb(${m.rgb})` : `rgba(${m.rgb},0.15)` }); } catch {} }); }, 620); }
     }
     const total = recent.length + F;
     try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
