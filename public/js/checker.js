@@ -34,13 +34,15 @@
   function fcOn() { try { return localStorage.getItem('chk-fc') !== '0'; } catch { return true; } } // 기본 켜짐
 
   function drawChart(d) {
-    const el = $('chk-chart'); if (!window.LightweightCharts) { el.innerHTML = '<p class="empty" style="color:#8fb6a6">차트를 불러오지 못했습니다.</p>'; return; }
+    const el = $('chk-chart'); if (!window.LightweightCharts) { el.innerHTML = '<p class="empty">차트를 불러오지 못했습니다.</p>'; return; }
     if (chart) { chart.remove(); chart = null; }
     el.innerHTML = '';
+    const cs = getComputedStyle(document.documentElement), cv = (n, f) => (cs.getPropertyValue(n).trim() || f);
+    const bg = cv('--surface', '#ffffff'), ink = cv('--ink', '#1e2a3a'), muted = cv('--muted', '#5a6b63'), line = cv('--line', '#e3e8ee');
     const LC = window.LightweightCharts;
     const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight,
-      layout: { background: { color: '#0b1310' }, textColor: '#9fb3a9', fontFamily: 'Pretendard Variable, sans-serif', fontSize: 12, attributionLogo: false },
-      grid: { vertLines: { visible: false }, horzLines: { color: '#17241d' } },
+      layout: { background: { color: bg }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif', fontSize: 12, attributionLogo: false },
+      grid: { vertLines: { visible: false }, horzLines: { color: line } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.08 } },
       timeScale: { borderVisible: false, rightOffset: 2 },
       localization: { locale: 'ko-KR', priceFormatter: p => won(p) }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
@@ -50,35 +52,40 @@
     const F = 22, fut = futureDates(lastT, F);
     const boxTop = L.res[0] ? L.res[0].p : price * 1.05, boxBot = L.sup[0] ? L.sup[0].p : price * 0.95;
     const allT = [...recent.map(x => x.t), ...fut];
-    // 박스권 음영(캔들보다 먼저 만들어 뒤에 깔림): 가까운 지지~저항 사이를 옅게 채움
-    const band = ch.addBaselineSeries({ baseValue: { type: 'price', price: boxBot }, topFillColor1: 'rgba(47,230,163,.09)', topFillColor2: 'rgba(47,230,163,.09)', bottomFillColor1: 'transparent', bottomFillColor2: 'transparent', topLineColor: 'transparent', bottomLineColor: 'transparent', lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+    const futSet = new Set(fut);
+    // 미래(아직 오지 않은) 구간을 옅은 회색으로 꽉 채워 '진짜 차트'와 구분
+    const fh = ch.addHistogramSeries({ priceScaleId: 'fh', color: 'rgba(120,130,140,.1)', lastValueVisible: false, priceLineVisible: false });
+    ch.priceScale('fh').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
+    fh.setData(allT.map(t => futSet.has(t) ? { time: t, value: 1 } : { time: t }));
+    // 박스권 음영: 가까운 지지~저항 사이를 옅게 채움
+    const band = ch.addBaselineSeries({ baseValue: { type: 'price', price: boxBot }, topFillColor1: 'rgba(0,136,63,.08)', topFillColor2: 'rgba(0,136,63,.08)', bottomFillColor1: 'transparent', bottomFillColor2: 'transparent', topLineColor: 'transparent', bottomLineColor: 'transparent', lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
     band.setData(allT.map(t => ({ time: t, value: boxTop })));
-    const candle = ch.addCandlestickSeries({ upColor: '#2fe6a3', downColor: '#ff5b6e', borderUpColor: '#2fe6a3', borderDownColor: '#ff5b6e', wickUpColor: '#2fe6a3', wickDownColor: '#ff5b6e', priceLineVisible: false });
-    // 실제 캔들 + 미래 빈칸(whitespace)로 오른쪽에 '아직 오지 않은' 공간을 만듦
+    // 일봉 캔들(한국식: 상승 빨강 / 하락 파랑) — 진짜 증권사 차트처럼
+    const candle = ch.addCandlestickSeries({ upColor: '#e03131', downColor: '#1971c2', borderUpColor: '#e03131', borderDownColor: '#1971c2', wickUpColor: '#e03131', wickDownColor: '#1971c2', priceLineVisible: false });
     candle.setData([...recent.map(x => ({ time: x.t, open: x.o, high: x.h, low: x.l, close: x.c })), ...fut.map(t => ({ time: t }))]);
-    candle.setMarkers([{ time: lastT, position: 'belowBar', color: '#cfe7dc', shape: 'arrowUp', text: '지금' }]);
+    candle.setMarkers([{ time: lastT, position: 'belowBar', color: ink, shape: 'arrowUp', text: '지금' }]);
     // 지지·저항선
-    L.res.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#ff6b7d', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `저항${L.res.length > 1 ? i + 1 : ''}` }));
-    L.sup.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#2fe6a3', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `지지${L.sup.length > 1 ? i + 1 : ''}` }));
+    L.res.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#e8590c', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `저항${L.res.length > 1 ? i + 1 : ''}` }));
+    L.sup.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#2b8a3e', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `지지${L.sup.length > 1 ? i + 1 : ''}` }));
     // 예상 경로(참고용 예시): 켰을 때만. 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지, 점선
     if (fcOn()) {
       const stop = boxBot * 0.975;
       const path = (target, color) => { const ls = ch.addLineSeries({ color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
         ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); };
-      path(boxTop, 'rgba(47,230,163,.85)');
-      path(stop, 'rgba(255,150,80,.8)');
-      candle.createPriceLine({ price: stop, color: '#ffa050', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
+      path(boxTop, '#2f9e44');
+      path(stop, '#e8590c');
+      candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
     }
     const total = recent.length + F;
     try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
     // 범례
-    $('chk-legend').innerHTML = `<span><i class="dash" style="border-color:#2fe6a3"></i>지지선</span><span><i class="dash" style="border-color:#ff6b7d"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로(예시)</span>' : ''}<span class="chk-now-lbl">◼ 오른쪽 어두운 칸 = 아직 오지 않은 미래</span>`;
+    $('chk-legend').innerHTML = `<span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로(예시)</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
     return { L, price, boxTop, boxBot };
   }
 
   function render(d) {
     $('chk-main').hidden = false;
-    $('chk-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)}</small>`;
+    $('chk-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)} · 일봉</small>`;
     const price = d.candles.at(-1).c, prev = d.candles.at(-2)?.c || price, ch = pct(price, prev);
     $('chk-price').innerHTML = `${won(price)}원 <b class="${ch >= 0 ? 'up' : 'down'}">${sgn(ch)}</b>`;
     const info = drawChart(d) || {};
