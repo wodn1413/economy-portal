@@ -1,96 +1,139 @@
-// 주식검사기 전용 추가 화면: '예상 경로·손절 참고'를 '선택(토글)'으로만 보여줌.
-// 예측이 아니라 과거 지지·저항으로 만든 참고용 예시이며, 회원에게만 보임. (analysis.js 가 데이터를 넘겨줌)
+// 주식검사기(예측기): 종목을 넣으면 지지·저항·박스권·수급을 찍고, 차트 오른쪽 빈(미래) 공간에 예상 경로(참고용 예시)를 그림.
+// '예상 경로'는 앞으로를 맞히는 예측이 아니라 과거 지지·저항으로 그린 예시이며, 매수·매도 권유가 아님.
 (() => {
   'use strict';
-  const box = document.getElementById('checker-extra');
-  if (!box) return;
-  const KEY = 'chk-forecast-on';
+  if (document.body.dataset.page !== 'checker') return;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const won = n => Math.round(n).toLocaleString('ko-KR');
   const pct = (a, b) => ((a / b - 1) * 100);
   const sgn = n => (n > 0 ? '+' : '') + (Math.round(n * 10) / 10).toFixed(1) + '%';
-  let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch {}
-  let drawn = []; // 차트에 그린 priceLine
-  let series = []; // 차트에 추가한 선
+  const shares = n => { const a = Math.abs(n); const s = a >= 1e4 ? (Math.round(a / 1e3) / 10).toLocaleString('ko-KR') + '만' : a.toLocaleString('ko-KR'); return (n > 0 ? '+' : n < 0 ? '-' : '') + s + '주'; };
+  const POPULAR = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['005380', '현대차'], ['373220', 'LG에너지솔루션'], ['000270', '기아'], ['035420', 'NAVER'], ['035720', '카카오'], ['247540', '에코프로비엠']];
 
-  function futureDates(lastStr, n) {
-    const out = []; const d = new Date(lastStr + 'T00:00:00');
-    while (out.length < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w === 0 || w === 6) continue; out.push(d.toISOString().slice(0, 10)); }
-    return out;
+  let chart = null, cache = {}, current = '', timer = 0;
+
+  // ── 지지·저항(최근 120일 고·저점을 ±2%로 묶어 자주 닿은 가격대) ──
+  function levels(candles) {
+    const C = candles.slice(-120), W = 5, piv = [], price = candles.at(-1).c;
+    for (let i = W; i < C.length - W; i++) { const w = C.slice(i - W, i + W + 1);
+      if (C[i].h === Math.max(...w.map(x => x.h))) piv.push({ p: C[i].h });
+      if (C[i].l === Math.min(...w.map(x => x.l))) piv.push({ p: C[i].l }); }
+    const cl = [];
+    piv.sort((a, b) => a.p - b.p).forEach(x => { const c = cl.find(c => Math.abs(x.p / c.p - 1) <= 0.02); if (c) { c.n++; c.sum += x.p; c.p = c.sum / c.n; } else cl.push({ p: x.p, sum: x.p, n: 1 }); });
+    const near = (a, b) => Math.abs(a.p / price - 1) - Math.abs(b.p / price - 1);
+    const res = cl.filter(c => c.p > price * 1.005).sort((a, b) => b.n - a.n || near(a, b)).slice(0, 2).sort((a, b) => a.p - b.p);
+    const sup = cl.filter(c => c.p < price * 0.995).sort((a, b) => b.n - a.n || near(a, b)).slice(0, 2).sort((a, b) => b.p - a.p);
+    return { res, sup, price };
   }
-  function clearDraw() {
-    const C = window.__CHK;
-    if (C && C.candle) drawn.forEach(l => { try { C.candle.removePriceLine(l); } catch {} });
-    if (C && C.chart) series.forEach(s => { try { C.chart.removeSeries(s); } catch {} });
-    drawn = []; series = [];
-  }
-  function scenario(C) {
-    const price = C.price, L = C.levels || { res: [], sup: [] };
-    const nearRes = L.res && L.res.length ? L.res[0].p : price * 1.05;
-    const nearSup = L.sup && L.sup.length ? L.sup[0].p : price * 0.95;
-    const stop = nearSup * 0.975; // 지지선 약 2.5% 아래(참고 손절선 예시)
-    let net = 0; const inv = C.investors.slice(-20);
-    inv.forEach(x => { net += (x.foreign || 0) + (x.institution || 0); });
-    return { price, nearRes, nearSup, stop, net };
-  }
-  function drawForecast(C) {
-    clearDraw();
-    if (!C.member || !window.LightweightCharts || !C.candle) return;
-    const s = scenario(C), F = 14, last = C.candles.at(-1).t, fut = futureDates(last, F);
-    // 참고 손절선
-    try { drawn.push(C.candle.createPriceLine({ price: s.stop, color: '#e8590c', lineWidth: 2, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' })); } catch {}
-    // 예상 경로(예시) — 상승 시 가까운 저항까지 / 하락 시 참고 손절선까지, 점선 2줄
-    const path = (target, color) => {
-      try {
-        const ls = C.chart.addLineSeries({ color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        ls.setData([{ time: last, value: s.price }, ...fut.map((t, i) => ({ time: t, value: s.price + (target - s.price) * ((i + 1) / F) }))]);
-        series.push(ls);
-      } catch {}
-    };
-    path(s.nearRes, 'rgba(47,230,163,.75)');
-    path(s.stop, 'rgba(232,89,12,.65)');
-    // 미래 구간이 보이도록 화면 범위를 살짝 넓힘
-    try { const n = C.candles.length; C.chart.timeScale().setVisibleLogicalRange({ from: n - 70, to: n + F + 2 }); } catch {}
-  }
-  function panel(C) {
-    const locked = !C.member;
-    const toggle = `<button type="button" id="chk-toggle" class="chk-toggle${on ? ' is-on' : ''}" aria-pressed="${on}">🔮 예상 경로·손절 참고 ${on ? '끄기' : '보기'} <small>(예측 아님)</small></button>`;
-    if (locked) {
-      box.innerHTML = `<div class="panel-card chk-panel"><h2 class="chk-h">🔮 예상 경로·손절 참고</h2>
-        <p class="chk-lock">회원 전용이에요. 무료로 가입하면 가까운 지지·저항을 바탕으로 한 <b>예상 경로(예시)</b>와 <b>참고 손절선</b>을 볼 수 있어요.</p>
-        <button type="button" class="btn" onclick="window.showSignIn&&showSignIn('signup')">무료로 가입하고 보기 →</button></div>`;
-      return;
+  function flows(inv, days) { const F = inv.slice(-days); return { f: F.reduce((s, x) => s + (x.foreign || 0), 0), i: F.reduce((s, x) => s + (x.institution || 0), 0) }; }
+  function futureDates(lastStr, n) { const out = [], d = new Date(lastStr + 'T00:00:00'); while (out.length < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w === 0 || w === 6) continue; out.push(d.toISOString().slice(0, 10)); } return out; }
+
+  let lcP = null; const ensureLC = () => window.LightweightCharts ? Promise.resolve() : (lcP ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/vendor/lightweight-charts-4.2.3.js'; s.onload = ok; s.onerror = () => { lcP = null; no(); }; document.head.appendChild(s); }));
+
+  function fcOn() { try { return localStorage.getItem('chk-fc') !== '0'; } catch { return true; } } // 기본 켜짐
+
+  function drawChart(d) {
+    const el = $('chk-chart'); if (!window.LightweightCharts) { el.innerHTML = '<p class="empty" style="color:#8fb6a6">차트를 불러오지 못했습니다.</p>'; return; }
+    if (chart) { chart.remove(); chart = null; }
+    el.innerHTML = '';
+    const LC = window.LightweightCharts;
+    const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight,
+      layout: { background: { color: '#0b1310' }, textColor: '#9fb3a9', fontFamily: 'Pretendard Variable, sans-serif', fontSize: 12, attributionLogo: false },
+      grid: { vertLines: { visible: false }, horzLines: { color: '#17241d' } },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.08 } },
+      timeScale: { borderVisible: false, rightOffset: 2 },
+      localization: { locale: 'ko-KR', priceFormatter: p => won(p) }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
+    chart = ch;
+    const recent = d.candles.slice(-110);
+    const L = levels(d.candles), price = L.price, lastT = recent.at(-1).t;
+    const F = 22, fut = futureDates(lastT, F);
+    const boxTop = L.res[0] ? L.res[0].p : price * 1.05, boxBot = L.sup[0] ? L.sup[0].p : price * 0.95;
+    const allT = [...recent.map(x => x.t), ...fut];
+    // 박스권 음영(캔들보다 먼저 만들어 뒤에 깔림): 가까운 지지~저항 사이를 옅게 채움
+    const band = ch.addBaselineSeries({ baseValue: { type: 'price', price: boxBot }, topFillColor1: 'rgba(47,230,163,.09)', topFillColor2: 'rgba(47,230,163,.09)', bottomFillColor1: 'transparent', bottomFillColor2: 'transparent', topLineColor: 'transparent', bottomLineColor: 'transparent', lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
+    band.setData(allT.map(t => ({ time: t, value: boxTop })));
+    const candle = ch.addCandlestickSeries({ upColor: '#2fe6a3', downColor: '#ff5b6e', borderUpColor: '#2fe6a3', borderDownColor: '#ff5b6e', wickUpColor: '#2fe6a3', wickDownColor: '#ff5b6e', priceLineVisible: false });
+    // 실제 캔들 + 미래 빈칸(whitespace)로 오른쪽에 '아직 오지 않은' 공간을 만듦
+    candle.setData([...recent.map(x => ({ time: x.t, open: x.o, high: x.h, low: x.l, close: x.c })), ...fut.map(t => ({ time: t }))]);
+    candle.setMarkers([{ time: lastT, position: 'belowBar', color: '#cfe7dc', shape: 'arrowUp', text: '지금' }]);
+    // 지지·저항선
+    L.res.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#ff6b7d', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `저항${L.res.length > 1 ? i + 1 : ''}` }));
+    L.sup.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#2fe6a3', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `지지${L.sup.length > 1 ? i + 1 : ''}` }));
+    // 예상 경로(참고용 예시): 켰을 때만. 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지, 점선
+    if (fcOn()) {
+      const stop = boxBot * 0.975;
+      const path = (target, color) => { const ls = ch.addLineSeries({ color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); };
+      path(boxTop, 'rgba(47,230,163,.85)');
+      path(stop, 'rgba(255,150,80,.8)');
+      candle.createPriceLine({ price: stop, color: '#ffa050', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
     }
-    const s = scenario(C);
-    const flow = s.net > 0 ? `<b class="up">순매수 우세</b>` : s.net < 0 ? `<b class="down">순매도 우세</b>` : `<b>중립</b>`;
-    box.innerHTML = `<div class="panel-card chk-panel">
-      <h2 class="chk-h">🔮 예상 경로·손절 참고</h2>
-      <p class="chk-sub">보고 싶을 때만 켜세요. 아래 값은 <b>과거 지지·저항으로 만든 참고용 예시</b>이고, 앞으로의 가격을 맞히는 게 아니에요.</p>
-      ${toggle}
-      <div class="chk-grid${on ? '' : ' is-hidden'}" id="chk-body">
-        <div class="chk-row"><span>현재가</span><b>${won(s.price)}원</b></div>
-        <div class="chk-row"><span>가까운 저항(위)</span><b>${won(s.nearRes)}원 <small>(${sgn(pct(s.nearRes, s.price))})</small></b></div>
-        <div class="chk-row"><span>가까운 지지(아래)</span><b>${won(s.nearSup)}원 <small>(${sgn(pct(s.nearSup, s.price))})</small></b></div>
-        <div class="chk-row"><span>참고 손절선(예시)</span><b class="down">${won(s.stop)}원 <small>(${sgn(pct(s.stop, s.price))})</small></b></div>
-        <div class="chk-row"><span>최근 20일 외국인·기관 수급</span>${flow}</div>
-        <div class="chk-mybuy"><label for="chk-buy">내가 산 가격(선택)</label>
-          <div class="chk-buy-row"><input id="chk-buy" type="number" inputmode="numeric" placeholder="예: 70000"><span id="chk-buy-out"></span></div></div>
-        <p class="chk-warn">⚠️ <b>예상 경로와 손절선은 예측이 아니라 참고용 예시</b>입니다. 상승 시 저항 부근, 하락 시 지지·손절선 부근을 보기도 한다는 <b>하나의 예시</b>일 뿐, 앞으로의 가격은 아무도 알 수 없습니다. <b>최종 판단과 책임은 본인에게 있으며, 매수·매도 권유가 아닙니다.</b></p>
-      </div></div>`;
-    const buy = document.getElementById('chk-buy'), out = document.getElementById('chk-buy-out');
-    if (buy) buy.addEventListener('input', () => {
-      const v = Number(buy.value); if (!v || v <= 0) { out.textContent = ''; return; }
-      const r = pct(s.price, v); out.innerHTML = `현재가는 내 가격보다 <b class="${r >= 0 ? 'up' : 'down'}">${sgn(r)}</b>`;
-    });
-    const tg = document.getElementById('chk-toggle');
-    if (tg) tg.addEventListener('click', () => {
-      on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch {}
-      if (!on) clearDraw();
-      if (window.__CHK) panel(window.__CHK); // on 이면 panel() 끝에서 한 번만 그림
-    });
-    if (on) drawForecast(C);
+    const total = recent.length + F;
+    try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
+    // 범례
+    $('chk-legend').innerHTML = `<span><i class="dash" style="border-color:#2fe6a3"></i>지지선</span><span><i class="dash" style="border-color:#ff6b7d"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로(예시)</span>' : ''}<span class="chk-now-lbl">◼ 오른쪽 어두운 칸 = 아직 오지 않은 미래</span>`;
+    return { L, price, boxTop, boxBot };
   }
-  // analysis.js 가 차트를 다시 그릴 때마다(검사기 페이지) 데이터가 넘어옴
-  window.addEventListener('checker:chart', () => { if (window.__CHK) panel(window.__CHK); });
-  // 회원 상태가 바뀌면 다시 그림
-  window.addEventListener('member-change', () => { if (window.__CHK) panel(window.__CHK); });
+
+  function render(d) {
+    $('chk-main').hidden = false;
+    $('chk-name').innerHTML = `${esc(d.name)} <small>${esc(d.code || current)}</small>`;
+    const price = d.candles.at(-1).c, prev = d.candles.at(-2)?.c || price, ch = pct(price, prev);
+    $('chk-price').innerHTML = `${won(price)}원 <b class="${ch >= 0 ? 'up' : 'down'}">${sgn(ch)}</b>`;
+    const info = drawChart(d) || {};
+    const L = info.L || levels(d.candles);
+    // 박스권
+    const boxT = info.boxTop, boxB = info.boxBot;
+    $('chk-box').innerHTML = `<p class="chk-big">${won(boxB)} ~ ${won(boxT)}원</p>
+      <p class="chk-mini">가까운 <b style="color:var(--down)">저항 ${L.res[0] ? won(L.res[0].p) + '원 (' + sgn(pct(L.res[0].p, price)) + ')' : '없음'}</b> · <b style="color:var(--up)">지지 ${L.sup[0] ? won(L.sup[0].p) + '원 (' + sgn(pct(L.sup[0].p, price)) + ')' : '없음'}</b></p>
+      <p class="chk-note">이 구간 안에서 오르내리는 경우가 많았어요(박스권). 위를 뚫으면 강세, 아래를 깨면 약세로 보기도 해요.</p>`;
+    // 수급
+    const f5 = flows(d.investors || [], 5), f20 = flows(d.investors || [], 20);
+    const badge = (v) => `<b class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${shares(v)}</b> <small>${v > 0 ? '순매수' : v < 0 ? '순매도' : '-'}</small>`;
+    $('chk-flow').innerHTML = `<div class="chk-flow-row"><span>최근 5일 외국인</span>${badge(f5.f)}</div>
+      <div class="chk-flow-row"><span>최근 5일 기관</span>${badge(f5.i)}</div>
+      <div class="chk-flow-row"><span>최근 20일 합계</span><b class="${(f20.f + f20.i) >= 0 ? 'up' : 'down'}">${(f20.f + f20.i) >= 0 ? '순매수 우세' : '순매도 우세'}</b></div>`;
+    // 예상 경로 설명
+    const stop = boxB * 0.975;
+    $('chk-scenario').innerHTML = `<div class="chk-flow-row"><span>상승 시나리오</span><b class="up">저항 ${won(boxT)}원 부근 (${sgn(pct(boxT, price))})</b></div>
+      <div class="chk-flow-row"><span>하락 시나리오</span><b class="down">지지 ${won(boxB)}원 (${sgn(pct(boxB, price))})</b></div>
+      <div class="chk-flow-row"><span>참고 손절선(예시)</span><b class="down">${won(stop)}원 (${sgn(pct(stop, price))})</b></div>
+      <p class="chk-note">⚠️ 둘 중 어디로 갈지는 <b>아무도 알 수 없어요.</b> 위 경로는 과거 지지·저항으로 그린 <b>참고용 예시</b>일 뿐, 매수·매도 권유가 아닙니다.</p>`;
+    // 내 매수가
+    const buy = $('chk-buy'), out = $('chk-buy-out');
+    if (buy) { buy.oninput = () => { const v = Number(buy.value); if (!v || v <= 0) { out.textContent = ''; return; } const r = pct(price, v); out.innerHTML = `현재가는 내 가격보다 <b class="${r >= 0 ? 'up' : 'down'}">${sgn(r)}</b>`; }; }
+  }
+
+  async function load(code, name) {
+    current = code; $('chk-status').textContent = `${name || code} 불러오는 중…`;
+    try {
+      if (!cache[code]) {
+        const res = await fetch('/.netlify/functions/stock-data?code=' + encodeURIComponent(code)); const d = await res.json();
+        if (!res.ok || !Array.isArray(d.candles) || d.candles.length < 30) throw new Error('load');
+        cache[code] = d;
+      }
+      await ensureLC(); if (current !== code) return;
+      $('chk-status').textContent = ''; render(cache[code]);
+      const u = new URL(location.href); u.searchParams.set('code', code); history.replaceState(null, '', u);
+      clearTimeout(timer); if (cache[code].quote?.status === 'OPEN') timer = setTimeout(() => !document.hidden && current === code && (delete cache[code], load(code, name)), 60e3);
+    } catch (e) { $('chk-status').textContent = `${name || code} 시세를 불러오지 못했어요. 상장 폐지됐거나 거래가 적은 종목일 수 있어요.`; }
+  }
+
+  // 검색 + 인기 종목
+  function chips() { $('chk-chips').innerHTML = `<span class="chk-qlabel">인기 종목</span>` + POPULAR.map(([c, n]) => `<button type="button" data-code="${c}" data-name="${esc(n)}">${esc(n)}</button>`).join(''); }
+  chips();
+  $('chk-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) load(b.dataset.code, b.dataset.name); });
+  const pick = s => load(s.code, s.name);
+  if (window.StockSearch) { const ss = StockSearch.attach($('chk-q'), $('chk-results'), pick);
+    $('chk-q-btn')?.addEventListener('click', async () => { await StockSearch.load().catch(() => {}); if (!ss.pickFirst()) $('chk-q').focus(); }); }
+  // 예상 경로 토글
+  $('chk-fc')?.addEventListener('click', () => { const on = !fcOn(); try { localStorage.setItem('chk-fc', on ? '1' : '0'); } catch {}
+    const b = $('chk-fc'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); b.firstChild.textContent = `🔮 예상 경로 ${on ? '끄기' : '보기'} `; if (cache[current]) render(cache[current]); });
+  if (!fcOn()) { const b = $('chk-fc'); b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); b.firstChild.textContent = '🔮 예상 경로 보기 '; }
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (cache[current]) render(cache[current]); }, 200); });
+
+  // 시작: 주소의 code 또는 삼성전자
+  const q = new URL(location.href).searchParams.get('code');
+  load(/^[0-9A-Za-z]{6}$/.test(q || '') ? q.toUpperCase() : '005930', '삼성전자');
 })();
