@@ -1125,3 +1125,13 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 .chk-scn-why{margin:0;padding-left:18px}
 .chk-scn-why li{font-size:.9rem;margin:3px 0;line-height:1.45}
 .chk-scn-why li.muted{color:var(--muted)}
+
+/* 주식검사기 예상 방향 캔들 선택 버튼 */
+.chk-dir{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.chk-dir-lbl{font-size:.82rem;color:var(--muted);margin-right:2px}
+.chk-dir-auto{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.chk-dirbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:.86rem;font-weight:700;cursor:pointer;color:var(--ink,#1e2a3a)}
+.chk-dirbtn[aria-pressed="true"]{border-color:transparent;color:#fff;background:#495057}
+.chk-dirbtn[data-dir="up"][aria-pressed="true"]{background:#e03131}
+.chk-dirbtn[data-dir="down"][aria-pressed="true"]{background:#1971c2}
+.chk-dirbtn[data-dir="side"][aria-pressed="true"]{background:#868e96}

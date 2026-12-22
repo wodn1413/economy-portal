@@ -11,7 +11,7 @@
   const shares = n => { const a = Math.abs(n); const s = a >= 1e4 ? (Math.round(a / 1e3) / 10).toLocaleString('ko-KR') + '만' : a.toLocaleString('ko-KR'); return (n > 0 ? '+' : n < 0 ? '-' : '') + s + '주'; };
   const POPULAR = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['005380', '현대차'], ['373220', 'LG에너지솔루션'], ['000270', '기아'], ['035420', 'NAVER'], ['035720', '카카오'], ['247540', '에코프로비엠']];
 
-  let chart = null, cache = {}, current = '', timer = 0, fcTimer = 0;
+  let chart = null, cache = {}, current = '', timer = 0, fcTimer = 0, fcDir = 'auto';
 
   // ── 지지·저항(최근 120일 고·저점을 ±2%로 묶어 자주 닿은 가격대) ──
   function levels(candles) {
@@ -108,29 +108,35 @@
     const vol = ch.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     ch.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     vol.setData(recent.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? 'rgba(224,49,49,.35)' : 'rgba(25,113,194,.35)') })));
-    // 예상 경로(참고용 예시): 켰을 때만. 방향을 셋(상승·횡보·하락)으로 나눠 부채꼴 경로선으로 제시.
-    // 각 경로가 오른쪽으로 쭉 그려진 뒤 몇 번 깜빡이고 멈춤. 어디로 갈지는 단정하지 않음(근거는 아래 패널).
+    // 예상 경로(참고용 예시): 켰을 때만. 선택한 방향(상승·횡보·하락)을 '예시 캔들'로 오른쪽에 쭉 그려 → 깜빡 → 멈춤.
+    // 기본 방향은 데이터(수급·추세)로 자동 선택하고, 사용자가 버튼으로 바꿀 수 있음. 어디로 갈지는 단정하지 않음(근거는 아래 패널).
+    let effDir = 'side';
     if (fcOn()) {
       const stop = boxBot * 0.975;
-      const scen = [
-        { target: boxTop, color: '#2f9e44' }, // 상승 → 저항
-        { target: price, color: '#868e96' },  // 횡보 → 현재가 유지
-        { target: stop, color: '#1971c2' }    // 하락 → 손절선
-      ];
-      const S = scen.map(s => ({
-        full: [{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (s.target - price) * ((i + 1) / F) }))],
-        ls: ch.addLineSeries({ color: s.color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false })
-      }));
-      candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: false, title: '손절(예시)' });
-      // 애니메이션: 경로가 왼→오른쪽으로 쭉 그려짐 → 몇 번 깜빡 → 멈춤. 모션 최소화면 바로 전체 표시.
+      // 데이터 기반 기본 방향(lean)
+      const invv = d.investors || [], g5 = flows(invv, 5), g20 = flows(invv, 20), closesA = recent.map(x => x.c);
+      const ma20v = closesA.length >= 20 ? closesA.slice(-20).reduce((a, b) => a + b, 0) / 20 : price;
+      const ma60v = closesA.length >= 60 ? closesA.slice(-60).reduce((a, b) => a + b, 0) / 60 : price;
+      let bull = 0, bear = 0;
+      [g5.f + g5.i, g20.f + g20.i, price - ma20v, ma20v - ma60v].forEach(v => { if (v > 0) bull++; else if (v < 0) bear++; });
+      const lean = bull > bear ? 'up' : bear > bull ? 'down' : 'side';
+      effDir = (fcDir === 'up' || fcDir === 'side' || fcDir === 'down') ? fcDir : lean;
+      // 선택 방향으로 향하는 예시 캔들(한국식 빨강↑/파랑↓, 반투명=예시). 박스권 안으로 제한.
+      const target = effDir === 'up' ? boxTop : effDir === 'down' ? stop : price;
+      const amp = Math.max(price * 0.006, 1), loB = boxBot * 0.985, hiB = boxTop * 1.015;
+      let prev = price; const fc = [];
+      for (let i = 0; i < F; i++) { const p = (i + 1) / F; let c = price + (target - price) * p + amp * Math.sin(i * 0.9) * 0.5; c = Math.max(loB, Math.min(hiB, c)); const o = prev, hh = Math.max(o, c) + amp * 0.6, ll = Math.min(o, c) - amp * 0.6; fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c; }
+      if (effDir === 'down') candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: false, title: '손절(예시)' });
+      const fser = ch.addCandlestickSeries({ upColor: 'rgba(224,49,49,0.6)', downColor: 'rgba(25,113,194,0.6)', borderUpColor: 'rgba(224,49,49,0.85)', borderDownColor: 'rgba(25,113,194,0.85)', wickUpColor: 'rgba(224,49,49,0.7)', wickDownColor: 'rgba(25,113,194,0.7)', priceLineVisible: false, lastValueVisible: false });
+      // 애니메이션: 캔들이 왼→오른쪽으로 쭉 나타남 → 몇 번 깜빡 → 멈춤. 모션 최소화면 바로 전체 표시.
       const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-      if (reduce) { S.forEach(o => { try { o.ls.setData(o.full); } catch {} }); }
+      if (reduce) { try { fser.setData(fc); } catch {} }
       else {
-        let i = 1, phase = 'reveal', on = true, cyc = 0, bt = 0;
+        let i = 0, phase = 'reveal', on = true, cyc = 0, bt = 0;
         fcTimer = setInterval(() => {
-          if (phase === 'reveal') { i++; S.forEach(o => { try { o.ls.setData(o.full.slice(0, Math.min(i, o.full.length))); } catch {} }); if (i >= F + 1) phase = 'blink'; }
-          else { bt++; if (bt % 3 === 0) { on = !on; S.forEach(o => { try { o.ls.applyOptions({ visible: on }); } catch {} }); if (on) cyc++; if (cyc >= 3) { S.forEach(o => { try { o.ls.applyOptions({ visible: true }); } catch {} }); clearInterval(fcTimer); fcTimer = 0; } } }
-        }, 110);
+          if (phase === 'reveal') { i++; try { fser.setData(fc.slice(0, i)); } catch {} if (i >= fc.length) phase = 'blink'; }
+          else { bt++; if (bt % 3 === 0) { on = !on; try { fser.applyOptions({ visible: on }); } catch {} if (on) cyc++; if (cyc >= 3) { try { fser.applyOptions({ visible: true }); } catch {} clearInterval(fcTimer); fcTimer = 0; } } }
+        }, 120);
       }
     }
     const total = recent.length + F;
@@ -145,8 +151,8 @@
     const lastT2 = recent.at(-1).t; if (hv) hv.innerHTML = hoverHTML(lastT2);
     ch.subscribeCrosshairMove(prm => { if (!hv) return; const t = typeof prm.time === 'string' ? prm.time : null; hv.innerHTML = (t && closeMap.has(t)) ? hoverHTML(t) : hoverHTML(lastT2); });
     // 범례
-    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dash" style="border-color:#2f9e44"></i>상승 경로</span><span><i class="dash" style="border-color:#868e96"></i>횡보</span><span><i class="dash" style="border-color:#1971c2"></i>하락 경로</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
-    return { L, price, boxTop, boxBot };
+    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="box" style="background:rgba(224,49,49,.4)"></i>예상 경로(예시 캔들)</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
+    return { L, price, boxTop, boxBot, dir: effDir };
   }
 
   function render(d) {
@@ -156,6 +162,17 @@
     $('chk-price').innerHTML = `${won(price)}원 <b class="${ch >= 0 ? 'up' : 'down'}">${sgn(ch)}</b>`;
     const info = drawChart(d) || {};
     const L = info.L || levels(d.candles);
+    // 예상 방향 버튼(선택 방향 캔들). 기본은 데이터 자동 선택(info.dir).
+    const dirEl = $('chk-dir');
+    if (dirEl) {
+      if (!fcOn()) { dirEl.innerHTML = ''; }
+      else {
+        const cur = info.dir || 'side';
+        const btn = (k, label) => `<button type="button" class="chk-dirbtn" data-dir="${k}"${cur === k ? ' aria-pressed="true"' : ''}>${label}</button>`;
+        dirEl.innerHTML = `<span class="chk-dir-lbl">예상 방향 캔들</span>${btn('up', '📈 상승')}${btn('side', '➡️ 횡보')}${btn('down', '📉 하락')}${fcDir === 'auto' ? '<span class="chk-dir-auto">자동</span>' : ''}`;
+        dirEl.querySelectorAll('.chk-dirbtn').forEach(b => b.onclick = () => { fcDir = b.dataset.dir; render(d); });
+      }
+    }
     // 박스권
     const boxT = info.boxTop, boxB = info.boxBot;
     $('chk-box').innerHTML = `<p class="chk-big">${won(boxB)} ~ ${won(boxT)}원</p>
