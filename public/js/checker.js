@@ -43,7 +43,7 @@
     const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight,
       layout: { background: { color: bg }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif', fontSize: 12, attributionLogo: false },
       grid: { vertLines: { visible: false }, horzLines: { color: line } },
-      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.08 } },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.26 } },
       timeScale: { borderVisible: false, rightOffset: 2 },
       localization: { locale: 'ko-KR', priceFormatter: p => won(p) }, crosshair: { mode: 0 }, handleScroll: { vertTouchDrag: false } });
     chart = ch;
@@ -67,6 +67,16 @@
     // 지지·저항선
     L.res.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#e8590c', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `저항${L.res.length > 1 ? i + 1 : ''}` }));
     L.sup.forEach((c, i) => candle.createPriceLine({ price: c.p, color: '#2b8a3e', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: `지지${L.sup.length > 1 ? i + 1 : ''}` }));
+    // 이동평균선(20·60일)
+    const sma = (a, n) => a.map((_, i) => i < n - 1 ? null : a.slice(i - n + 1, i + 1).reduce((x, y) => x + y, 0) / n);
+    const closes = recent.map(x => x.c);
+    const maLine = (arr, color) => { const ls = ch.addLineSeries({ color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      ls.setData(recent.map((x, i) => arr[i] == null ? null : { time: x.t, value: arr[i] }).filter(Boolean)); };
+    maLine(sma(closes, 20), '#f59f00'); maLine(sma(closes, 60), '#7048e8');
+    // 거래량 막대(아래)
+    const vol = ch.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    ch.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    vol.setData(recent.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? 'rgba(224,49,49,.35)' : 'rgba(25,113,194,.35)') })));
     // 예상 경로(참고용 예시): 켰을 때만. 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지, 점선
     if (fcOn()) {
       const stop = boxBot * 0.975;
@@ -78,8 +88,15 @@
     }
     const total = recent.length + F;
     try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
+    // 마우스(손가락) 올린 날의 종가·등락·외국인/기관
+    const closeMap = new Map(recent.map((x, i) => [x.t, i])), invMap = new Map((d.investors || []).map(x => [x.t, x])), hv = $('chk-hover');
+    const hoverHTML = t => { const idx = closeMap.get(t); if (idx === undefined) return ''; const c = recent[idx], prev = idx > 0 ? recent[idx - 1].c : c.c, ch2 = pct(c.c, prev), f = invMap.get(t);
+      return `<b>${t.replace(/-/g, '.')}</b> 종가 <b>${won(c.c)}원</b> <span class="${ch2 >= 0 ? 'up' : 'down'}">${sgn(ch2)}</span>`
+        + (f ? ` · 외국인 <b class="${f.foreign >= 0 ? 'up' : 'down'}">${shares(f.foreign)}</b> · 기관 <b class="${f.institution >= 0 ? 'up' : 'down'}">${shares(f.institution)}</b>` : ''); };
+    const lastT2 = recent.at(-1).t; if (hv) hv.innerHTML = hoverHTML(lastT2);
+    ch.subscribeCrosshairMove(prm => { if (!hv) return; const t = typeof prm.time === 'string' ? prm.time : null; hv.innerHTML = (t && closeMap.has(t)) ? hoverHTML(t) : hoverHTML(lastT2); });
     // 범례
-    $('chk-legend').innerHTML = `<span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로(예시)</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
+    $('chk-legend').innerHTML = `<span><i class="ln" style="background:#f59f00"></i>20일선</span><span><i class="ln" style="background:#7048e8"></i>60일선</span><span><i class="dash" style="border-color:#2b8a3e"></i>지지선</span><span><i class="dash" style="border-color:#e8590c"></i>저항선</span><span><i class="box"></i>박스권</span>${fcOn() ? '<span><i class="dot-g"></i>예상 경로(예시)</span>' : ''}<span class="chk-now-lbl">▦ 오른쪽 회색 칸 = 아직 오지 않은 미래</span>`;
     return { L, price, boxTop, boxBot };
   }
 

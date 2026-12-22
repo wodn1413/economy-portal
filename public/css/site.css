@@ -1065,3 +1065,7 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 .chk-flow-row b small{font-weight:600;font-size:11.5px;color:var(--muted);margin-left:3px}
 .chk-mybuy-card{padding:16px;margin-bottom:14px}
 .chk-mybuy-card label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.chk-hover{margin:0 0 8px;font-size:13px;color:var(--muted);min-height:20px}
+.chk-hover b{color:var(--ink);font-weight:800}
+.chk-hover .up{color:var(--up)} .chk-hover .down{color:var(--down)}
+.chk-legend .ln{display:inline-block;width:18px;height:3px;border-radius:2px}
