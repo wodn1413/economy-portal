@@ -1,5 +1,5 @@
-// 셀프 종목진단: 공개 시세·수급으로 '현재 상황 → 핵심 지표 → 지켜볼 것 → 방향 시나리오'를 리포트처럼 정리.
-// 예측(단정)이 아니라 '이러면 이렇게 보기도 한다'는 조건부 설명. 매수·매도 권유 아님.
+// 셀프 종목진단: 공개 시세·수급을 애널리스트 리포트처럼 정리(코멘트·기술적·수급·강점/리스크·시나리오).
+// 예측(단정)이 아니라 조건부 설명이며, 매수·매도 권유 아님. 투자 판단·책임은 본인.
 (() => {
   'use strict';
   if (document.body.dataset.page !== 'diagnosis') return;
@@ -27,62 +27,76 @@
   const flows = (inv, days) => { const F = inv.slice(-days); return { f: F.reduce((s, x) => s + (x.foreign || 0), 0), i: F.reduce((s, x) => s + (x.institution || 0), 0) }; };
   function rsi14(c, n = 14) { if (c.length < n + 1) return null; let g = 0, l = 0; for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; } g /= n; l /= n; let r = 100 - 100 / (1 + (l === 0 ? 100 : g / l)); for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + (d > 0 ? d : 0)) / n; l = (l * (n - 1) + (d < 0 ? -d : 0)) / n; r = 100 - 100 / (1 + (l === 0 ? 100 : g / l)); } return r; }
   const avg = (a, n) => a.length < n ? null : a.slice(-n).reduce((x, y) => x + y, 0) / n;
+  const ema = (a, n) => { const k = 2 / (n + 1); let e = a[0]; const o = [e]; for (let i = 1; i < a.length; i++) { e = a[i] * k + e * (1 - k); o.push(e); } return o; };
+  function suStreak(inv) { let n = 0, dir = 0; for (let i = inv.length - 1; i >= 0; i--) { const s = (inv[i].foreign || 0) + (inv[i].institution || 0), dd = s > 0 ? 1 : s < 0 ? -1 : 0; if (dd === 0) break; if (n === 0) { dir = dd; n = 1; } else if (dd === dir) n++; else break; } return { n, dir }; }
   function spark(vals) { if (vals.length < 2) return ''; const w = 150, h = 38, mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
     const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - ((v - mn) / r) * h).toFixed(1)}`).join(' ');
     const up = vals.at(-1) >= vals[0]; return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="diag-spark-svg"><polyline points="${pts}" fill="none" stroke="${up ? '#e03131' : '#1971c2'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`; }
   const pill = (txt, st) => `<span class="diag-pill ${st}">${txt}</span>`;
+  const ul = arr => `<ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul>`;
 
   function report(d) {
     const C = d.candles, cl = C.map(x => x.c), vols = C.map(x => x.v), price = cl.at(-1), prev = cl.at(-2) || price;
-    const chg = pct(price, prev), ma5 = avg(cl, 5), ma20 = avg(cl, 20), ma60 = avg(cl, 60);
+    const chg = pct(price, prev), ma5 = avg(cl, 5), ma20 = avg(cl, 20), ma60 = avg(cl, 60), ma120 = avg(cl, 120);
     const L = levels(C), res = L.res, sup = L.sup;
     const boxTop = res[0] ? res[0].p : null, boxBot = sup[0] ? sup[0].p : null;
-    const hi = Math.max(...cl.slice(-250)), lo = Math.min(...cl.slice(-250));
-    const r = rsi14(cl), v20 = avg(vols, 20), vLast = vols.at(-1), volRatio = v20 ? vLast / v20 : 1;
-    const f5 = flows(d.investors || [], 5), f20 = flows(d.investors || [], 20);
-    const up20 = ma20 && ma60 && ma20 >= ma60;
+    const hi = Math.max(...cl.slice(-250)), lo = Math.min(...cl.slice(-250)), pos52 = (price - lo) / ((hi - lo) || 1) * 100;
+    const r = rsi14(cl), v20 = avg(vols, 20), volRatio = v20 ? vols.at(-1) / v20 : 1;
+    const inv = d.investors || [], f5 = flows(inv, 5), f20 = flows(inv, 20), st = suStreak(inv);
+    const up20 = ma20 && ma60 && ma20 >= ma60, aboveMa20 = ma20 && price >= ma20;
+    const e12 = ema(cl, 12), e26 = ema(cl, 26), macd = cl.map((_, i) => e12[i] - e26[i]), sig = ema(macd, 9);
+    const macdGolden = macd.at(-1) >= sig.at(-1), dis = ma20 ? price / ma20 * 100 : null;
+    const rets = []; for (let i = Math.max(1, cl.length - 20); i < cl.length; i++) rets.push(Math.abs(cl[i] / cl[i - 1] - 1));
+    const volat = rets.length ? rets.reduce((a, b) => a + b, 0) / rets.length * 100 : 0;
+    const rsiState = r == null ? '-' : r >= 70 ? '과매수' : r <= 30 ? '과매도' : '중립';
 
-    // 강세·약세 요인 집계 → 방향 '무게'
-    let bull = 0, bear = 0; const why = { bull: [], bear: [] };
-    (up20 ? (bull++, why.bull.push('20일선>60일선(정배열)')) : (bear++, why.bear.push('20일선<60일선(역배열)')));
-    (ma20 && price >= ma20 ? (bull++, why.bull.push('현재가가 20일선 위')) : (bear++, why.bear.push('현재가가 20일선 아래')));
-    ((f5.f + f5.i) > 0 ? (bull++, why.bull.push('최근 5일 수급 순매수')) : (f5.f + f5.i) < 0 ? (bear++, why.bear.push('최근 5일 수급 순매도')) : 0);
-    ((f20.f + f20.i) > 0 ? (bull++, why.bull.push('최근 20일 수급 순매수')) : (f20.f + f20.i) < 0 ? (bear++, why.bear.push('최근 20일 수급 순매도')) : 0);
-    (r != null && r >= 70 ? (bear++, why.bear.push('RSI 과매수(70↑)')) : r != null && r <= 30 ? (bull++, why.bull.push('RSI 과매도(30↓)')) : 0);
+    // 강세·약세 요인
+    const why = { bull: [], bear: [] };
+    up20 ? why.bull.push('이동평균 정배열(20>60일선)') : why.bear.push('이동평균 역배열(20<60일선)');
+    aboveMa20 ? why.bull.push('현재가가 20일선 위') : why.bear.push('현재가가 20일선 아래');
+    (f5.f + f5.i) > 0 ? why.bull.push('최근 5일 수급 순매수') : (f5.f + f5.i) < 0 ? why.bear.push('최근 5일 수급 순매도') : 0;
+    (f20.f + f20.i) > 0 ? why.bull.push('최근 20일 수급 순매수') : (f20.f + f20.i) < 0 ? why.bear.push('최근 20일 수급 순매도') : 0;
+    macdGolden ? why.bull.push('MACD 골든(단기 모멘텀 개선)') : why.bear.push('MACD 데드(단기 모멘텀 약화)');
+    if (r != null && r >= 70) why.bear.push('RSI 과매수(단기 과열)'); if (r != null && r <= 30) why.bull.push('RSI 과매도(낙폭과대)');
+    if (pos52 >= 75) why.bull.push('52주 상단부(가격 강세)'); if (pos52 <= 25) why.bear.push('52주 하단부(가격 약세)');
+    const bull = why.bull.length, bear = why.bear.length;
     const lean = bull >= bear + 2 ? '강세' : bear >= bull + 2 ? '약세' : '중립';
     const leanCls = lean === '강세' ? 'good' : lean === '약세' ? 'bad' : 'warn';
-    const verdict = lean === '강세' ? '현재 데이터는 <b>강세 쪽에 무게</b>가 실리는 모습이에요.'
-      : lean === '약세' ? '현재 데이터는 <b>약세 쪽에 무게</b>가 실리는 모습이에요.'
-        : '현재 데이터는 <b>뚜렷한 방향이 없는(중립) 모습</b>이에요.';
 
-    // ① 지금 상황
-    const posTxt = (boxTop && boxBot && price <= boxTop && price >= boxBot) ? `박스권(${won(boxBot)}~${won(boxTop)}원) <b>안</b>`
-      : (boxTop && price > boxTop) ? `가까운 저항(${won(boxTop)}원)보다 <b>위</b>` : (boxBot && price < boxBot) ? `가까운 지지(${won(boxBot)}원)보다 <b>아래</b>` : '최근 등락 구간 안';
-    const s1 = [
-      `추세: 20일선 ${ma20 ? won(ma20) + '원' : '-'} / 60일선 ${ma60 ? won(ma60) + '원' : '-'} → <b>${up20 ? '정배열(상승 흐름)' : '역배열(약세 흐름)'}</b>, 현재가는 20일선 ${ma20 && price >= ma20 ? '위' : '아래'}.`,
-      `위치: 지금은 ${posTxt}에 있어요. 최근 1년 고점 ${won(hi)}원 대비 <b>${sgn(pct(price, hi))}</b>, 저점 ${won(lo)}원 대비 <b>${sgn(pct(price, lo))}</b>.`,
-      `거래량: 최근 거래량이 20일 평균의 <b>${volRatio.toFixed(1)}배</b> ${volRatio >= 1.5 ? '— 평소보다 크게 늘어 관심이 몰린 모습' : volRatio <= 0.7 ? '— 평소보다 줄어 소강 상태' : '— 평소와 비슷'}.`
-    ];
-    // ② 핵심 지표
-    const s2 = [
-      `외국인·기관 수급: 5일 ${(f5.f + f5.i) >= 0 ? pill('순매수', 'good') : pill('순매도', 'bad')} <small>(외 ${shares(f5.f)} · 기 ${shares(f5.i)})</small>`,
-      `RSI(14): <b>${r != null ? Math.round(r) : '-'}</b> ${r == null ? '' : r >= 70 ? pill('과매수', 'bad') : r <= 30 ? pill('과매도', 'good') : pill('중립', 'warn')}`,
-      `이동평균 배열: ${up20 ? pill('정배열', 'good') : pill('역배열', 'bad')}`,
+    const posPhrase = (boxTop && boxBot && price <= boxTop && price >= boxBot) ? `박스권(${won(boxBot)}~${won(boxTop)}원) 안` : (boxTop && price > boxTop) ? `가까운 저항 위` : (boxBot && price < boxBot) ? `가까운 지지 아래` : '최근 등락 구간';
+    const volPhrase = volRatio >= 1.5 ? '거래가 크게 실린 상태' : volRatio <= 0.7 ? '관망세가 짙은 상태' : '평소와 비슷한 수준';
+    const suPhrase = (f5.f >= 0 && f5.i >= 0) ? '외국인·기관이 동반 순매수' : (f5.f < 0 && f5.i < 0) ? '외국인·기관이 동반 순매도' : '외국인·기관 수급이 엇갈리는';
+
+    // 애널리스트 코멘트(흐르는 문장)
+    const comment = [
+      `<b>${esc(d.name)}</b>은(는) 현재 20일선 ${ma20 ? won(ma20) + '원' : '-'}·60일선 ${ma60 ? won(ma60) + '원' : '-'}의 <b>${up20 ? '정배열' : '역배열'}</b> 흐름에서 <b>${posPhrase}</b>에 위치해 있습니다.`,
+      `수급은 최근 5일 ${suPhrase} 구간이며${st.n > 1 ? ` (합산 기준 ${st.n}일 연속 ${st.dir > 0 ? '순매수' : '순매도'})` : ''}, 거래량은 20일 평균의 <b>${volRatio.toFixed(1)}배</b>로 ${volPhrase}입니다.`,
+      `모멘텀은 MACD <b>${macdGolden ? '골든(개선)' : '데드(약화)'}</b>, RSI <b>${r != null ? Math.round(r) : '-'}(${rsiState})</b>, 20일선 이격도 <b>${dis ? dis.toFixed(1) : '-'}%</b>, 52주 가격위치 <b>${Math.round(pos52)}%</b>로 요약됩니다.`,
+      `기술적으로는 ${boxTop ? `저항 <b>${won(boxTop)}원</b> 돌파` : '최근 고점 회복'}와 ${boxBot ? `지지 <b>${won(boxBot)}원</b> 유지` : '최근 저점 방어'} 여부가 방향의 1차 분수령으로 판단됩니다.`,
+      `종합하면 현재 데이터는 <b>${lean}</b> 쪽에 가깝습니다(강세 ${bull} · 약세 ${bear}). 다만 이는 과거 자료 기준 참고 판단일 뿐, 향후 가격을 보장하지 않습니다.`
+    ].join(' ');
+
+    // 섹션들
+    const tech = [
+      `추세(이평): 20일 ${ma20 ? won(ma20) : '-'} / 60일 ${ma60 ? won(ma60) : '-'} / 120일 ${ma120 ? won(ma120) : '-'}원 → ${up20 ? pill('정배열', 'good') : pill('역배열', 'bad')}`,
+      `모멘텀: MACD ${macdGolden ? pill('골든', 'good') : pill('데드', 'bad')} · RSI <b>${r != null ? Math.round(r) : '-'}</b> ${r == null ? '' : r >= 70 ? pill('과매수', 'bad') : r <= 30 ? pill('과매도', 'good') : pill('중립', 'warn')}`,
+      `이격도(20일선 대비): <b>${dis ? dis.toFixed(1) : '-'}%</b> ${dis && dis >= 110 ? pill('과열권', 'bad') : dis && dis <= 92 ? pill('이격 과대', 'good') : pill('정상', 'warn')}`,
+      `변동성(최근 20일 일평균): <b>${volat.toFixed(1)}%</b> · 52주 위치 <b>${Math.round(pos52)}%</b> (고점 ${won(hi)} / 저점 ${won(lo)})`,
       `지지·저항: 저항 ${res[0] ? `<b style="color:var(--down)">${won(res[0].p)}원</b> (${sgn(pct(res[0].p, price))})` : '없음'} · 지지 ${sup[0] ? `<b style="color:var(--up)">${won(sup[0].p)}원</b> (${sgn(pct(sup[0].p, price))})` : '없음'}`
     ];
-    // ③ 지켜볼 것
-    const s3 = [
-      boxTop ? `<b>저항 ${won(boxTop)}원</b>: 거래량이 늘며 확실히 뚫는지 — 뚫으면 힘이 세졌다고 보기도 해요.` : `가까운 저항이 없어요(최근 고점 위). 눌림이 오는지 지켜봐요.`,
-      boxBot ? `<b>지지 ${won(boxBot)}원</b>: 이 가격을 지키는지 — 깨고 내려가면 약세로 보기도 해요.` : `가까운 지지가 없어요(최근 저점 아래). 반등이 나오는지 지켜봐요.`,
-      `<b>수급 전환</b>: 지금 ${(f5.f + f5.i) >= 0 ? '순매수' : '순매도'}인 외국인·기관이 방향을 바꾸는지.`,
-      `실적·배당·공시 같은 <b>일정/뉴스</b>도 가격을 크게 흔들 수 있으니 함께 확인하세요.`
-    ];
-    // ④ 방향 시나리오(조건부)
+    const lastF = inv.at(-1);
+    const supply = [
+      `외국인: 5일 <b class="${f5.f >= 0 ? 'up' : 'down'}">${shares(f5.f)}</b> · 20일 <b class="${f20.f >= 0 ? 'up' : 'down'}">${shares(f20.f)}</b>`,
+      `기관: 5일 <b class="${f5.i >= 0 ? 'up' : 'down'}">${shares(f5.i)}</b> · 20일 <b class="${f20.i >= 0 ? 'up' : 'down'}">${shares(f20.i)}</b>`,
+      `합산 수급: ${st.n > 1 ? `<b>${st.n}일 연속 ${st.dir > 0 ? '순매수' : '순매도'}</b>` : '연속성 약함'} → ${(f20.f + f20.i) >= 0 ? pill('20일 순매수 우세', 'good') : pill('20일 순매도 우세', 'bad')}`,
+      lastF ? `직전 거래일 개인: <b class="${(lastF.individual || 0) >= 0 ? 'up' : 'down'}">${shares(lastF.individual || 0)}</b> <small>(개인과 외국인·기관은 보통 반대 방향)</small>` : ''
+    ].filter(Boolean);
     const stop = boxBot ? boxBot * 0.975 : price * 0.93;
-    const s4 = [
-      `<b class="up">상승 시나리오</b> — ${boxTop ? `저항 ${won(boxTop)}원을 거래량 동반해 돌파하면` : '최근 고점을 다시 넘어서면'} 추가 상승 여지로 보기도 해요.`,
-      `<b>횡보 시나리오</b> — ${boxTop && boxBot ? `${won(boxBot)}~${won(boxTop)}원 박스권 안에서 오르내릴` : '뚜렷한 돌파 없이 등락할'} 가능성도 있어요.`,
-      `<b class="down">하락 시나리오</b> — ${boxBot ? `지지 ${won(boxBot)}원을 깨면` : '최근 저점을 내주면'} 약세 전환으로 보는 사람이 많고, 참고로 <b>${won(stop)}원</b> 부근까지 열어두기도 해요.`
+    const scen = [
+      `<b class="up">상승</b> — ${boxTop ? `저항 ${won(boxTop)}원을 거래량 동반 돌파 시` : '최근 고점 회복 시'} 다음 저항/추가 상승 여지로 보기도 함.`,
+      `<b>횡보</b> — ${boxTop && boxBot ? `${won(boxBot)}~${won(boxTop)}원 박스권 내` : '뚜렷한 방향 없이'} 등락 가능성.`,
+      `<b class="down">하락</b> — ${boxBot ? `지지 ${won(boxBot)}원 이탈 시` : '최근 저점 이탈 시'} 약세 전환으로 보는 시각 우세, 참고 ${won(stop)}원 부근까지 열어두기도 함.`,
+      `체크포인트: ①${boxTop ? won(boxTop) + '원 돌파' : '고점 회복'} ②${boxBot ? won(boxBot) + '원 지지' : '저점 방어'} ③수급 전환 ④실적·배당·공시 일정.`
     ];
 
     $('diag-report').hidden = false;
@@ -93,15 +107,17 @@
             <div class="diag-price">${won(price)}원 <b class="${chg >= 0 ? 'up' : 'down'}">${sgn(chg)}</b></div></div>
           <div class="diag-spark">${spark(cl.slice(-60))}<small>최근 60일</small></div>
         </div>
-        <div class="diag-verdict ${leanCls}"><b>종합: ${lean}</b> — ${verdict} <span>(강세 요인 ${bull} · 약세 요인 ${bear})</span></div>
+        <div class="diag-verdict ${leanCls}"><b>종합 판정: ${lean}</b> <span>· 강세 요인 ${bull} · 약세 요인 ${bear}</span></div>
       </div>
+      <div class="panel-card diag-comment"><h3>🧑‍💼 애널리스트 코멘트</h3><p>${comment}</p></div>
       <div class="diag-grid">
-        <div class="panel-card diag-sec"><h3>① 지금 상황</h3><ul>${s1.map(x => `<li>${x}</li>`).join('')}</ul></div>
-        <div class="panel-card diag-sec"><h3>② 핵심 지표 체크</h3><ul>${s2.map(x => `<li>${x}</li>`).join('')}</ul></div>
-        <div class="panel-card diag-sec"><h3>③ 앞으로 지켜볼 것</h3><ul>${s3.map(x => `<li>${x}</li>`).join('')}</ul></div>
-        <div class="panel-card diag-sec"><h3>④ 방향 시나리오 <small>(조건부·예측 아님)</small></h3><ul>${s4.map(x => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="panel-card diag-sec"><h3>📈 기술적 분석</h3>${ul(tech)}</div>
+        <div class="panel-card diag-sec"><h3>💰 수급 분석</h3>${ul(supply)}</div>
+        <div class="panel-card diag-sec diag-sec-split"><h3>⚖️ 강점 vs 리스크</h3>
+          <div class="diag-sr"><div><b class="up">강점</b>${ul(why.bull.length ? why.bull : ['뚜렷한 강점 신호 없음'])}</div><div><b class="down">리스크</b>${ul(why.bear.length ? why.bear : ['뚜렷한 리스크 신호 없음'])}</div></div></div>
+        <div class="panel-card diag-sec"><h3>🧭 방향 시나리오 <small>(조건부·예측 아님)</small></h3>${ul(scen)}</div>
       </div>
-      <p class="diag-foot">⚠️ 이 진단은 <b>과거 기록으로 만든 참고 자료</b>이고 앞으로의 가격을 맞히는 예측이 아니에요. 매수·매도 권유가 아니며, <b>최종 판단과 책임은 본인</b>에게 있어요.</p>`;
+      <p class="diag-foot">⚠️ 이 진단은 공개 자료를 규칙으로 정리한 <b>참고 리포트</b>이고 앞으로의 가격을 맞히는 예측이 아니에요. 지표·시나리오는 "이러면 이렇게 보기도 한다"는 설명일 뿐, 매수·매도 권유가 아니며 <b>최종 판단과 책임은 본인</b>에게 있어요.</p>`;
   }
 
   async function load(code, name) {
