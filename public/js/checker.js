@@ -123,9 +123,17 @@
       effDir = (fcDir === 'up' || fcDir === 'side' || fcDir === 'down') ? fcDir : lean;
       // 선택 방향으로 향하는 예시 캔들(한국식 빨강↑/파랑↓, 반투명=예시). 박스권 안으로 제한.
       const target = effDir === 'up' ? boxTop : effDir === 'down' ? stop : price;
-      const amp = Math.max(price * 0.009, 1), loB = boxBot * 0.985, hiB = boxTop * 1.015;
+      // 자연스러운 경로: 추세(drift)에 변동(noise)을 섞어 되돌림(눌림·반등)이 나오게. 종목·가격으로 시드 고정(새로고침해도 같은 모양).
+      const drift = (target - price) / F, vol = Math.max(price * 0.011, 1), loB = boxBot * 0.965, hiB = boxTop * 1.035;
+      let seed = 0; const sk = (current || '0') + Math.round(price); for (let k = 0; k < sk.length; k++) seed = (seed * 31 + sk.charCodeAt(k)) >>> 0; seed = (seed % 9973) + 1;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
       let prev = price; const fc = [];
-      for (let i = 0; i < F; i++) { const p = (i + 1) / F; let c = price + (target - price) * p + amp * Math.sin(i * 0.9) * 0.5; c = Math.max(loB, Math.min(hiB, c)); const o = prev, hh = Math.max(o, c) + amp * 0.6, ll = Math.min(o, c) - amp * 0.6; fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c; }
+      for (let i = 0; i < F; i++) {
+        let c = prev + drift * 1.2 + (rnd() * 2 - 1) * vol;
+        c = Math.max(loB, Math.min(hiB, c));
+        const o = prev, hh = Math.max(o, c) + rnd() * vol * 0.7, ll = Math.min(o, c) - rnd() * vol * 0.7;
+        fc.push({ time: fut[i], open: o, high: hh, low: ll, close: c }); prev = c;
+      }
       if (effDir === 'down') candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: false, title: '손절(예시)' });
       const fser = ch.addCandlestickSeries({ upColor: 'rgba(224,49,49,0.72)', downColor: 'rgba(25,113,194,0.72)', borderUpColor: '#e03131', borderDownColor: '#1971c2', wickUpColor: 'rgba(224,49,49,0.8)', wickDownColor: 'rgba(25,113,194,0.8)', priceLineVisible: false, lastValueVisible: false });
       // 애니메이션: 캔들이 왼→오른쪽으로 쭉 나타남 → 몇 번 깜빡 → 멈춤. 모션 최소화면 바로 전체 표시.
