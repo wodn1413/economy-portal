@@ -1001,3 +1001,34 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 @keyframes hr-pulse{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 0 rgba(47,230,163,.35)}50%{box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 10px rgba(47,230,163,0)}}
 @media(prefers-reduced-motion:reduce){.hr-swipe,.hr-nav{animation:none}}
 @media(max-width:760px){.hero-ring{min-height:420px;border-radius:16px}.hr-ring{--hr-r:300px;--hr-cw:156px;--hr-ch:262px}.hr-stage{perspective:1500px}.hr-nav{width:40px;height:40px;font-size:26px}.hr-prev{left:6px}.hr-next{right:6px}}
+
+/* ── 주식검사기 ───────────────────────────── */
+.chk-search{margin:14px 0 10px}
+.chk-q-label{display:block;font-weight:800;font-size:15px;margin-bottom:8px;color:var(--ink)}
+.chk-q-row{display:flex;gap:8px}
+.chk-q-row input{flex:1;min-width:0;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.chk-q-row input:focus{outline:none;border-color:var(--accent)}
+.chk-q-row .btn{flex:none;white-space:nowrap}
+.chk-results{position:relative}
+.chk-panel{margin:14px 0}
+.chk-h{font-size:18px;font-weight:800;margin:0 0 6px}
+.chk-sub,.chk-lock{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 12px}
+.chk-toggle{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  border:1.5px solid var(--accent);background:var(--soft);color:var(--accent);padding:11px 18px;border-radius:12px}
+.chk-toggle small{font-weight:600;color:var(--muted)}
+.chk-toggle.is-on{background:var(--accent);color:var(--accent-ink)}
+.chk-toggle.is-on small{color:rgba(255,255,255,.85)}
+.chk-grid{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.chk-grid.is-hidden{display:none}
+.chk-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.chk-row span{color:var(--muted);font-size:14px}
+.chk-row b{font-size:15.5px;font-weight:800;color:var(--ink)}
+.chk-row b small{font-weight:600;font-size:12.5px;color:var(--muted)}
+.chk-row .up,.chk-buy-row .up{color:var(--up)} .chk-row .down,.chk-buy-row .down{color:var(--down)}
+.chk-mybuy{padding:12px 0 4px}
+.chk-mybuy label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.chk-buy-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chk-buy-row input{width:160px;max-width:60%;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.chk-buy-row span{font-size:13.5px;color:var(--muted)}
+.chk-warn{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);
+  color:var(--ink);font-size:13px;line-height:1.65;border:1px solid var(--line)}

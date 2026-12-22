@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주식검사기 | 주식인사이트</title>
+<meta name="description" content="종목 하나를 넣으면 차트·지지저항·외국인 기관 수급을 한 번에 점검하고, 선택하면 예상 경로·손절 참고(예측 아님)까지 봅니다.">
+<link rel="canonical" href="https://jusik-insight.netlify.app/checker">
+<meta property="og:type" content="website"><meta property="og:site_name" content="주식인사이트"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://jusik-insight.netlify.app/checker"><meta property="og:title" content="주식검사기 | 주식인사이트"><meta property="og:description" content="종목을 넣으면 차트·지지저항·수급을 한 번에 점검."><meta property="og:image" content="https://jusik-insight.netlify.app/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#00883F">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="주식인사이트"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/config.js"></script><script src="/js/data.js"></script>
+</head><body data-page="checker">
+<main id="main" class="wrap">
+<nav class="crumb" aria-label="현재 위치"><a href="/">홈</a> › <span>주식검사기</span></nav>
+<section class="section" id="analysis" aria-labelledby="analysis-title">
+<div class="sec-head"><div><h1 id="analysis-title" class="page-h1">🔎 주식검사기</h1><p>내 종목을 넣으면 <b>차트 · 지지·저항 · 외국인·기관 수급</b>을 한 번에 점검해 드려요.</p></div><span id="an-source"></span></div>
+
+<div class="chk-search panel-card">
+  <label for="an-q" class="chk-q-label">종목 이름이나 번호를 넣어보세요</label>
+  <div class="chk-q-row">
+    <input id="an-q" type="search" inputmode="search" autocomplete="off" placeholder="예: 삼성전자, 005930" aria-label="종목 검색">
+    <button type="button" id="an-q-btn" class="btn">검사하기</button>
+  </div>
+  <div id="an-results" class="chk-results"></div>
+</div>
+
+<div class="an-chips"><div id="an-tabs" class="an-quick" aria-label="빠른 종목 선택"></div><a class="link-more" href="/stocks">전체 종목 보기 ›</a></div>
+<p id="an-status" class="an-status" role="status"></p>
+<div id="an-summary" class="panel-card an-hero"></div>
+<div class="panel-card an-chart-wrap"><div class="an-chart-head"><h2 id="an-chart-name" class="an-chart-name"></h2><p id="an-chart-info" class="an-chart-info"></p></div><p class="an-legend-help">버튼을 눌러 차트에 보일 표시를 켜고 끌 수 있어요. 차트 위에 손가락(마우스)을 올리면 그날의 종가와 외국인·기관 매매가 위에 나와요.</p><div class="an-legend" id="an-legend"></div><div id="an-chart" class="an-chart"></div><div id="an-notes" class="an-notes"></div></div>
+
+<!-- 선택(토글)식 예상 경로·손절 참고 -->
+<div id="checker-extra"></div>
+
+<details class="panel-card an-more"><summary>자세히 보기 <small>가격 기록 · 투자자별 매매 · 보조지표</small></summary>
+<div class="an-grid"><div class="an-box"><h3>가격 기록</h3><div id="an-levels" class="an-scroll"></div></div><div class="an-box"><h3>최근 10일 투자자별 순매수 (주)</h3><div id="an-flows" class="an-scroll"></div></div></div>
+<h3 class="an-sub">보조지표 (계산값)</h3><div id="indicator-board" class="ind-grid"></div>
+</details>
+<p class="ind-note legal-note">이 화면은 공개된 시세와 거래 자료를 정리한 <b>정보·교육용 자료</b>입니다. 특정 종목의 매수·매도를 권유하거나 투자 판단을 대신하지 않으며, 개별 투자 상담을 하지 않습니다. ‘예상 경로’와 ‘손절 참고선’은 앞으로의 가격을 맞히는 예측이 아니라 과거 기록으로 만든 <b>참고용 예시</b>이며, 투자 판단과 책임은 본인에게 있습니다. 시세 출처: 네이버 증권</p>
+</section>
+</main>
+<script src="/js/stock-search.js"></script><script src="/js/layout.js"></script><script src="/js/read-aloud.js"></script><script src="/js/my-stocks.js"></script><script src="/js/app.js"></script>
+<script src="/js/ticker-live.js"></script><script src="/js/inv-cost.js"></script><script src="/js/analysis.js"></script><script src="/js/checker.js"></script><script src="/js/account.js"></script><script src="/js/kakao.js"></script><script src="/js/members-live.js"></script>
+</body></html>

@@ -5,6 +5,7 @@
   'use strict';
   const root = document.getElementById('analysis'); if (!root) return;
   const detailPage = /^\/stocks\/[0-9A-Za-z]{6}/.test(location.pathname);
+  const checkerPage = document.body.dataset.page === 'checker'; // 주식검사기 전용 추가 화면
   const POPULAR = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['005380', '현대차'], ['373220', 'LG에너지솔루션'], ['207940', '삼성바이오로직스'], ['000270', '기아'], ['068270', '셀트리온'], ['035420', 'NAVER'], ['035720', '카카오'], ['196170', '알테오젠']].map(([code, name]) => ({ code, name }));
   const RECENT = 'recent-stocks';
   const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) || '[]'); } catch { return []; } };
@@ -227,6 +228,12 @@
     const n = d.candles.length, show = el.clientWidth < 560 ? 60 : 120;
     ch.timeScale().setVisibleLogicalRange({ from: n - show, to: n + 3 });
     chartNotes(d, I);
+    // 주식검사기: 차트·지지저항·수급 데이터를 검사기 화면(checker.js)에 넘겨, 선택 시 '예상 경로·손절 참고'를 그림
+    if (checkerPage) {
+      window.__CHK = { candle, chart: ch, price: d.candles.at(-1).c, levels: window.isMember?.() ? levels(d) : null,
+        investors: d.investors || [], candles: d.candles, name: d.name, code: d.code || current, member: !!window.isMember?.() };
+      try { window.dispatchEvent(new CustomEvent('checker:chart')); } catch (e) {}
+    }
   }
   const kst = iso => KTime.full(iso);
   const md = t => t.slice(5).replace('-', '/');
