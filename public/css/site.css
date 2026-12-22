@@ -1075,3 +1075,27 @@ body.is-member .hr-cta,body.is-member .hr-free-line{display:none}
 .chk-ul li{font-size:14px;line-height:1.7;color:var(--ink)}
 .chk-ul li .up{color:var(--up)} .chk-ul li .down{color:var(--down)}
 .chk-ul li .chk-note{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+
+/* ── 셀프 종목진단 ───────────────────────── */
+.diag-head{margin:14px 0;padding:18px}
+.diag-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.diag-title{font-size:19px;font-weight:800;color:var(--ink)}.diag-title small{font-weight:600;font-size:12.5px;color:var(--muted)}
+.diag-price{font-size:22px;font-weight:900;margin-top:4px;color:var(--ink)}.diag-price .up{color:var(--up);font-size:16px;margin-left:5px}.diag-price .down{color:var(--down);font-size:16px;margin-left:5px}
+.diag-spark{text-align:right}.diag-spark-svg{width:150px;height:38px;display:block}.diag-spark small{font-size:11px;color:var(--muted)}
+.diag-verdict{margin-top:14px;padding:12px 15px;border-radius:12px;font-size:14.5px;line-height:1.6;color:var(--ink);background:var(--soft);border:1px solid var(--line)}
+.diag-verdict span{color:var(--muted);font-size:12.5px}
+.diag-verdict.good{background:rgba(0,136,63,.08);border-color:rgba(0,136,63,.25)}
+.diag-verdict.bad{background:rgba(224,49,49,.07);border-color:rgba(224,49,49,.22)}
+.diag-verdict.warn{background:rgba(245,159,0,.09);border-color:rgba(245,159,0,.25)}
+.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media(max-width:720px){.diag-grid{grid-template-columns:1fr}}
+.diag-sec{padding:16px}
+.diag-sec h3{font-size:15px;font-weight:800;margin:0 0 10px;color:var(--ink)}.diag-sec h3 small{font-weight:600;font-size:12px;color:var(--muted)}
+.diag-sec ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:9px}
+.diag-sec li{font-size:13.5px;line-height:1.65;color:var(--ink)}
+.diag-sec li .up{color:var(--up)} .diag-sec li .down{color:var(--down)} .diag-sec li small{color:var(--muted)}
+.diag-pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.diag-pill.good{background:rgba(0,136,63,.14);color:#0a7a37}
+.diag-pill.bad{background:rgba(224,49,49,.14);color:#c92a2a}
+.diag-pill.warn{background:rgba(245,159,0,.16);color:#b26b00}
+.diag-foot{margin:8px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
