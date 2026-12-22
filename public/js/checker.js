@@ -11,7 +11,7 @@
   const shares = n => { const a = Math.abs(n); const s = a >= 1e4 ? (Math.round(a / 1e3) / 10).toLocaleString('ko-KR') + '만' : a.toLocaleString('ko-KR'); return (n > 0 ? '+' : n < 0 ? '-' : '') + s + '주'; };
   const POPULAR = [['005930', '삼성전자'], ['000660', 'SK하이닉스'], ['005380', '현대차'], ['373220', 'LG에너지솔루션'], ['000270', '기아'], ['035420', 'NAVER'], ['035720', '카카오'], ['247540', '에코프로비엠']];
 
-  let chart = null, cache = {}, current = '', timer = 0;
+  let chart = null, cache = {}, current = '', timer = 0, fcTimer = 0;
 
   // ── 지지·저항(최근 120일 고·저점을 ±2%로 묶어 자주 닿은 가격대) ──
   function levels(candles) {
@@ -65,6 +65,7 @@
 
   function drawChart(d) {
     const el = $('chk-chart'); if (!window.LightweightCharts) { el.innerHTML = '<p class="empty">차트를 불러오지 못했습니다.</p>'; return; }
+    if (fcTimer) { clearInterval(fcTimer); fcTimer = 0; }
     if (chart) { chart.remove(); chart = null; }
     el.innerHTML = '';
     const cs = getComputedStyle(document.documentElement), cv = (n, f) => (cs.getPropertyValue(n).trim() || f);
@@ -109,12 +110,15 @@
     vol.setData(recent.map(x => ({ time: x.t, value: x.v, color: (x.c >= x.o ? 'rgba(224,49,49,.35)' : 'rgba(25,113,194,.35)') })));
     // 예상 경로(참고용 예시): 켰을 때만. 상승 시 가까운 저항까지 / 하락 시 가까운 지지~손절까지, 점선
     if (fcOn()) {
-      const stop = boxBot * 0.975;
-      const path = (target, color) => { const ls = ch.addLineSeries({ color, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); };
-      path(boxTop, '#2f9e44');
-      path(stop, '#e8590c');
+      const stop = boxBot * 0.975, made = [];
+      const path = (target, rgb) => { const ls = ch.addLineSeries({ color: `rgb(${rgb})`, lineWidth: 2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        ls.setData([{ time: lastT, value: price }, ...fut.map((t, i) => ({ time: t, value: price + (target - price) * ((i + 1) / F) }))]); made.push({ ls, rgb }); };
+      path(boxTop, '47,158,68');   // 상승 경로(초록)
+      path(stop, '232,89,12');     // 하락 경로(주황)
       candle.createPriceLine({ price: stop, color: '#e8590c', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: '참고 손절선(예시)' });
+      // 예상 경로 점선 깜빡임(은은하게). 모션 최소화 설정이면 그대로 둠.
+      const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+      if (!reduce) { let on = true; fcTimer = setInterval(() => { on = !on; const a = on ? 1 : 0.18; made.forEach(m => { try { m.ls.applyOptions({ color: `rgba(${m.rgb},${a})` }); } catch {} }); }, 560); }
     }
     const total = recent.length + F;
     try { ch.timeScale().setVisibleLogicalRange({ from: recent.length - 58, to: total + 1 }); } catch {}
