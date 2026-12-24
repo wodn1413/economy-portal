@@ -121,6 +121,11 @@ Netlify 대시보드(Site → Environment variables) 또는 실행 환경에 설
 - `npm run check` 실패 상태로 배포.
 - 커밋/코드/PR에 AI 모델 식별자 삽입.
 
+## 8-1. 그림(이미지) 제작
+- 사이트 그림은 **집 컴퓨터의 코덱스(ChatGPT 구독)**로 뽑습니다. **클라우드 작업창에서는 OpenAI 접속이 막혀 생성 불가.**
+- 필요한 그림은 저장소의 **`코덱스요청.md`**에 "파일명·크기·저장위치·내용·넣을자리"로 적어 두면 집 컴퓨터 코덱스가 처리합니다.
+- 유료 API 키(`OPENAI_API_KEY`) 사용 금지(추가 결제 금지). 코덱스는 이미지 전용(코드·대본 아님).
+
 ## 9. 자주 하는 작업 예시
 - **검사기/진단 로직 수정**: `public/js/checker.js` / `public/js/diagnosis.js` → `npm run check` → 프리뷰 확인.
 - **디자인 수정**: `public/css/site.css` (변수 활용, 다크모드 확인).
