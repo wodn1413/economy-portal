@@ -101,6 +101,7 @@
       if (u) {
         if (u.origin !== location.origin) return;                     // 다른 사이트(외부) 허용
         if (/^\/policy/.test(u.pathname)) return;                     // 약관·개인정보 열람 허용
+        if (/^\/(index\.html)?$/.test(u.pathname) || /^\/(news|hot-topics)(\.html)?$/.test(u.pathname)) return; // 공개 페이지(홈·뉴스·핫이슈)와 로고 이동 허용
         if (u.pathname === location.pathname && (!u.hash || u.hash === '#main' || u.hash === '#')) return; // 지금 이 페이지(이동 아님)
       }
     }
