@@ -1,7 +1,8 @@
-:root{--paper:#F4F6F8;--surface:#FFFFFF;--solid:#fff;--ink:#1E2A3A;--muted:#4B5768;--line:#E3E8EE;--accent:#007A37;--accent-ink:#fff;--btn:#00883F;--btn-hover:#007535;--brand:#03C75A;--soft:#EAF8F0;--mint:#E3F8EC;--up:#D11F2B;--down:#1D5FD9;--kakao:#fee500;--kakao-ink:#191919;--shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);--radius:16px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
+:root{--paper:#F4F6F8;--surface:#FFFFFF;--solid:#fff;--ink:#1E2A3A;--muted:#4B5768;--line:#E3E8EE;--accent:#007A37;--accent-ink:#fff;--btn:#00883F;--btn-hover:#007535;--brand:#03C75A;--soft:#EAF8F0;--mint:#E3F8EC;--up:#D11F2B;--down:#1D5FD9;--kakao:#fee500;--kakao-ink:#191919;--shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);--radius:16px;--ease:cubic-bezier(.22,1,.36,1);--background:#f5f6f7;--surface-page:#eceff3;--surface-1:#ffffff;--surface-2:#f3f6f8;--line-strong:#cbd5e1;--text-strong:#0f172a;--text:#334155;--text-muted:#64748b;--accent-strong:#0f766e;--mint-vivid:#3ee6c0;--stage-top:#143b30;--stage-bot:#0a1f19;--on-stage:#eafff6;--on-stage-muted:#9fc9ba;--elev-1:0 1px 2px rgba(15,23,42,.06),0 1px 1px rgba(15,23,42,.04);--elev-2:0 2px 4px rgba(15,23,42,.06),0 8px 20px rgba(15,23,42,.10);--elev-3:0 4px 8px rgba(15,23,42,.08),0 18px 40px rgba(15,23,42,.16);--r-chip:8px;--r-btn:10px;--r-card:16px;--r-stage:22px;--dur-press:160ms;--dur-panel:240ms;--ease-out:cubic-bezier(.2,.8,.3,1);color-scheme:light}
 :root[data-theme=dark]{--paper:#0F1418;--surface:#182028;--solid:#182028;--ink:#E8EDF2;--muted:#A3AFBC;--line:#2A333D;--accent:#2BD47A;--btn:#03A84E;--btn-hover:#049447;--soft:#15301F;--mint:#15301F;--up:#FF6B6B;--down:#5C9BFF;--shadow:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:70px}
+body{margin:0;font-family:"Noto Sans KR","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo",sans-serif;background:var(--background);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:70px}
 a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}img{max-width:100%;display:block}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .skip-main{position:absolute;left:-999px;top:8px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:10px;z-index:100}.skip-main:focus{left:8px}
@@ -215,7 +216,7 @@ html[data-size=lg] body{zoom:1.15}
 /* =====================================================================
    주식인사이트 v2 디자인 — 밝은 회색 바탕 + 흰 카드 + 초록 포인트 (친근·신뢰)
    ===================================================================== */
-body{background:var(--paper)}
+body{background:var(--background)}
 .mesh,.idx-bar{display:none!important}
 .panel-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:none}
 .kicker{display:none}
