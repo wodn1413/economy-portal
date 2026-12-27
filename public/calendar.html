@@ -14,7 +14,7 @@
 <script>document.documentElement.dataset.theme="light";try{if(localStorage.getItem("economy-theme")==="dark")document.documentElement.dataset.theme="dark";if(localStorage.getItem("font-size")==="lg")document.documentElement.dataset.size="lg"}catch{}</script>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script><script src="/js/data.js"></script>
-</head><body data-page="calendar">
+</head><body data-page="calendar" data-require-member>
 <main id="main" class="wrap">
 <section class="section"><div class="sec-head"><div><h1 class="page-h1">경제 달력</h1><p>공식 발표 기준 경제 일정이에요. 아직 확정되지 않은 일정은 따로 표시해요.</p></div><div class="row"><button class="btn btn-ghost btn-sm" onclick="shiftMonth(-1)">‹ 이전</button><strong id="cal-title" style="align-self:center"></strong><button class="btn btn-ghost btn-sm" onclick="shiftMonth(1)">다음 ›</button></div></div>
 <div id="full-calendar" class="cal-month"></div><div class="panel-card" style="padding:18px;margin-top:18px"><h3 style="margin:0 0 8px;font-size:15px">이 달의 일정</h3><div id="cal-list"></div></div></section>

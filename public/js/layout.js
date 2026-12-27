@@ -39,6 +39,19 @@
     if (localStorage.getItem('si-preview') === '1') document.body.classList.add('is-member');
   } catch {}
   window.lockBar = what => `<div class="lock-bar" role="note"><span class="lock-bar-t">🔒 <b>회원 전용</b> · ${what}</span><span class="lock-bar-b"><button type="button" class="btn btn-sm" onclick="showSignIn('signup')">무료 회원가입</button><button type="button" class="btn btn-ghost btn-sm" onclick="showSignIn('login')">로그인</button></span></div>`;
+  // ── 회원 전용 페이지 통째 차단(body[data-require-member]): 비회원이면 본문 숨기고 가입 벽 ──
+  window.memberWallHTML = (title = '회원 전용 페이지예요') => `<div class="member-wall panel-card" role="note"><div class="mw-ico" aria-hidden="true">🔒</div><h2>${title}</h2><p>이 내용은 <b>무료 회원가입</b> 후에 볼 수 있어요. 가입은 <b>1분</b>이면 끝나고, 가입비·이용료는 없어요.</p><div class="mw-btns"><button type="button" class="btn btn-block" onclick="showSignIn('signup')">무료 회원가입하고 바로 보기</button><button type="button" class="btn btn-ghost btn-block" onclick="showSignIn('login')">이미 회원이에요 · 로그인</button></div></div>`;
+  (function gatePage() {
+    if (!document.body.hasAttribute('data-require-member')) return;
+    const apply = () => {
+      const main = document.getElementById('main') || document.querySelector('main'); if (!main) return;
+      if (window.isMember()) { main.querySelector(':scope > .member-wall')?.remove(); return; }
+      if (!main.querySelector(':scope > .member-wall')) { const d = document.createElement('div'); d.innerHTML = window.memberWallHTML(); main.prepend(d.firstElementChild); }
+    };
+    apply();
+    // 로그인되면 숨겨진 본문(차트 등)을 정상 크기로 다시 그리기 위해 새로고침
+    window.addEventListener('member-change', () => { if (window.isMember()) location.reload(); });
+  })();
   const ORIG = new Map(), SEL = '.mv, .mlock-t td';
   const maskNode = n => { const el = n.parentElement; if (!el || !el.closest(SEL) || el.closest('.free') || window.isMember()) return; const t = n.nodeValue; if (!/\d/.test(t)) return; const o = ORIG.get(n); if (o && o.masked === t) return; const m = t.replace(/\d/g, '0'); ORIG.set(n, { orig: t, masked: m }); n.nodeValue = m; };
   const maskTree = root => { if (window.isMember()) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) maskNode(n); };

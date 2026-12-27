@@ -1162,3 +1162,8 @@ body:not(.is-member) .member-only{display:none !important}
 .chk-q-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,136,63,.16)}
 .chk-q-row .btn{padding:0 22px;font-size:16px;font-weight:800;box-shadow:0 4px 12px rgba(0,136,63,.28)}
 .chk-chips{margin-top:12px}
+
+/* 회원 전용 페이지 통째 차단 — 비회원은 본문 숨기고 가입 벽만 */
+body[data-require-member]:not(.is-member) #main > *:not(.member-wall){display:none !important}
+body[data-require-member]:not(.is-member) #main{min-height:52vh;display:flex;align-items:center;justify-content:center}
+body[data-require-member]:not(.is-member) .member-wall{display:block;margin:24px auto}
