@@ -1170,6 +1170,8 @@ body[data-require-member]:not(.is-member) .member-wall{display:block;margin:24px
 
 /* cyclehackers 느낌(다크) — 안쪽 콘텐츠 헤드라인·핵심 숫자는 시안 글로우, 버튼은 연두 유지 */
 :root[data-theme=dark]{--accent2:#5EEAD4}
+:root[data-theme=dark] .hr-lead h1,
+:root[data-theme=dark] .hr-lead h1 *,
 :root[data-theme=dark] .page-h1,
 :root[data-theme=dark] .chk-name,
 :root[data-theme=dark] .chk-price,
@@ -1178,5 +1180,9 @@ body[data-require-member]:not(.is-member) .member-wall{display:block;margin:24px
 :root[data-theme=dark] .diag-price,
 :root[data-theme=dark] .mk-grid dd{color:var(--accent2);text-shadow:0 0 16px rgba(94,234,212,.4)}
 :root[data-theme=dark] .chk-name small{color:var(--muted);text-shadow:none}
-:root[data-theme=dark] .sec-head h1,
 :root[data-theme=dark] .sec-head h2{color:#fff}
+
+/* 차트는 다크 테마에서도 흰색(밝은) 유지 — '진짜 차트'가 또렷하게 */
+:root{--chart-bg:#ffffff;--chart-ink:#1e2a3a;--chart-muted:#5a6b63;--chart-line:#e8edf3}
+:root[data-theme=dark]{--chart-bg:#ffffff;--chart-ink:#1e2a3a;--chart-muted:#5a6b63;--chart-line:#e8edf3}
+.chk-chart{background:var(--chart-bg);border-radius:12px;overflow:hidden}

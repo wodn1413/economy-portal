@@ -69,7 +69,7 @@
     if (chart) { chart.remove(); chart = null; }
     el.innerHTML = '';
     const cs = getComputedStyle(document.documentElement), cv = (n, f) => (cs.getPropertyValue(n).trim() || f);
-    const bg = cv('--surface', '#ffffff'), ink = cv('--ink', '#1e2a3a'), muted = cv('--muted', '#5a6b63'), line = cv('--line', '#e3e8ee');
+    const bg = cv('--chart-bg', '#ffffff'), ink = cv('--chart-ink', '#1e2a3a'), muted = cv('--chart-muted', '#5a6b63'), line = cv('--chart-line', '#e3e8ee');
     const LC = window.LightweightCharts;
     const ch = LC.createChart(el, { width: el.clientWidth, height: el.clientHeight,
       layout: { background: { color: bg }, textColor: muted, fontFamily: 'Pretendard Variable, sans-serif', fontSize: 12, attributionLogo: false },
