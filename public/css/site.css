@@ -1167,3 +1167,16 @@ body:not(.is-member) .member-only{display:none !important}
 body[data-require-member]:not(.is-member) #main > *:not(.member-wall){display:none !important}
 body[data-require-member]:not(.is-member) #main{min-height:52vh;display:flex;align-items:center;justify-content:center}
 body[data-require-member]:not(.is-member) .member-wall{display:block;margin:24px auto}
+
+/* cyclehackers 느낌(다크) — 안쪽 콘텐츠 헤드라인·핵심 숫자는 시안 글로우, 버튼은 연두 유지 */
+:root[data-theme=dark]{--accent2:#5EEAD4}
+:root[data-theme=dark] .page-h1,
+:root[data-theme=dark] .chk-name,
+:root[data-theme=dark] .chk-price,
+:root[data-theme=dark] .chk-big,
+:root[data-theme=dark] .diag-head h2,
+:root[data-theme=dark] .diag-price,
+:root[data-theme=dark] .mk-grid dd{color:var(--accent2);text-shadow:0 0 16px rgba(94,234,212,.4)}
+:root[data-theme=dark] .chk-name small{color:var(--muted);text-shadow:none}
+:root[data-theme=dark] .sec-head h1,
+:root[data-theme=dark] .sec-head h2{color:#fff}
